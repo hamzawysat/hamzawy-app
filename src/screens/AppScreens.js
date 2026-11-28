@@ -1365,18 +1365,26 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
     } catch (err) { Alert.alert('تعذر تعديل السعر', err.message || 'حاول مرة أخرى.'); }
   }
 
-  async function submitOrderPriceDecision(order, sn, id, approved) {
+  async function submitOrderPriceDecision(order, sn, id, approved, paymentMethod) {
     try {
       const result = await api(`/orders/${encodeURIComponent(sn)}/price-change/${encodeURIComponent(id)}/decision`, {
         method: 'POST',
         token: orderToken('client'),
-        body: { approved }
+        body: { approved, ...(paymentMethod ? { paymentMethod } : {}) }
       });
       Alert.alert('تم تسجيل القرار', result.message || (approved ? 'تمت الموافقة.' : 'تم رفض طلب الزيادة.'));
       await refreshOrderChat(order, 'client');
       setReloadKey(v => v + 1);
       await refreshVisibleData();
     } catch (err) {
+      if (!order?.paymentMethod && approved && paymentMethod === 'wallet' && err.data?.code === 'CLIENT_WALLET_INSUFFICIENT_FOR_PRICE_INCREASE') {
+        Alert.alert('رصيد المحفظة غير كافٍ', 'هذا طلب قديم لم يسجل طريقة الدفع عند القبول. هل تريد دفع الزيادة كاش أم رفضها؟', [
+          { text: 'رجوع', style: 'cancel' },
+          { text: 'رفض الزيادة', style: 'destructive', onPress: () => submitOrderPriceDecision(order, sn, id, false) },
+          { text: 'موافقة والدفع كاش', onPress: () => submitOrderPriceDecision(order, sn, id, true, 'cash') }
+        ]);
+        return;
+      }
       Alert.alert('تعذر تسجيل القرار', err.message || 'حاول مرة أخرى.');
     }
   }
@@ -1386,7 +1394,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
     if (!sn || !id) { Alert.alert('تعذر تنفيذ القرار', 'بيانات طلب تعديل السعر غير مكتملة.'); return; }
     Alert.alert(approved ? 'الموافقة على تعديل السعر' : 'رفض تعديل السعر',
       approved ? `هل توافق على تغيير السعر إلى ${request.newPrice} جنيه؟` : 'هل تريد رفض طلب تعديل السعر؟',
-      [{ text: 'رجوع', style: 'cancel' }, { text: approved ? 'موافقة' : 'رفض', onPress: () => submitOrderPriceDecision(order, sn, id, approved, approved ? 'wallet' : undefined) }]);
+      [{ text: 'رجوع', style: 'cancel' }, { text: approved ? 'موافقة' : 'رفض', onPress: () => submitOrderPriceDecision(order, sn, id, approved, approved && !order?.paymentMethod ? 'wallet' : undefined) }]);
   }
 
   useEffect(() => {
