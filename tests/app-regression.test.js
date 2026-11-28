@@ -150,7 +150,8 @@ test('customer chooses order payment only after accepting a technician offer and
   const decisionStart = screens.indexOf('async function submitOrderPriceDecision');
   const decisionEnd = screens.indexOf('async function decideOrderPrice', decisionStart);
   assert.ok(decisionStart !== -1 && decisionEnd > decisionStart);
-  assert.ok(screens.slice(decisionStart, decisionEnd).includes('body: { approved }'), 'increase approval must inherit the order payment choice instead of asking again');
+  assert.ok(screens.slice(decisionStart, decisionEnd).includes('body: { approved, ...(paymentMethod ? { paymentMethod } : {}) }'), 'new increase approvals inherit the order payment choice while legacy orders keep compatibility');
+  assert.ok(screens.slice(decisionStart, decisionEnd).includes('!order?.paymentMethod'), 'legacy fallback must never appear for orders with an explicit payment method');
   assert.ok(client.includes("order.paymentMethod === 'cash'"), 'customer dashboard must show cash due');
   assert.ok(client.includes("order.paymentMethod === 'wallet'"), 'customer dashboard must show wallet-held and cash-shortfall amounts');
   assert.ok(technician.includes('السعر الأساسي المحجوز بالمحفظة'), 'technician dashboard must show wallet held amount');
