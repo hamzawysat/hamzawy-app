@@ -116,6 +116,23 @@ export function TechnicianDashboard({ context }) {
   const technicianOffers = Array.isArray(techData?.offers) ? techData.offers : [];
   const technicianOrdersPagination = techData?.ordersPagination || null;
   const notificationItems = Array.isArray(notifications?.items) ? notifications.items : [];
+  const handledPriceChangeAlertsRef = useRef(new Set());
+  useEffect(() => {
+    const approvedIncrease = notificationItems.find(item => {
+      const id = String(item?._id || item?.id || '');
+      return id && item?.type === 'price_change_approved' && !handledPriceChangeAlertsRef.current.has(id);
+    });
+    if (!approvedIncrease) return;
+    const id = String(approvedIncrease._id || approvedIncrease.id);
+    handledPriceChangeAlertsRef.current.add(id);
+    Alert.alert(
+      'تمت الموافقة على زيادة السعر',
+      String(approvedIncrease.message || 'وافق العميل على زيادة السعر. راجع تفاصيل المحفظة والمبلغ المطلوب تحصيله كاش قبل إنهاء الخدمة.'),
+      [{ text: 'فهمت', onPress: () => { void markNotificationRead(approvedIncrease); } }],
+      { cancelable: false }
+    );
+  }, [notifications?.items]);
+
   useEffect(() => {
     if (!notificationsOpen) { setActiveReplyNotificationId(''); return; }
     const pending = notificationItems.find(item => item.replyEnabled && !item.reply);
