@@ -136,6 +136,27 @@ test('technician completion remains an active job until the customer confirms it
   assert.ok(technician.includes('ستظل المهمة جارية حتى يؤكد العميل'));
 });
 
+
+test('customer chooses order payment only after accepting a technician offer and price increases inherit that choice', () => {
+  const screens = fs.readFileSync(path.join(root, 'src/screens/AppScreens.js'), 'utf8');
+  const client = fs.readFileSync(path.join(root, 'src/screens/client/ClientDashboard.js'), 'utf8');
+  const technician = fs.readFileSync(path.join(root, 'src/screens/technician/TechnicianDashboard.js'), 'utf8');
+  const acceptanceStart = screens.indexOf('async function acceptClientOffer(order, offer)');
+  const acceptanceEnd = screens.indexOf('async function completeTechnicianOrder', acceptanceStart);
+  const acceptance = screens.slice(acceptanceStart, acceptanceEnd);
+  assert.ok(acceptance.includes("Alert.alert('اختيار طريقة الدفع'"), 'payment choice must appear from the accept-offer action');
+  assert.ok(acceptance.includes("body: { offerId, paymentMethod }"), 'acceptance must submit the chosen order-level payment method');
+  assert.ok(acceptance.includes("submitAcceptance('cash')"), 'insufficient base wallet balance must let the customer choose cash');
+  const decisionStart = screens.indexOf('async function submitOrderPriceDecision');
+  const decisionEnd = screens.indexOf('async function decideOrderPrice', decisionStart);
+  assert.ok(decisionStart !== -1 && decisionEnd > decisionStart);
+  assert.ok(screens.slice(decisionStart, decisionEnd).includes('body: { approved }'), 'increase approval must inherit the order payment choice instead of asking again');
+  assert.ok(client.includes("order.paymentMethod === 'cash'"), 'customer dashboard must show cash due');
+  assert.ok(client.includes("order.paymentMethod === 'wallet'"), 'customer dashboard must show wallet-held and cash-shortfall amounts');
+  assert.ok(technician.includes('السعر الأساسي المحجوز بالمحفظة'), 'technician dashboard must show wallet held amount');
+  assert.ok(technician.includes('المبلغ الذي ستحصّله كاش'), 'technician dashboard must show exact cash collection');
+});
+
 test('required runtime packages are declared', () => {
   for (const name of ['expo', 'react', 'react-native', 'expo-notifications', 'expo-secure-store']) {
     assert.ok(packageJson.dependencies[name], 'missing dependency: ' + name);
