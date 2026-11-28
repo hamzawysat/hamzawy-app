@@ -1253,3 +1253,13 @@ test('client referral credentials clear only after successful client registratio
   assert.match(screens, /referralClaimTokenRef/);
   assert.match(screens, /TECHNICIAN_REFERRAL_CLAIM_STORAGE_KEY/);
 });
+
+
+test('technician receives a centered blocking alert when a customer approves a price increase', () => {
+  const technician = fs.readFileSync(path.join(root, 'src/screens/technician/TechnicianDashboard.js'), 'utf8');
+  assert.match(technician, /item\?\.type === 'price_change_approved'/);
+  assert.match(technician, /Alert\.alert\(\s*'تمت الموافقة على زيادة السعر'/);
+  assert.match(technician, /approvedIncrease\.message/);
+  assert.match(technician, /handledPriceChangeAlertsRef/);
+  assert.match(technician, /markNotificationRead\(approvedIncrease\)/);
+});
