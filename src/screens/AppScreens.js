@@ -1153,18 +1153,30 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
     const sn = order?.sn || order?.orderSn;
     const offerId = offer?._id || offer?.id;
     if (!sn || !offerId) { Alert.alert('تعذر قبول العرض', 'بيانات الطلب أو العرض غير مكتملة.'); return; }
-    Alert.alert('تأكيد العرض', `قبول عرض ${offer.fanniName || offer.technicianName || 'الفني'} بسعر ${offer.price ?? '—'} جنيه؟`, [
-      { text: 'رجوع', style: 'cancel' },
-      { text: 'قبول العرض', onPress: async () => {
-        try {
-          const result = await api(`/orders/${encodeURIComponent(sn)}/accept`, { method: 'POST', token: session.token, body: { offerId } });
-          acceptedChatAutoOpenedRef.current[`client:${sn}`] = true;
-          await refreshOrderChat({ ...order, status: 'تم اختيار فني', orderStatus: 'تم اختيار فني' }, 'client');
-          Alert.alert('تم قبول العرض', 'تم تأكيد اختيار الفني بنجاح.');
-          setReloadKey(v => v + 1);
+    const submitAcceptance = async paymentMethod => {
+      try {
+        await api(`/orders/${encodeURIComponent(sn)}/accept`, { method: 'POST', token: session.token, body: { offerId, paymentMethod } });
+        acceptedChatAutoOpenedRef.current[`client:${sn}`] = true;
+        await refreshOrderChat({ ...order, status: 'تم اختيار فني', orderStatus: 'تم اختيار فني' }, 'client');
+        Alert.alert('تم قبول العرض', paymentMethod === 'wallet'
+          ? 'تم قبول العرض وحجز السعر الأساسي من محفظتك. أي زيادة لاحقة ستُخصم من المتاح بالمحفظة، والمتبقي سيكون كاش.'
+          : 'تم قبول العرض. السعر الأساسي وأي زيادة لاحقة ستكون كاش بعد انتهاء الخدمة، ولن يتم الخصم من محفظتك.');
+        setReloadKey(v => v + 1);
+      } catch (err) {
+        if (paymentMethod === 'wallet' && err.data?.code === 'CLIENT_WALLET_INSUFFICIENT_FOR_BASE_PRICE') {
+          Alert.alert('رصيد المحفظة غير كافٍ', err.message || 'رصيدك لا يكفي لحجز السعر الأساسي.', [
+            { text: 'رجوع', style: 'cancel' },
+            { text: 'اختيار الدفع كاش', onPress: () => submitAcceptance('cash') }
+          ]);
+          return;
         }
-        catch (err) { Alert.alert('تعذر قبول العرض', err.message || 'حاول مرة أخرى.'); }
-      } },
+        Alert.alert('تعذر قبول العرض', err.message || 'حاول مرة أخرى.');
+      }
+    };
+    Alert.alert('اختيار طريقة الدفع', `بعد قبول عرض ${offer.fanniName || offer.technicianName || 'الفني'} بسعر ${offer.price ?? '—'} جنيه، اختر طريقة الدفع للطلب بالكامل:`, [
+      { text: 'رجوع', style: 'cancel' },
+      { text: 'محفظة حمزاوي سات', onPress: () => submitAcceptance('wallet') },
+      { text: 'كاش بعد انتهاء الخدمة', onPress: () => submitAcceptance('cash') }
     ]);
   }
 
@@ -1353,31 +1365,18 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
     } catch (err) { Alert.alert('تعذر تعديل السعر', err.message || 'حاول مرة أخرى.'); }
   }
 
-  async function submitOrderPriceDecision(order, sn, id, approved, paymentMethod) {
+  async function submitOrderPriceDecision(order, sn, id, approved) {
     try {
       const result = await api(`/orders/${encodeURIComponent(sn)}/price-change/${encodeURIComponent(id)}/decision`, {
         method: 'POST',
         token: orderToken('client'),
-        body: { approved, ...(paymentMethod ? { paymentMethod } : {}) }
+        body: { approved }
       });
       Alert.alert('تم تسجيل القرار', result.message || (approved ? 'تمت الموافقة.' : 'تم رفض طلب الزيادة.'));
       await refreshOrderChat(order, 'client');
       setReloadKey(v => v + 1);
       await refreshVisibleData();
     } catch (err) {
-      if (approved && paymentMethod === 'wallet' && err.status === 409 && err.data?.code === 'CLIENT_WALLET_INSUFFICIENT_FOR_PRICE_INCREASE') {
-        const amount = Number(err.data?.required || 0);
-        Alert.alert(
-          'محفظتك غير كافية لطلب الزيادة',
-          'مبلغ الزيادة ' + amount + ' جنيه. هل توافق على دفع مبلغ الزيادة نقدًا للفني بعد استلام الخدمة؟',
-          [
-            { text: 'رجوع', style: 'cancel' },
-            { text: 'لا، ارفض الزيادة', style: 'destructive', onPress: () => submitOrderPriceDecision(order, sn, id, false) },
-            { text: 'نعم، الدفع كاش', onPress: () => submitOrderPriceDecision(order, sn, id, true, 'cash') }
-          ]
-        );
-        return;
-      }
       Alert.alert('تعذر تسجيل القرار', err.message || 'حاول مرة أخرى.');
     }
   }
