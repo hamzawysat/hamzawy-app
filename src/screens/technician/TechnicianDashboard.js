@@ -120,7 +120,7 @@ export function TechnicianDashboard({ context }) {
   useEffect(() => {
     const approvedIncrease = notificationItems.find(item => {
       const id = String(item?._id || item?.id || '');
-      return id && item?.type === 'price_change_approved' && !handledPriceChangeAlertsRef.current.has(id);
+      return id && item?.type === 'price_change_approved' && !(item.read || item.readAt) && !handledPriceChangeAlertsRef.current.has(id);
     });
     if (!approvedIncrease) return;
     const id = String(approvedIncrease._id || approvedIncrease.id);
