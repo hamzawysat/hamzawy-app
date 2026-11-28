@@ -1260,6 +1260,7 @@ test('technician receives a centered blocking alert when a customer approves a p
   assert.match(technician, /item\?\.type === 'price_change_approved'/);
   assert.match(technician, /Alert\.alert\(\s*'تمت الموافقة على زيادة السعر'/);
   assert.match(technician, /approvedIncrease\.message/);
+  assert.match(technician, /\!\(item\.read \|\| item\.readAt\)/);
   assert.match(technician, /handledPriceChangeAlertsRef/);
   assert.match(technician, /markNotificationRead\(approvedIncrease\)/);
 });
