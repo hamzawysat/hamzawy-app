@@ -137,14 +137,14 @@ export default function ClientWalletScreen({ session, onBalanceChange, darkMode 
       {loading ? <ActivityIndicator color={COLORS.navy} /> : null}
       {error ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={styles.errorText}>{error}</Text><Button title="إعادة المحاولة" secondary onPress={load} /></View> : null}
       {tab === 'topup' ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
-        <Text style={styles.cardTitlePremium}>{tr(tr('شحن المحفظة','Top up wallet'),'Top up wallet')}</Text>
-        <Text style={styles.detail}>{tr(tr('حوّل المبلغ إلى أحد الأرقام المعتمدة، ثم سجّل بيانات التحويل. الرصيد لا يُضاف إلا بعد مراجعة الإدارة.','Transfer the amount to an approved number, then submit the transfer details. Funds are added after admin review.'),'Transfer the amount to an approved number, then submit the transfer details. Funds are added after admin review.')}</Text>
+        <Text style={[styles.cardTitlePremium, dark && { color: '#E8EEF8' }]}>{tr(tr('شحن المحفظة','Top up wallet'),'Top up wallet')}</Text>
+        <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{tr(tr('حوّل المبلغ إلى أحد الأرقام المعتمدة، ثم سجّل بيانات التحويل. الرصيد لا يُضاف إلا بعد مراجعة الإدارة.','Transfer the amount to an approved number, then submit the transfer details. Funds are added after admin review.'),'Transfer the amount to an approved number, then submit the transfer details. Funds are added after admin review.')}</Text>
         {numbers.length ? numbers.map((number, index) => <View key={number} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 10, borderWidth: 1, borderColor: COLORS.border, borderRadius: 10, marginTop: 8 }}>
           <Text style={{ color: COLORS.navy, fontSize: 16, fontWeight: '900' }}>{number}</Text><Button title="نسخ" secondary onPress={() => copyNumber(number)} />
         </View>) : <Text style={[styles.detail, { color: COLORS.red, marginTop: 8 }]}>{tr(tr('أرقام التحويل غير متاحة حاليًا. تواصل مع خدمة العملاء قبل التحويل.','Transfer numbers are currently unavailable. Contact support before transferring.'),'Transfer numbers are currently unavailable. Contact support before transferring.')}</Text>}
         <Field label="رقم الهاتف المحوّل منه" value={fromPhone} onChangeText={setFromPhone} keyboardType="phone-pad" />
         <Field label="المبلغ بالجنيه" value={amount} onChangeText={setAmount} keyboardType="numeric" />
-        <Text style={styles.sectionTitle}>{tr(tr('طريقة التحويل','Transfer method'),'Transfer method')}</Text>
+        <Text style={[styles.sectionTitle, dark && { color: '#E8EEF8' }]}>{tr(tr('طريقة التحويل','Transfer method'),'Transfer method')}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
           {METHODS.map(item => <TouchableOpacity key={item.id} onPress={() => setMethod(item.id)} style={{ padding: 9, borderRadius: 9, borderWidth: 1, borderColor: method === item.id ? COLORS.navy : COLORS.border, backgroundColor: method === item.id ? '#EEF2FF' : COLORS.white }}>
             <Text style={{ fontSize: 11, fontWeight: '800', color: COLORS.text }}>{item.label}</Text>
@@ -161,21 +161,21 @@ export default function ClientWalletScreen({ session, onBalanceChange, darkMode 
         <Button title={submitting ? 'جاري إرسال الطلب...' : 'إرسال طلب الشحن'} onPress={submitTopup} disabled={submitting || wallet.frozen || !numbers.length} />
       </View> : null}
       {tab === 'requests' ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
-        <Text style={styles.cardTitlePremium}>{tr(tr('طلبات الشحن','Top-up requests'),'Top-up requests')}</Text>
+        <Text style={[styles.cardTitlePremium, dark && { color: '#E8EEF8' }]}>{tr(tr('طلبات الشحن','Top-up requests'),'Top-up requests')}</Text>
         {wallet.topupRequests.length ? wallet.topupRequests.map((item, index) => <View key={String(item._id || index)} style={{ paddingVertical: 10, borderTopWidth: index ? 1 : 0, borderColor: COLORS.border }}>
-          <Text style={styles.detailBold}>{Number(item.amount || 0).toLocaleString('ar-EG')} جنيه • {item.status || 'قيد المراجعة'}</Text>
-          <Text style={styles.detail}>{(METHODS.find(x => x.id === item.method)?.label || 'تحويل محفظة') + ' • ' + (item.senderNumber || item.fromPhone || '')}</Text>
-          {item.referenceNumber ? <Text style={styles.detail}>الكود المرجعي: {item.referenceNumber}</Text> : null}{item.reviewReason ? <Text style={styles.errorText}>{item.reviewReason}</Text> : null}
-          {item.createdAt ? <Text style={styles.detailSmall}>{new Date(item.createdAt).toLocaleString('ar-EG')}</Text> : null}
-        </View>) : <Text style={styles.emptyText}>{tr(tr('لا توجد طلبات شحن حتى الآن.','No top-up requests yet.'),'No top-up requests yet.')}</Text>}
+          <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{Number(item.amount || 0).toLocaleString('ar-EG')} جنيه • {item.status || 'قيد المراجعة'}</Text>
+          <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{(METHODS.find(x => x.id === item.method)?.label || 'تحويل محفظة') + ' • ' + (item.senderNumber || item.fromPhone || '')}</Text>
+          {item.referenceNumber ? <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الكود المرجعي: {item.referenceNumber}</Text> : null}{item.reviewReason ? <Text style={styles.errorText}>{item.reviewReason}</Text> : null}
+          {item.createdAt ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{new Date(item.createdAt).toLocaleString('ar-EG')}</Text> : null}
+        </View>) : <Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr(tr('لا توجد طلبات شحن حتى الآن.','No top-up requests yet.'),'No top-up requests yet.')}</Text>}
       </View> : null}
       {tab === 'transactions' ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
-        <Text style={styles.cardTitlePremium}>{tr(tr('سجل الحركات المالية','Transaction history'),'Transaction history')}</Text>
+        <Text style={[styles.cardTitlePremium, dark && { color: '#E8EEF8' }]}>{tr(tr('سجل الحركات المالية','Transaction history'),'Transaction history')}</Text>
         {wallet.transactions.length ? wallet.transactions.map((item, index) => <View key={String(item._id || index)} style={{ paddingVertical: 10, borderTopWidth: index ? 1 : 0, borderColor: COLORS.border }}>
-          <Text style={styles.detailBold}>{transactionLabel(item.type)} • <Text style={{ color: Number(item.amount) >= 0 ? COLORS.greenDark : COLORS.red }}>{Number(item.amount) > 0 ? '+' : ''}{item.amount} ج</Text></Text>
-          <Text style={styles.detail}>{item.description || ''}</Text>{item.referralNumber ? <Text style={styles.detailSmall}>رقم الدعوة: {item.referralNumber}</Text> : null}
-          {item.createdAt ? <Text style={styles.detailSmall}>{new Date(item.createdAt).toLocaleString('ar-EG')}</Text> : null}
-        </View>) : <Text style={styles.emptyText}>{tr(tr('لا توجد حركات مالية مسجلة.','No transactions recorded.'),'No transactions recorded.')}</Text>}
+          <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{transactionLabel(item.type)} • <Text style={{ color: Number(item.amount) >= 0 ? COLORS.greenDark : COLORS.red }}>{Number(item.amount) > 0 ? '+' : ''}{item.amount} ج</Text></Text>
+          <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{item.description || ''}</Text>{item.referralNumber ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>رقم الدعوة: {item.referralNumber}</Text> : null}
+          {item.createdAt ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{new Date(item.createdAt).toLocaleString('ar-EG')}</Text> : null}
+        </View>) : <Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr(tr('لا توجد حركات مالية مسجلة.','No transactions recorded.'),'No transactions recorded.')}</Text>}
       </View> : null}
     </View>
   );
