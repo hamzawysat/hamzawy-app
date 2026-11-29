@@ -5,6 +5,7 @@ import { COLORS } from '../../theme/colors';
 import { styles } from '../../theme/styles';
 import { Button } from '../../components/FormControls';
 import Text from '../../components/AppText';
+import { localizeText } from '../../components/AppText';
 
 const TYPE_LABEL = { maintenance: 'الصيانة السنوية', iptv: 'الاشتراك الترفيهي', air_network: 'الاشتراك المحلي' };
 const STATUS = { active: 'نشط', pending: 'قيد مراجعة الإدارة', paused: 'موقوف مؤقتًا', cancelled: 'ملغي', expired: 'منتهي' };
@@ -59,6 +60,7 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
   const dark = Boolean(darkMode);
   const isEnglish = language === 'en';
   const tr = (ar, en) => isEnglish ? en : ar;
+  const showAlert = (title, message, buttons, options) => Alert.alert(localizeText(title, language), localizeText(message, language), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, language) })) : buttons, options);
   const [plans, setPlans] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
   const [visits, setVisits] = useState([]);
@@ -91,16 +93,16 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
 
   const submitPlanRequest = async plan => {
     const existing = subscriptions.find(item => String(item.plan) === String(plan._id) && ['pending', 'active', 'paused'].includes(item.status));
-    if (existing) { Alert.alert('طلب أو اشتراك قائم', existing.status === 'pending' ? 'طلبك لهذه الباقة قيد مراجعة الإدارة بالفعل.' : 'لديك اشتراك قائم في هذه الباقة بالفعل.'); return; }
+    if (existing) { showAlert('طلب أو اشتراك قائم', existing.status === 'pending' ? 'طلبك لهذه الباقة قيد مراجعة الإدارة بالفعل.' : 'لديك اشتراك قائم في هذه الباقة بالفعل.'); return; }
     const paymentMethod = paymentMethods[String(plan._id)];
-    if (!paymentMethod) { Alert.alert('اختار طريقة الدفع', 'حدد محفظة التطبيق أو تحويل الأموال أولًا.'); return; }
+    if (!paymentMethod) { showAlert('اختار طريقة الدفع', 'حدد محفظة التطبيق أو تحويل الأموال أولًا.'); return; }
     const confirmed = await confirmAction('تأكيد طلب الاشتراك', 'تأكيد طلب ' + (TYPE_LABEL[plan.type] || 'الاشتراك') + ' بطريقة ' + (paymentMethod === 'wallet' ? 'محفظة التطبيق' : 'تحويل الأموال') + '؟ لن يتم الخصم قبل موافقة الإدارة.');
     if (!confirmed) return;
     setSubmitting(String(plan._id)); setError('');
     try {
       const result = await api('/subscriptions/client/request', { method: 'POST', token: session.token,
         body: { planId: String(plan._id), paymentMethod } });
-      Alert.alert('تم إرسال الطلب', result.message || 'تم إرسال طلب الاشتراك للإدارة للمراجعة.');
+      showAlert('تم إرسال الطلب', result.message || 'تم إرسال طلب الاشتراك للإدارة للمراجعة.');
       await load();
     } catch (e) { setError(e.message || 'تعذر إرسال طلب الاشتراك.'); }
     finally { setSubmitting(''); }
@@ -108,14 +110,14 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
 
   const submitRenewalRequest = async item => {
     const paymentMethod = renewalMethods[String(item._id)];
-    if (!paymentMethod) { Alert.alert('اختار طريقة الدفع', 'حدد طريقة دفع التجديد أولًا.'); return; }
+    if (!paymentMethod) { showAlert('اختار طريقة الدفع', 'حدد طريقة دفع التجديد أولًا.'); return; }
     const confirmed = await confirmAction('تأكيد طلب التجديد', 'تأكيد إرسال طلب التجديد بطريقة ' + (paymentMethod === 'wallet' ? 'محفظة التطبيق' : 'تحويل الأموال') + '؟ لن يتم الخصم الآن.');
     if (!confirmed) return;
     setSubmitting('renew-' + item._id); setError('');
     try {
       const result = await api('/subscriptions/client/request-renewal', { method: 'POST', token: session.token,
         body: { subscriptionId: String(item._id), paymentMethod } });
-      Alert.alert('تم إرسال طلب التجديد', result.message || 'ستراجع الإدارة طلب التجديد وطريقة الدفع.');
+      showAlert('تم إرسال طلب التجديد', result.message || 'ستراجع الإدارة طلب التجديد وطريقة الدفع.');
       await load();
     } catch (e) { setError(e.message || 'تعذر إرسال طلب التجديد.'); }
     finally { setSubmitting(''); }
@@ -132,9 +134,9 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
     const activeVisit = findActiveVisit(subscriptionId);
     if (activeVisit) {
       if (activeVisit.status === 'requested') {
-        Alert.alert('طلب زيارة قائم', 'لديك طلب زيارة قيد مراجعة الإدارة بالفعل.');
+        showAlert('طلب زيارة قائم', 'لديك طلب زيارة قيد مراجعة الإدارة بالفعل.');
       } else {
-        Alert.alert('زيارة قائمة', 'لديك زيارة صيانة قائمة بالفعل.');
+        showAlert('زيارة قائمة', 'لديك زيارة صيانة قائمة بالفعل.');
       }
       return;
     }
@@ -145,10 +147,10 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
     try {
       const result = await api('/subscriptions/client/request-visit', { method: 'POST', token: session.token,
         body: { subscriptionId } });
-      Alert.alert('تم إرسال طلب الزيارة', result.message || 'ستراجع الإدارة طلب زيارة الصيانة.');
+      showAlert('تم إرسال طلب الزيارة', result.message || 'ستراجع الإدارة طلب زيارة الصيانة.');
       await load();
     } catch (e) {
-      Alert.alert('تعذر إرسال طلب الزيارة', e.message || 'حدث خطأ أثناء إرسال الطلب. حاول مرة أخرى.');
+      showAlert('تعذر إرسال طلب الزيارة', e.message || 'حدث خطأ أثناء إرسال الطلب. حاول مرة أخرى.');
       if (e.status === 409) await load();
     } finally { setSubmitting(''); }
   };
@@ -161,7 +163,7 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
       const result = await api('/subscriptions/client/visits/' + encodeURIComponent(visit._id) + '/confirm-completion', {
         method: 'POST', token: session.token, body: {},
       });
-      Alert.alert('تم تأكيد الزيارة', result.message || 'تم تسجيل تأكيدك.');
+      showAlert('تم تأكيد الزيارة', result.message || 'تم تسجيل تأكيدك.');
       await load();
     } catch (e) { setError(e.message || 'تعذر تأكيد استلام الزيارة.'); }
     finally { setSubmitting(''); }
