@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Image, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { styles } from '../../theme/styles';
 import { Button, Field } from '../../components/FormControls';
 import AreaPicker from '../../components/AreaPicker';
+import Text from '../../components/AppText';
 export function AccountScreen({ appLanguage = 'ar', appDarkMode = false, session, clientData, techData, setScreen, beginProfileEdit, setRatingPrompt, getOrderSN, onLogout, embedded = false }) {
     const isEnglish = appLanguage === 'en';
     const tr = (ar, en) => isEnglish ? en : ar;
