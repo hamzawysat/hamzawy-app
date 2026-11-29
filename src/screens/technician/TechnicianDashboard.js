@@ -219,7 +219,7 @@ export function TechnicianDashboard({ context }) {
     } catch (error) { Alert.alert('تعذر تحميل المزيد', error.message || 'حاول تحديث الفرص.'); }
     finally { setLoadingMoreAvailable(false); }
   };
-  return <SafeAreaView style={styles.technicianSafe}>
+  return <SafeAreaView style={[styles.technicianSafe, context.appDarkMode && { backgroundColor: '#10131B' }]}>
       <View style={{height:64,backgroundColor:'#FFF',paddingHorizontal:18,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:1,borderBottomColor:'#E7EAF2'}}>
         <TouchableOpacity onPress={()=>{setNotificationsOpen(v=>!v);setReloadKey(v=>v+1);}} style={{width:42,height:42,alignItems:'center',justifyContent:'center'}}><Svg width={22} height={22} viewBox="0 0 24 24"><Path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="#8A94A6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>{notifications.unread>0?<View style={{position:'absolute',top:1,left:1,minWidth:17,height:17,borderRadius:9,backgroundColor:'#E5484D',alignItems:'center',justifyContent:'center'}}><Text style={{color:'#FFF',fontSize:10,fontWeight:'900'}}>{notifications.unread}</Text></View>:null}</TouchableOpacity>
         <View style={{flexDirection:'row',alignItems:'center',gap:8}}><Text style={{color:'#102A9B',fontSize:24,fontWeight:'900'}}>ساتڤيو</Text><Svg width={30} height={32} viewBox="0 0 30 32"><Path d="M5 6c8.2.7 14.3 6.8 15 15-8.2-.7-14.3-6.8-15-15Z" fill="#102A9B"/><Path d="M5 6a17 17 0 0 1 15 15m-4-2 7 7m-7-7 2-5m5 12 3 2M10 29h15m-8-4v4" fill="none" stroke="#102A9B" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"/></Svg></View>
@@ -288,7 +288,7 @@ export function TechnicianDashboard({ context }) {
       {!referralPageOpen ? <StoreAdBanner role="fanni" session={session} visible={tab !== 'store'} onOpenStore={() => setTechData(v => ({ ...v, tab: 'store' }))} /> : null}
       <View style={{ flex: 1 }}>
         {referralPageOpen ? <ScrollView contentContainerStyle={styles.technicianPage}><View style={{ marginHorizontal: 12 }}><Button title="← رجوع للرئيسية" secondary onPress={() => setReferralPageOpen(false)} /><ReferralCard session={session} kind="fanni" expanded showToggle={false} /></View></ScrollView> : techData.loading ? <View style={styles.center}><ActivityIndicator size="large" color={COLORS.navy} /><Text style={styles.statusText}>جاري تحميل بيانات الفني...</Text></View> : <>
-          {tab === 'home' && <ScrollView ref={referralScrollRef} contentContainerStyle={[styles.technicianPage,{paddingHorizontal:12,paddingTop:8,paddingBottom:132}]}>
+          {tab === 'home' && <ScrollView ref={referralScrollRef} contentContainerStyle={[styles.technicianPage, context.appDarkMode && { backgroundColor: '#10131B' },{paddingHorizontal:12,paddingTop:8,paddingBottom:132}]}>
             <PublicContentBanner role="fanni" />
             <View style={{flexDirection:'row-reverse',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
               <View style={{flexDirection:'row-reverse',alignItems:'center',flex:1}}>
