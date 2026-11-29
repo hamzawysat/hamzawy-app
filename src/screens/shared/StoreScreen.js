@@ -31,6 +31,21 @@ function StoreImage({ value, style }) {
   return resolved ? <Image source={{ uri: resolved }} style={style} resizeMode="contain" /> : <View style={[style, { backgroundColor: '#EEF2F7', alignItems: 'center', justifyContent: 'center' }]}><Text style={{ fontSize: 28 }}>📦</Text></View>;
 }
 
+export function localizedStoreText(source, field, language = 'ar', fallback = '') {
+  const isEnglish = language === 'en';
+  const base = source && typeof source === 'object' ? source[field] : source;
+  const suffix = isEnglish ? 'En' : 'Ar';
+  const snake = isEnglish ? '_en' : '_ar';
+  const cap = field.charAt(0).toUpperCase() + field.slice(1);
+  const localized = source && typeof source === 'object' ? (
+    source.translations?.[language]?.[field] ?? source.i18n?.[language]?.[field] ??
+    source[`${field}${suffix}`] ?? source[`${field}${snake}`] ??
+    source[`${isEnglish ? 'english' : 'arabic'}${cap}`]
+  ) : undefined;
+  const value = localized ?? base ?? fallback;
+  return localizeText(String(value ?? ''), language);
+}
+
 function money(value, language = 'ar') {
   const amount = Number(value || 0);
   return (Number.isFinite(amount) ? amount : 0).toLocaleString(language === 'en' ? 'en-GB' : 'ar-EG') + (language === 'en' ? ' EGP' : ' جنيه');
@@ -81,7 +96,7 @@ export function StoreAdBanner({ role, session, visible = true, onOpenStore }) {
       <StoreImage value={item.imageUrl} style={{ width: 46, height: 46, borderRadius: 9 }} />
       <View style={{ flex: 1 }}>
         <Text style={{ color: darkMode ? '#AFC1FF' : '#102A9B', fontSize: 10, fontWeight: '900' }}>إعلان من متجر ساتڤيو</Text>
-        <Text numberOfLines={1} style={{ color: darkMode ? '#F1F5F9' : COLORS.text, fontSize: 12, fontWeight: '900', marginTop: 2 }}>{item.name || 'منتج مميز'}</Text>
+        <Text numberOfLines={1} style={{ color: darkMode ? '#F1F5F9' : COLORS.text, fontSize: 12, fontWeight: '900', marginTop: 2 }}>{localizedStoreText(item, 'name', language, 'منتج مميز')}</Text>
         <Text style={{ color: '#102A9B', fontSize: 12, fontWeight: '900', marginTop: 3 }}>{money(item.price, language)}</Text>
       </View>
       <Text style={{ color: darkMode ? '#AFC1FF' : '#102A9B', fontWeight: '900' }}>شاهد ←</Text>
@@ -343,14 +358,14 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
     return Array.from(groups.entries()).map(([category, items]) => {
       const categoryInfo = (Array.isArray(categories) ? categories : []).find(entry => String(entry?.name || '') === category);
       const fallbackProduct = items.find(({ item }) => String(item?.imageUrl || '').trim())?.item || items[0]?.item;
-      return { category, items, imageUrl: String(categoryInfo?.imageUrl || fallbackProduct?.imageUrl || '').trim() };
+      return { category, label: localizedStoreText(categoryInfo || { name: category }, 'name', language, category), items, imageUrl: String(categoryInfo?.imageUrl || fallbackProduct?.imageUrl || '').trim() };
     });
-  }, [products, categories]);
+  }, [products, categories, language]);
   const selectedGroup = groupedProducts.find(group => group.category === selectedCategory);
   const normalizedQuery = normalizeArabicStoreSearch(searchQuery);
   const searchMatches = useMemo(() => products
     .map((item, index) => ({ item, index }))
-    .filter(({ item }) => matchesArabicStoreProductSearch(item, normalizedQuery)), [products, normalizedQuery]);
+     .filter(({ item }) => matchesArabicStoreProductSearch({ ...item, name: localizedStoreText(item, 'name', language), category: localizedStoreText(item, 'category', language), description: localizedStoreText(item, 'description', language), details: localizedStoreText(item, 'details', language), offerText: localizedStoreText(item, 'offerText', language) }, normalizedQuery)), [products, normalizedQuery, language]);
   const displayedProducts = normalizedQuery ? searchMatches : (selectedGroup?.items || null);
   const cartTotal = useMemo(() => cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1), 0), [cart]);
 
@@ -390,7 +405,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
           {previousOrdersOpen ? (
             orders.length ? orders.map((order, index) => (
               <View key={String(order._id || index)} style={{ paddingVertical: 9, borderTopWidth: index ? 1 : 0, borderTopColor: COLORS.border }}>
-                <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{order.productName || order.name || 'طلب متجر'}</Text>
+                <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{localizedStoreText(order, 'productName', language, order.name || 'طلب متجر')}</Text>
                 <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الكمية: {order.quantity || 1} • {moneyLabel(order.total)} • الحالة: {order.status || 'قيد المراجعة'}</Text>
                 {order.createdAt ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{new Date(order.createdAt).toLocaleString('ar-EG')}</Text> : null}
               </View>
@@ -403,7 +418,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
             {cart.map(item => (
               <View key={item.productId} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: COLORS.border }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{item.name}</Text>
+                  <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{localizedStoreText(products.find(product => String(product._id) === item.productId) || item, 'name', language, item.name)}</Text>
                   <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{moneyLabel(item.price)} × {item.quantity}</Text>
                 </View>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel={'تقليل كمية ' + item.name} onPress={() => updateCartQuantity(item.productId, Number(item.quantity) - 1)} style={{ padding: 8 }}>
@@ -444,7 +459,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                     <Text style={{ color: COLORS.navy, fontSize: 12, fontWeight: '900' }}>{tr('← كل الأقسام','← All categories')}</Text>
                   </TouchableOpacity>
                   <View style={{ alignItems: 'flex-end' }}>
-                    <Text style={[styles.sectionTitle, dark && { color: '#E8EEF8' }]}>{selectedGroup?.category}</Text>
+                    <Text style={[styles.sectionTitle, dark && { color: '#E8EEF8' }]}>{selectedGroup?.label || selectedGroup?.category}</Text>
                     <Text style={{ color: COLORS.muted, fontSize: 11, fontWeight: '700' }}>{displayedProducts.length} منتج</Text>
                   </View>
                 </View>
@@ -454,7 +469,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                 <View key={String(item._id || index)} style={[styles.dataCard, { marginBottom: 10, flexDirection: 'column', alignItems: 'stretch', gap: 10, overflow: 'hidden' }]}>
                   <StoreImage value={item.imageUrl} style={{ width: '100%', height: 180, borderRadius: 12, alignSelf: 'stretch' }} />
                   <View style={{ width: '100%', minWidth: 0 }}>
-                    <Text style={[styles.cardTitleSmall, { textAlign: 'right' }]}>{item.name || 'منتج'}</Text>
+                    <Text style={[styles.cardTitleSmall, { textAlign: 'right' }]}>{localizedStoreText(item, 'name', language, 'منتج')}</Text>
                     <Text style={[styles.detail, { fontWeight: '900', color: COLORS.navy, marginTop: 6, textAlign: 'right' }]}>{moneyLabel(item.price)}</Text>
                     <TouchableOpacity
                       accessibilityRole="button"
@@ -463,16 +478,16 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                       style={{ alignSelf: 'flex-end', paddingVertical: 8, paddingHorizontal: 2, marginTop: 4 }}
                     >
                       <Text style={{ color: COLORS.navy, fontSize: 12, fontWeight: '900' }}>
-                        تفاصيل المنتج {expandedProductDetails[String(item._id || index)] ? '⌃' : '⌄'}
+                        {tr('تفاصيل المنتج','Product details')} {expandedProductDetails[String(item._id || index)] ? '⌃' : '⌄'}
                       </Text>
                     </TouchableOpacity>
                     {expandedProductDetails[String(item._id || index)] ? (
                       <View style={{ marginTop: 4, padding: 10, borderRadius: 10, backgroundColor: '#F8FAFC', borderWidth: 1, borderColor: COLORS.border, gap: 6, width: '100%' }}>
-                        <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>النوع: {item.type === 'subscription' ? 'اشتراك / تجديد اشتراك' : 'منتج وبضاعة'}{item.subscriptionDuration ? ' • ' + item.subscriptionDuration : ''}</Text>
-                        <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الوصف: {String(item.description || '').trim() || 'لا يوجد وصف'}</Text>
-                        {String(item.details || '').trim() ? <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>المواصفات: {item.details}</Text> : null}
-                        {item.originalPrice != null && Number(item.originalPrice) > Number(item.price) ? <Text style={[styles.detail, { textDecorationLine: 'line-through' }]}>السعر السابق: {moneyLabel(item.originalPrice)}</Text> : null}
-                        {item.offerText ? <Text style={[styles.detail, { color: COLORS.greenDark }]}>{item.offerText}</Text> : null}
+                        <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{tr('النوع: ','Type: ')}{item.type === 'subscription' ? tr('اشتراك / تجديد اشتراك','Subscription / renewal') : tr('منتج وبضاعة','Product')}{item.subscriptionDuration ? ' • ' + localizedStoreText(item, 'subscriptionDuration', language) : ''}</Text>
+                        <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{tr('الوصف: ','Description: ')}{localizedStoreText(item, 'description', language, 'لا يوجد وصف')}</Text>
+                        {String(item.details || '').trim() ? <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{tr('المواصفات: ','Specifications: ')}{localizedStoreText(item, 'details', language)}</Text> : null}
+                        {item.originalPrice != null && Number(item.originalPrice) > Number(item.price) ? <Text style={[styles.detail, { textDecorationLine: 'line-through' }]}>{tr('السعر السابق: ','Previous price: ')}{moneyLabel(item.originalPrice)}</Text> : null}
+                        {item.offerText ? <Text style={[styles.detail, { color: COLORS.greenDark }]}>{localizedStoreText(item, 'offerText', language)}</Text> : null}
                       </View>
                     ) : null}
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', gap: 8, marginTop: 8, width: '100%' }}>
@@ -503,7 +518,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                     style={{ width: '48%', marginBottom: 2, borderRadius: 19, borderWidth: 1, borderColor: '#E5E9F2', backgroundColor: COLORS.white, overflow: 'hidden' }}>
                     <StoreImage value={group.imageUrl || coverProduct?.imageUrl} style={{ width: '100%', height: 112 }} />
                     <View style={{ padding: 12 }}>
-                      <Text numberOfLines={1} style={{ color: COLORS.navy, fontSize: 13, fontWeight: '900', textAlign: 'right' }}>{group.category}</Text>
+                      <Text numberOfLines={1} style={{ color: COLORS.navy, fontSize: 13, fontWeight: '900', textAlign: 'right' }}>{group.label}</Text>
                       <Text style={{ color: COLORS.muted, fontSize: 10, fontWeight: '700', textAlign: 'right', marginTop: 4 }}>{group.items.length} منتج</Text>
                       <Text style={{ color: COLORS.navy, fontSize: 10, fontWeight: '900', textAlign: 'right', marginTop: 8 }}>{tr('عرض المنتجات ←','Browse products ←')}</Text>
                     </View>
@@ -516,7 +531,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
       <Modal transparent visible={Boolean(selected)} animationType="slide" onRequestClose={() => setSelected(null)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' }}>
           <View style={{ backgroundColor: dark ? '#202838' : COLORS.white, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 18, gap: 10 }}>
-            <Text style={[styles.cardTitlePremium, dark && { color: '#E8EEF8' }]}>{selected?.name || 'طلب المنتج'}</Text>
+            <Text style={[styles.cardTitlePremium, dark && { color: '#E8EEF8' }]}>{selected ? localizedStoreText(selected, 'name', language, 'طلب المنتج') : tr('طلب المنتج','Product request')}</Text>
             <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>السعر: {moneyLabel(selected?.price)}</Text>
             <Field label={tr('الكمية','Quantity')} value={quantity} onChangeText={setQuantity} keyboardType="numeric" />
             <Field label="ملاحظات للطلب (اختياري)" value={note} onChangeText={setNote} multiline />

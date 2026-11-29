@@ -49,7 +49,7 @@ function normalizePhoneDigits(value) {
 const TECHNICIAN_REFERRAL_CLAIM_STORAGE_KEY = 'sonaa.fanni.referral-claim.v1';
 const CLIENT_REFERRAL_CODE_STORAGE_KEY = 'sonaa.client.referral-code.v1';
 
-function AppScreens({ onScreenChange, onAuthRestoringChange }) {
+function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange }) {
   const { screen, setScreenState, screenHistoryRef, screenRef, setScreen } = useScreenNavigation();
   const appState = useAppState();
   const pendingAppActionRef = useRef(null);
@@ -223,6 +223,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
   const [passwordChangeRequired, setPasswordChangeRequired] = useState(false);
   const [appDarkMode, setAppDarkMode] = useState(false);
   const [appLanguage, setAppLanguage] = useState('ar');
+  useEffect(() => { onAppLanguageChange?.(appLanguage); }, [appLanguage, onAppLanguageChange]);
   const Alert = { alert: (title, message, buttons, options) => NativeAlert.alert(localizeText(title, appLanguage), localizeText(message, appLanguage), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, appLanguage) })) : buttons, options) };
   const formatDateLabel = value => dateLabel(value, appLanguage);
   

@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { AppPreferencesContext } from '../context/AppPreferencesContext';
-import Text from './AppText';
+import Text, { localizeText } from './AppText';
 import { View, TextInput, TouchableOpacity } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { styles } from '../theme/styles';
@@ -23,7 +23,7 @@ function Field({ label, value, onChangeText, placeholder, secureTextEntry = fals
   const { language = 'ar', darkMode = false } = useContext(AppPreferencesContext);
   return <View style={styles.fieldWrap}>
     <Text style={[styles.fieldLabel,darkMode && {color:'#E2E8F0'},{textAlign:language==='en'?'left':'right'}]}>{label}</Text>
-    <TextInput ref={inputRef} value={value} onChangeText={onChangeText} placeholder={placeholder || label} placeholderTextColor={darkMode?'#94A3B8':COLORS.placeholder}
+    <TextInput ref={inputRef} value={value} onChangeText={onChangeText} placeholder={localizeText(placeholder || label, language)} placeholderTextColor={darkMode?'#94A3B8':COLORS.placeholder}
       secureTextEntry={secureTextEntry} keyboardType={keyboardType} autoCapitalize={autoCapitalize}
       multiline={multiline} returnKeyType={returnKeyType} returnKeyLabel={returnKeyLabel} onSubmitEditing={onSubmitEditing} blurOnSubmit={blurOnSubmit} textAlign={language==='en'?'left':'right'} style={[styles.input, multiline && styles.multiline, darkMode && {backgroundColor:'#151C29',borderColor:'#344155',color:'#F1F5F9'}]} />
   </View>;
