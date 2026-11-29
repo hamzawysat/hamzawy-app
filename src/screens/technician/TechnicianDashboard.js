@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing } from 'react-native';
+const NativeAlert = Alert;
 import {
   View, Image, FlatList, TouchableOpacity, ActivityIndicator, ScrollView,
   StyleSheet, KeyboardAvoidingView, Platform, Alert, BackHandler, Linking, Modal
@@ -85,7 +86,8 @@ function TechnicianSubscriptionVisits({ session, language = 'ar', darkMode = fal
 
 export function TechnicianDashboard({ context }) {
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
-  const showAlert = (title, message, buttons, options) => Alert.alert(localizeText(title, context.appLanguage), localizeText(message, context.appLanguage), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, context.appLanguage) })) : buttons, options);
+  const Alert = { alert: (title, message, buttons, options) => NativeAlert.alert(localizeText(title, context.appLanguage), localizeText(message, context.appLanguage), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, context.appLanguage) })) : buttons, options) };
+  
   const formatDateLabel = value => dateLabel(value, context.appLanguage);
   const [activeReplyNotificationId, setActiveReplyNotificationId] = useState('');
   const [notificationReplyDraft, setNotificationReplyDraft] = useState('');
@@ -106,7 +108,7 @@ export function TechnicianDashboard({ context }) {
       try {
         await api('/notifications/fanni/' + encodeURIComponent(id) + '/read', { method: 'PATCH', token: session?.token });
         setNotifications(current => ({ ...current, items: current.items.map(n => String(n._id || n.id) === id ? { ...n, read: true, readAt: new Date().toISOString() } : n), unread: Math.max(0, Number(current.unread || 0) - 1) }));
-      } catch (error) { showAlert('الإشعارات', error.message || 'تعذر تحديث الإشعار.'); return; }
+      } catch (error) { Alert.alert('الإشعارات', error.message || 'تعذر تحديث الإشعار.'); return; }
     }
     setActiveReplyNotificationId(id);
     setNotificationReplyDraft(item.reply?.message || '');
@@ -120,7 +122,7 @@ export function TechnicianDashboard({ context }) {
       const result = await api('/notifications/fanni/' + encodeURIComponent(activeReplyNotificationId) + '/reply', { method: 'POST', token: session?.token, body: { message } });
       setNotifications(current => ({ ...current, items: current.items.map(n => String(n._id || n.id) === activeReplyNotificationId ? { ...n, reply: { message, sentAt: result.reply?.sentAt || new Date().toISOString() } } : n) }));
       setNotificationReplyDraft(message);
-    } catch (error) { showAlert('الإشعارات', error.message || 'تعذر إرسال الرد.'); }
+    } catch (error) { Alert.alert('الإشعارات', error.message || 'تعذر إرسال الرد.'); }
     finally { setNotificationReplySubmitting(false); }
   };
   const technicianOrders = Array.isArray(techData?.orders) ? techData.orders : [];
@@ -136,7 +138,7 @@ export function TechnicianDashboard({ context }) {
     if (!approvedIncrease) return;
     const id = String(approvedIncrease._id || approvedIncrease.id);
     handledPriceChangeAlertsRef.current.add(id);
-    showAlert(
+    Alert.alert(
       'تمت الموافقة على زيادة السعر',
       String(approvedIncrease.message || 'وافق العميل على زيادة السعر. راجع تفاصيل المحفظة والمبلغ المطلوب تحصيله كاش قبل إنهاء الخدمة.'),
       [{ text: 'فهمت', onPress: () => { void markNotificationRead(approvedIncrease); } }],
@@ -184,10 +186,10 @@ export function TechnicianDashboard({ context }) {
     try {
       const result = await api('/fanni/availability', { method: 'PATCH', token: session.token, body: { acceptingOrders: nextValue } });
       setTechData(current => ({ ...current, profile: { ...(current.profile || user), acceptingOrders: result.acceptingOrders !== false }, ...(result.acceptingOrders === false ? { orders: [], ordersPagination: { page: 1, limit: 20, total: 0, pages: 0 } } : {}) }));
-      showAlert('حالة استقبال الطلبات', result.message || 'تم تحديث الحالة.');
+      Alert.alert('حالة استقبال الطلبات', result.message || 'تم تحديث الحالة.');
       setReloadKey(value => value + 1);
     } catch (error) {
-      showAlert('تعذر تغيير الحالة', error.message || 'حاول مرة أخرى.');
+      Alert.alert('تعذر تغيير الحالة', error.message || 'حاول مرة أخرى.');
     } finally { setAvailabilitySaving(false); }
   };
     const tab = techData.tab;
@@ -227,7 +229,7 @@ export function TechnicianDashboard({ context }) {
       const result = await api('/orders/available?page=' + nextPage, { token: session.token });
       const incoming = toList(result, ['orders', 'requests', 'items']);
       setTechData(current => ({ ...current, orders: uniqueByOrderSN([...(current.orders || []), ...incoming]), ordersPagination: result.pagination || { page: nextPage, pages: incoming.length >= 20 ? nextPage + 1 : nextPage } }));
-    } catch (error) { showAlert('تعذر تحميل المزيد', error.message || 'حاول تحديث الفرص.'); }
+    } catch (error) { Alert.alert('تعذر تحميل المزيد', error.message || 'حاول تحديث الفرص.'); }
     finally { setLoadingMoreAvailable(false); }
   };
   return <SafeAreaView style={[styles.technicianSafe, context.appDarkMode && { backgroundColor: '#10131B' }]}>
