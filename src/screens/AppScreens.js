@@ -221,7 +221,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
   const [passwordChangeRequired, setPasswordChangeRequired] = useState(false);
   const [appDarkMode, setAppDarkMode] = useState(false);
   const [appLanguage, setAppLanguage] = useState('ar');
-  const showAlert = (title, message, buttons, options) => showAlert(localizeText(title, appLanguage), localizeText(message, appLanguage), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, appLanguage) })) : buttons, options);
+  const showAlert = (title, message, buttons, options) => Alert.alert(localizeText(title, appLanguage), localizeText(message, appLanguage), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, appLanguage) })) : buttons, options);
   useEffect(() => {
     let active = true;
     (async () => { try { const [dark, lang] = await Promise.all([SecureStore.getItemAsync('satview.app.darkMode.v1'), SecureStore.getItemAsync('satview.app.language.v1')]); if (!active) return; setAppDarkMode(dark === 'true'); setAppLanguage(lang === 'en' ? 'en' : 'ar'); } catch (_) {} })();
