@@ -119,7 +119,7 @@ function AppContent() {
       <View style={splashStyles.loadingTrack}><View style={splashStyles.loadingFill} /></View>
     </View> : null}
     {updateStatus && !showSplash ? <View pointerEvents="none" style={{ position: 'absolute', left: 16, right: 16, bottom: 22, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 14, backgroundColor: '#102A9B', elevation: 8 }}>
-      <Text style={{ color: '#FFFFFF', textAlign: 'center', fontSize: 13, fontWeight: '900' }}>{updateStatus}</Text>
+      <Text style={{ color: '#FFFFFF', textAlign: 'center', fontSize: 13, fontWeight: '900' }}>{appLanguage === 'en' ? 'Updating app...' : updateStatus}</Text>
     </View> : null}
   </View>;
 }
