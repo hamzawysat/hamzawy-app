@@ -49,7 +49,8 @@ function PaymentChoices({ value, onChange }) {
   );
 }
 
-export default function ClientSubscriptionsScreen({ session, walletBalance = 0, onWalletBalanceChange, onOpenWallet, initialView = 'mine' }) {
+export default function ClientSubscriptionsScreen({ session, walletBalance = 0, onWalletBalanceChange, onOpenWallet, initialView = 'mine', darkMode = false, language = 'ar' }) {
+  const dark = Boolean(darkMode);
   const [plans, setPlans] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
   const [visits, setVisits] = useState([]);
@@ -198,17 +199,17 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
   };
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
-      <View style={styles.dataCard}>
+    <ScrollView style={dark ? { backgroundColor: '#10131B' } : undefined} contentContainerStyle={{ padding: 14, paddingBottom: 30, backgroundColor: dark ? '#10131B' : undefined }}>
+      <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
         <Text style={styles.cardTitlePremium}>الاشتراكات</Text>
         <Text style={styles.detail}>الصيانة السنوية والاشتراك الترفيهي والاشتراك المحلي في نظام موحد.</Text>
         <Text style={[styles.detail, { fontWeight: '900', marginTop: 6 }]}>رصيد المحفظة: {Number(walletBalance || 0).toLocaleString('ar-EG')} جنيه</Text>
         {onOpenWallet ? <Button title="فتح المحفظة" secondary onPress={onOpenWallet} /> : null}
         <Button title={loading ? 'جاري التحديث...' : 'تحديث الاشتراكات والباقات'} secondary onPress={load} disabled={loading} />
       </View>
-      {error ? <View style={styles.dataCard}><Text style={styles.errorText}>{error}</Text><Button title="إعادة المحاولة" secondary onPress={load} /></View> : null}
+      {error ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={styles.errorText}>{error}</Text><Button title="إعادة المحاولة" secondary onPress={load} /></View> : null}
       {loading ? <ActivityIndicator color={COLORS.navy} /> : null}
-      {activeView === 'mine' && visits.some(visit => visit.status === 'awaiting_client_confirmation' && !visit.clientConfirmedAt) ? <View style={styles.dataCard}>
+      {activeView === 'mine' && visits.some(visit => visit.status === 'awaiting_client_confirmation' && !visit.clientConfirmedAt) ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
         <Text style={[styles.cardTitlePremium, { color: '#8A5200' }]}>مطلوب تأكيد استلام زيارة الصيانة</Text>
         <Text style={styles.detail}>الفني أنهى الزيارة السنوية. راجع الخدمة واضغط تأكيد الاستلام لإغلاقها.</Text>
         {visits.filter(visit => visit.status === 'awaiting_client_confirmation' && !visit.clientConfirmedAt).map(visit => <View key={'pending-' + String(visit._id)} style={{ paddingTop: 9 }}>
@@ -227,7 +228,7 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
         </Pressable>
       </View>
       {activeView === 'mine' ? <>
-      <View style={styles.dataCard}>
+      <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
         <Text style={styles.cardTitlePremium}>اشتراكاتي الحالية ({subscriptions.length})</Text>
         {subscriptions.length ? subscriptions.map(item => {
           const activeVisit = item.type === 'maintenance' ? findActiveVisit(item._id) : null;
@@ -268,7 +269,7 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
         }) : <Text style={styles.emptyText}>لا توجد اشتراكات مسجلة على حسابك حاليًا.</Text>}
       </View>
 
-      {visits.length ? <View style={styles.dataCard}>
+      {visits.length ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
         <Text style={styles.cardTitlePremium}>زيارات الصيانة</Text>
         {visits.map(visit => <View key={String(visit._id)} style={{ paddingVertical: 8, borderTopWidth: 1, borderColor: COLORS.border }}>
           <Text style={styles.detail}>{new Date(visit.scheduledAt).toLocaleString('ar-EG')}</Text>
@@ -279,7 +280,7 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
 
 
       </> : null}
-      {activeView === 'available' ? <View style={styles.dataCard}>
+      {activeView === 'available' ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
         <Text style={styles.cardTitlePremium}>الاشتراكات المتاحة</Text>
         {plans.length ? plans.map(renderPlan) : <Text style={styles.emptyText}>لا توجد باقات متاحة حاليًا.</Text>}
       </View> : null}
