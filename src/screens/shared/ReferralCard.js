@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
+import { AppPreferencesContext } from '../../context/AppPreferencesContext';
 import { Alert, Animated, Easing, Share, Text, TouchableOpacity, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import QRCode from 'react-native-qrcode-svg';
@@ -22,25 +23,29 @@ export function ReferralPromo({ children, onPress, style }) {
 }
 
 export default function ReferralCard({ session, kind, cardRef, expanded = false, onExpandedChange, showToggle = true }) {
+  const { language = 'ar', darkMode = false } = useContext(AppPreferencesContext);
+  const en = language === 'en';
+  const tr = (ar, english) => en ? english : ar;
+  const palette = { card: darkMode ? '#202838' : '#FFFFFF', text: darkMode ? '#F1F5F9' : COLORS.navy, muted: darkMode ? '#B8C4D6' : '#64748B', border: darkMode ? '#344155' : COLORS.border, surface: darkMode ? '#151C29' : '#F1F5F9' };
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const isClient = kind === 'client';
-  const title = isClient ? 'ادعُ صديقك واكسب 50 جنيهًا' : 'ادعُ فنيًا واكسب 150 جنيهًا';
+  const title = isClient ? tr('ادعُ صديقك واكسب 50 جنيهًا','Invite a friend and earn EGP 50') : tr('ادعُ فنيًا واكسب 150 جنيهًا','Invite a technician and earn EGP 150');
   const load = useCallback(async () => {
     if (!session?.token) return;
     setLoading(true); setError('');
     try {
       const result = await api('/referrals/me/' + (isClient ? 'client' : 'fanni'), { token: session.token });
       setData(result);
-    } catch (e) { setError(e.message || 'تعذر تحميل رابط الدعوة.'); }
+    } catch (e) { setError(e.message || tr('تعذر تحميل رابط الدعوة.','Could not load your referral link.')); }
     finally { setLoading(false); }
   }, [session?.token, isClient]);
   useEffect(() => { load(); }, [load]);
   const copy = async value => {
     if (!value) return;
-    try { await Clipboard.setStringAsync(String(value)); Alert.alert('تم النسخ', 'تم نسخ بيانات الدعوة.'); }
-    catch (_) { Alert.alert('تعذر النسخ', String(value)); }
+    try { await Clipboard.setStringAsync(String(value)); Alert.alert(tr('تم النسخ','Copied'), tr('تم نسخ بيانات الدعوة.','Referral details copied.')); }
+    catch (_) { Alert.alert(tr('تعذر النسخ','Copy failed'), String(value)); }
   };
   const share = async () => {
     if (!data?.url) return;
@@ -56,14 +61,7 @@ export default function ReferralCard({ session, kind, cardRef, expanded = false,
           const registrationUrl = referralUrl.toString();
           const downloadUrl = new URL('/download', referralUrl.origin);
           downloadUrl.searchParams.set('ref', referralCode);
-          return [
-            'جرب SATVIEW 📱',
-            'كل خدمة تبدأ بخطوة.',
-            'تركيب وصيانة الدش والريسيفرات وكاميرات المراقبة والشاشات، في مكان واحد.',
-            'اطلب الخدمة، وهيوصلك عروض من فنيين مختلفين، وانت اختار براحتك اللي يناسبك.',
-            'سجل من هنا وخد مكافأة الترحيب 🎁',
-            '',
-            '📝 تسجيل عميل جديد:',
+          return en ? [ 'Try SATVIEW 📱', 'Every service starts with one step.', 'Satellite dish, receiver, CCTV and screen installation and maintenance in one place.', 'Request a service, compare offers from technicians, and choose what suits you.', 'Sign up here and get a welcome reward 🎁', '', '📝 Customer registration:'
             registrationUrl,
             '',
             '📲 تحميل التطبيق:',
@@ -71,40 +69,40 @@ export default function ReferralCard({ session, kind, cardRef, expanded = false,
           ].join('\n');
         })()
       : 'انت فني دش او كاميرات مراقبة او شاشات؟ 🛠️\nSATVIEW بتجيبلك شغل من غير ما تدور.\nسجل كفني، استقبل الطلبات، وقدم عرضك، واشتغل براحتك.\nولو جبت فني صاحبك، وسجل وكمل 3 شغلانات، تاخد 150 جنيه مكافأة 🎁\n' + data.url;
-    if (!invitationMessage) { Alert.alert('تعذر المشاركة', 'كود الدعوة غير صالح. حدّث بيانات الدعوة وحاول مرة أخرى.'); return; }
+    if (!invitationMessage) { Alert.alert(tr('تعذر المشاركة','Could not share'), tr('كود الدعوة غير صالح. حدّث بيانات الدعوة وحاول مرة أخرى.','The referral code is invalid. Refresh your referral details and try again.')); return; }
     try { await Share.share({ message: invitationMessage }); }
-    catch (e) { Alert.alert('تعذر المشاركة', e.message || 'حاول مرة أخرى.'); }
+    catch (e) { Alert.alert(tr('تعذر المشاركة','Could not share'), e.message || tr('حاول مرة أخرى.','Please try again.')); }
   };
-  return <View ref={cardRef} collapsable={false} style={[styles.dataCard, { borderWidth: 1, borderColor: COLORS.navy, marginTop: 12 }]}>
-    <Text style={styles.cardTitlePremium}>{title}</Text>
-    {showToggle ? <TouchableOpacity onPress={() => onExpandedChange?.(!expanded)} accessibilityRole="button" style={{ paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, backgroundColor: '#EEF2FF', marginTop: 6 }}>
-      <Text style={{ textAlign: 'center', color: COLORS.navy, fontWeight: '900' }}>{expanded ? 'إخفاء تفاصيل الدعوة ▲' : 'عرض تفاصيل الدعوة ▼'}</Text>
+  return <View ref={cardRef} collapsable={false} style={[styles.dataCard, { borderWidth: 1, borderColor: palette.border, backgroundColor: palette.card, marginTop: 12 }]}>
+    <Text style={[styles.cardTitlePremium,{color:palette.text,textAlign:en?'left':'right'}]}>{title}</Text>
+    {showToggle ? <TouchableOpacity onPress={() => onExpandedChange?.(!expanded)} accessibilityRole="button" style={{ paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, backgroundColor: darkMode ? '#303B52' : '#EEF2FF', marginTop: 6 }}>
+      <Text style={{ textAlign: 'center', color: palette.text, fontWeight: '900' }}>{expanded ? tr('إخفاء تفاصيل الدعوة ▲','Hide referral details ▲') : tr('عرض تفاصيل الدعوة ▼','Show referral details ▼')}</Text>
     </TouchableOpacity> : null}
     {expanded ? <>
-    <Text style={[styles.detail, { fontSize: 14, lineHeight: 22, fontWeight: '700', color: COLORS.navy }]}>{isClient ? 'عن كل صديق جديد يسجل من رابط دعوتك ويكمل أول طلب، تحصل أنت وهو على 50 جنيهًا مكافأة.' : 'عن كل فني جديد يسجل من رابط دعوتك ويكمل 3 طلبات، تحصل أنت وهو على 150 جنيهًا مكافأة.'}</Text>
-    {loading ? <Text style={styles.detail}>جاري تحميل رابط الدعوة...</Text> : null}
+    <Text style={[styles.detail, { fontSize: 14, lineHeight: 22, fontWeight: '700', color: palette.text }]}>{isClient ? tr('عن كل صديق جديد يسجل من رابط دعوتك ويكمل أول طلب، تحصل أنت وهو على 50 جنيهًا مكافأة.','Earn EGP 50 when a friend signs up with your link and completes their first order.') : tr('عن كل فني جديد يسجل من رابط دعوتك ويكمل 3 طلبات، تحصل أنت وهو على 150 جنيهًا مكافأة.','Earn EGP 150 when a technician signs up with your link and completes 3 jobs.')}</Text>
+    {loading ? <Text style={styles.detail}>{tr('جاري تحميل رابط الدعوة...','Loading referral link...')}</Text> : null}
     {error ? <Text style={styles.errorText}>{error}</Text> : null}
-    {data?.enabled === false ? <Text style={styles.detail}>إنشاء دعوات جديدة متوقف حاليًا. الدعوات السابقة مستمرة في احتساب إنجازاتها.</Text> : null}
-    {data?.code && data?.enabled !== false ? <View style={{ padding: 10, borderRadius: 10, backgroundColor: '#F1F5F9', marginTop: 8 }}>
-      <Text style={styles.detailSmall}>كود دعوتك</Text>
+    {data?.enabled === false ? <Text style={styles.detail}>{tr('إنشاء دعوات جديدة متوقف حاليًا. الدعوات السابقة مستمرة في احتساب إنجازاتها.','New referrals are currently paused. Existing referrals will continue to count progress.')}</Text> : null}
+    {data?.code && data?.enabled !== false ? <View style={{ padding: 10, borderRadius: 10, backgroundColor: palette.surface, marginTop: 8 }}>
+      <Text style={styles.detailSmall}>{tr('كود دعوتك','Your referral code')}</Text>
       <Text selectable style={[styles.cardTitlePremium, { textAlign: 'center', letterSpacing: 1 }]}>{data.code}</Text>
-      <TouchableOpacity onPress={() => copy(data.code)} style={{ padding: 10, borderRadius: 9, backgroundColor: COLORS.white, marginTop: 6 }}><Text style={{ textAlign: 'center', color: COLORS.navy, fontWeight: '900' }}>نسخ الكود</Text></TouchableOpacity>
-      <View style={{ alignItems: 'center', paddingVertical: 12, backgroundColor: COLORS.white, borderRadius: 10, marginTop: 10 }}><QRCode value={data.url} size={164} backgroundColor="#FFFFFF" color="#0B1B3A" /><Text style={[styles.detailSmall, { marginTop: 8 }]}>امسح الباركود لفتح رابط الدعوة</Text></View>
-      <Text style={[styles.detailSmall, { marginTop: 10 }]}>رابط الدعوة</Text>
+      <TouchableOpacity onPress={() => copy(data.code)} style={{ padding: 10, borderRadius: 9, backgroundColor: COLORS.white, marginTop: 6 }}><Text style={{ textAlign: 'center', color: palette.text, fontWeight: '900' }}>{tr('نسخ الكود','Copy code')}</Text></TouchableOpacity>
+      <View style={{ alignItems: 'center', paddingVertical: 12, backgroundColor: COLORS.white, borderRadius: 10, marginTop: 10 }}><QRCode value={data.url} size={164} backgroundColor="#FFFFFF" color="#0B1B3A" /><Text style={[styles.detailSmall, { marginTop: 8 }]}>{tr('امسح الباركود لفتح رابط الدعوة','Scan the QR code to open your referral link')}</Text></View>
+      <Text style={[styles.detailSmall, { marginTop: 10 }]}>{tr('رابط الدعوة','Referral link')}</Text>
       <Text selectable style={styles.detail}>{data.url}</Text>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-        <TouchableOpacity onPress={() => copy(data.url)} style={{ flex: 1, padding: 11, borderRadius: 9, backgroundColor: COLORS.white }}><Text style={{ textAlign: 'center', color: COLORS.navy, fontWeight: '900' }}>نسخ الرابط</Text></TouchableOpacity>
-        <TouchableOpacity onPress={share} style={{ flex: 1, padding: 11, borderRadius: 9, backgroundColor: COLORS.navy }}><Text style={{ textAlign: 'center', color: COLORS.white, fontWeight: '900' }}>مشاركة</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => copy(data.url)} style={{ flex: 1, padding: 11, borderRadius: 9, backgroundColor: COLORS.white }}><Text style={{ textAlign: 'center', color: COLORS.navy, fontWeight: '900' }}>{tr('نسخ الرابط','Copy link')}</Text></TouchableOpacity>
+        <TouchableOpacity onPress={share} style={{ flex: 1, padding: 11, borderRadius: 9, backgroundColor: COLORS.navy }}><Text style={{ textAlign: 'center', color: COLORS.white, fontWeight: '900' }}>{tr('مشاركة','Share')}</Text></TouchableOpacity>
       </View>
     </View> : null}
-    <Text style={[styles.detailSmall, { marginTop: 8 }]}>دعواتك: {Number(data?.totals?.count || 0)} • المكتملة: {Number(data?.totals?.completed || 0)}</Text>
+    <Text style={[styles.detailSmall, { marginTop: 8 }]}>{tr('دعواتك: ','Your referrals: ')}{Number(data?.totals?.count || 0)} • {tr('المكتملة: ','Completed: ')}{Number(data?.totals?.completed || 0)}</Text>
     {Array.isArray(data?.referrals) && data.referrals.length ? <View style={{ marginTop: 8, gap: 7 }}>
       {data.referrals.map(item => <View key={String(item._id || item.number)} style={{ padding: 9, borderRadius: 9, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.white }}>
-        <Text style={styles.detailBold}>{item.number || 'دعوة'} • {({ pending: 'معلقة', in_progress: 'قيد التقدم', eligible: 'مستحقة', completed: 'مكتملة', rejected: 'مرفوضة' })[item.status] || item.status || '—'}</Text>
-        <Text style={styles.detailSmall}>الإنجاز: {Number(item.completedCount || 0)} / {Number(item.requiredCount || (isClient ? 1 : 3))} • مكافأتك: {item.inviterReward?.paidAt ? 'تم الصرف' : 'لم تصرف'} • مكافأة المدعو: {item.inviteeReward?.paidAt ? 'تم الصرف' : 'لم تصرف'}</Text>
+        <Text style={styles.detailBold}>{item.number || 'دعوة'} • {(en ? { pending: 'Pending', in_progress: 'In progress', eligible: 'Eligible', completed: 'Completed', rejected: 'Rejected' } : { pending: 'معلقة', in_progress: 'قيد التقدم', eligible: 'مستحقة', completed: 'مكتملة', rejected: 'مرفوضة' })[item.status] || item.status || '—'}</Text>
+        <Text style={styles.detailSmall}>{tr('الإنجاز: ','Progress: ')}{Number(item.completedCount || 0)} / {Number(item.requiredCount || (isClient ? 1 : 3))} • {tr('مكافأتك: ','Your reward: ')}{item.inviterReward?.paidAt ? tr('تم الصرف','Paid') : tr('لم تصرف','Unpaid')} • {tr('مكافأة المدعو: ','Invitee reward: ')}{item.inviteeReward?.paidAt ? tr('تم الصرف','Paid') : tr('لم تصرف','Unpaid')}</Text>
       </View>)}
     </View> : null}
-    <TouchableOpacity onPress={load} disabled={loading} style={{ paddingVertical: 8 }}><Text style={{ textAlign: 'center', color: COLORS.navy, fontWeight: '900' }}>تحديث بيانات الدعوة</Text></TouchableOpacity>
-    </> : <Text style={[styles.detail, { marginTop: 8, fontSize: 14, lineHeight: 22, fontWeight: '700', color: COLORS.navy }]}>{isClient ? 'عن كل صديق جديد يسجل من رابط دعوتك ويكمل أول طلب، تحصل أنت وهو على 50 جنيهًا مكافأة.' : 'كل فني جديد يسجل من رابطك ويكمل 3 طلبات يمنحك ويمنحه 150 جنيهًا مكافأة.'} {loading ? 'جاري تحميل البيانات...' : ''}</Text>}
+    <TouchableOpacity onPress={load} disabled={loading} style={{ paddingVertical: 8 }}><Text style={{ textAlign: 'center', color: COLORS.navy, fontWeight: '900' }}>{tr('تحديث بيانات الدعوة','Refresh referral details')}</Text></TouchableOpacity>
+    </> : <Text style={[styles.detail, { marginTop: 8, fontSize: 14, lineHeight: 22, fontWeight: '700', color: palette.text }]}>{isClient ? tr('عن كل صديق جديد يسجل من رابط دعوتك ويكمل أول طلب، تحصل أنت وهو على 50 جنيهًا مكافأة.','Earn EGP 50 when a friend signs up with your link and completes their first order.') : tr('كل فني جديد يسجل من رابطك ويكمل 3 طلبات يمنحك ويمنحه 150 جنيهًا مكافأة.','Earn EGP 150 when a technician signs up with your link and completes 3 jobs.')} {loading ? tr('جاري تحميل البيانات...','Loading data...') : ''}</Text>}
   </View>;
 }
