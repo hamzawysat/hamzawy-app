@@ -64,7 +64,7 @@ export default function ReferralCard({ session, kind, cardRef, expanded = false,
           return (en
             ? ['Try SATVIEW 📱','Every service starts with one step.','Satellite dish, receiver, CCTV and screen installation and maintenance in one place.','Request a service, compare offers from technicians, and choose what suits you.','Sign up here and get a welcome reward 🎁','','📝 Customer registration:',registrationUrl,'','📲 Download the app:',downloadUrl.toString()]
             : ['جرب SATVIEW 📱','كل خدمة تبدأ بخطوة.','تركيب وصيانة الدش والريسيفرات وكاميرات المراقبة والشاشات، في مكان واحد.','اطلب الخدمة، وهيوصلك عروض من فنيين مختلفين، وانت اختار براحتك اللي يناسبك.','سجل من هنا وخد مكافأة الترحيب 🎁','','📝 تسجيل عميل جديد:',registrationUrl,'','📲 تحميل التطبيق:',downloadUrl.toString()]
-          ).join('\\n');
+          ).join('\n');
         })()
       : 'انت فني دش او كاميرات مراقبة او شاشات؟ 🛠️\nSATVIEW بتجيبلك شغل من غير ما تدور.\nسجل كفني، استقبل الطلبات، وقدم عرضك، واشتغل براحتك.\nولو جبت فني صاحبك، وسجل وكمل 3 شغلانات، تاخد 150 جنيه مكافأة 🎁\n' + data.url;
     if (!invitationMessage) { Alert.alert(tr('تعذر المشاركة','Could not share'), tr('كود الدعوة غير صالح. حدّث بيانات الدعوة وحاول مرة أخرى.','The referral code is invalid. Refresh your referral details and try again.')); return; }
