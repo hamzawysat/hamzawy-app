@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Modal, ScrollView, TouchableOpacity, View } from 'react-native';
 import { api, getMediaUrl } from '../../services/api';
 import * as SecureStore from 'expo-secure-store';
 import { COLORS } from '../../theme/colors';
 import { styles } from '../../theme/styles';
 import { Button, Field } from '../../components/FormControls';
+import Text from '../../components/AppText';
+import TextInput from '../../components/AppTextInput';
 import { normalizeArabicStoreSearch, matchesArabicStoreProductSearch } from '../../utils/store-search';
 
 function requestKey(prefix) {
