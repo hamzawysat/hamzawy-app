@@ -26,7 +26,7 @@ function VoicePlayback({ orderSN, token, hasVoiceRecording }) {
   }
   if (!hasVoiceRecording) return null;
   return <TouchableOpacity style={[styles.voicePlaybackButton, (loading || !orderSN || !token) && { opacity: 0.6 }]} onPress={togglePlayback} disabled={loading || !orderSN || !token}>
-    <Text style={styles.voicePlaybackText}>{loading ? loading ? tr('⏳ جارٍ تحميل التسجيل...','⏳ Loading recording...') : playing ? tr('⏹ إيقاف تسجيل العميل','⏹ Stop customer recording') : tr('🔊 استمع إلى وصف العميل الصوتي','🔊 Play customer voice description')}</Text>
+    <Text style={styles.voicePlaybackText}>{loading ? tr('⏳ جارٍ تحميل التسجيل...','⏳ Loading recording...') : playing ? tr('⏹ إيقاف تسجيل العميل','⏹ Stop customer recording') : tr('🔊 استمع إلى وصف العميل الصوتي','🔊 Play customer voice description')}</Text>
   </TouchableOpacity>;
 }
 export default VoicePlayback;
