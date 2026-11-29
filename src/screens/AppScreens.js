@@ -22,7 +22,8 @@ import { Button, Field } from '../components/FormControls';
 import VoiceRecorder from '../components/VoiceRecorder';
 import VoicePlayback from '../components/VoicePlayback';
 import { LoginScreen, ChangePasswordScreen, PasswordRecoveryScreen } from './auth/AuthScreens';
-import { AccountScreen, ProfileEditScreen } from './account/AccountScreens';\nimport AppSettingsScreen from './account/AppSettingsScreen';
+import { AccountScreen, ProfileEditScreen } from './account/AccountScreens';
+import AppSettingsScreen from './account/AppSettingsScreen';
 import { SupportScreen } from './support/SupportScreen';
 import { ClientDashboard } from './client/ClientDashboard';
 import { TechnicianDashboard } from './technician/TechnicianDashboard';
@@ -213,7 +214,12 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
     back: { fileId: '', previewUri: '', uploading: false, status: '' },
     profile: { fileId: '', previewUri: '', uploading: false, status: '' }
   });
-  const [passwordChangeRequired, setPasswordChangeRequired] = useState(false);\n  const [appDarkMode, setAppDarkMode] = useState(false);\n  const [appLanguage, setAppLanguage] = useState('ar');\n  useEffect(() => {\n    let active = true;\n    (async () => { try { const [dark, lang] = await Promise.all([SecureStore.getItemAsync('satview.app.darkMode.v1'), SecureStore.getItemAsync('satview.app.language.v1')]); if (!active) return; setAppDarkMode(dark === 'true'); setAppLanguage(lang === 'en' ? 'en' : 'ar'); } catch (_) {} })();\n    return () => { active = false; };\n  }, []);\n  const changeAppDarkMode = value => { setAppDarkMode(value); void SecureStore.setItemAsync('satview.app.darkMode.v1', value ? 'true' : 'false').catch(() => {}); };\n  const changeAppLanguage = value => { setAppLanguage(value === 'en' ? 'en' : 'ar'); void SecureStore.setItemAsync('satview.app.language.v1', value === 'en' ? 'en' : 'ar').catch(() => {}); };
+  const [passwordChangeRequired, setPasswordChangeRequired] = useState(false);
+  const [appDarkMode, setAppDarkMode] = useState(false);
+  const [appLanguage, setAppLanguage] = useState('ar');
+  useEffect(() => {\n    let active = true;\n    (async () => { try { const [dark, lang] = await Promise.all([SecureStore.getItemAsync('satview.app.darkMode.v1'), SecureStore.getItemAsync('satview.app.language.v1')]); if (!active) return; setAppDarkMode(dark === 'true'); setAppLanguage(lang === 'en' ? 'en' : 'ar'); } catch (_) {} })();\n    return () => { active = false; };\n  }, []);
+  const changeAppDarkMode = value => { setAppDarkMode(value); void SecureStore.setItemAsync('satview.app.darkMode.v1', value ? 'true' : 'false').catch(() => {}); };
+  const changeAppLanguage = value => { setAppLanguage(value === 'en' ? 'en' : 'ar'); void SecureStore.setItemAsync('satview.app.language.v1', value === 'en' ? 'en' : 'ar').catch(() => {}); };
 
   async function pickTechnicianIdentityImage(side, source) {
     if (!['front', 'back', 'profile'].includes(side) || identityCardUploads[side]?.uploading || loginLoading) return;
@@ -1943,7 +1949,9 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
 
   if (screen === 'login') return <LoginScreen authMode={authMode} username={username} setUsername={setUsername} password={password} setPassword={setPassword} handleLogin={handleLogin} loginLoading={loginLoading} openPasswordRecovery={openPasswordRecovery} setScreen={setScreen} />;
 
-  if (screen === 'appSettings' && session && ['client','fanni'].includes(session.role)) return <AppSettingsScreen setScreen={setScreen} darkMode={appDarkMode} setDarkMode={changeAppDarkMode} language={appLanguage} setLanguage={changeAppLanguage} />;\n\n  if (screen === 'account') return <AccountScreen session={session} clientData={clientData} techData={techData} setScreen={setScreen} beginProfileEdit={beginProfileEdit} setRatingPrompt={setRatingPrompt} getOrderSN={getOrderSN} onOpenStore={() => { setClientTab('store'); setScreen('client'); }} />;
+  if (screen === 'appSettings' && session && ['client','fanni'].includes(session.role)) return <AppSettingsScreen setScreen={setScreen} darkMode={appDarkMode} setDarkMode={changeAppDarkMode} language={appLanguage} setLanguage={changeAppLanguage} />;
+
+  if (screen === 'account') return <AccountScreen session={session} clientData={clientData} techData={techData} setScreen={setScreen} beginProfileEdit={beginProfileEdit} setRatingPrompt={setRatingPrompt} getOrderSN={getOrderSN} onOpenStore={() => { setClientTab('store'); setScreen('client'); }} />;
 
   if (screen === 'profileEdit') return <ProfileEditScreen session={session} techData={techData} categories={categories} profileEditForm={profileEditForm} setProfileEditForm={setProfileEditForm} areas={areas} profileEditOpenCategory={profileEditOpenCategory} setProfileEditOpenCategory={setProfileEditOpenCategory} toggleProfileEditSpecialty={toggleProfileEditSpecialty} saveProfileEdits={saveProfileEdits} setScreen={setScreen} />;
 
