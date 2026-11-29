@@ -231,7 +231,7 @@ test('SATVIEW splash keeps the brand and service identity with the animated logo
   assert.ok(!app.includes('spinningLetter'), 'the separate spinning letter should be removed');
   assert.ok(!app.includes('<Animated.Text'), 'the splash should not animate a separate text letter');
   assert.ok(app.includes('<Text style={splashStyles.title}>SATVIEW</Text>'), 'the main brand word should remain static');
-  assert.ok(app.includes('<Text style={splashStyles.caption}>الدش • كاميرات المراقبة • الشاشات</Text>'), 'splash caption should identify SATVIEW services');
+  assert.ok(app.includes("appLanguage === 'en' ? 'Satellite dishes • CCTV cameras • Screens' : 'الدش • كاميرات المراقبة • الشاشات'"), 'splash caption should follow the selected app language');
   assert.ok(app.includes('<Text style={styles.homeTaglinePremium}>كُلُّ خِدْمَةٍ تَبْدَأُ بِخُطْوَةٍ</Text>'), 'home tagline should retain the premium home design');
   assert.ok(!app.includes('صُنّاع — كل خدمة تبدأ بخطوة'), 'login should not receive the splash-only tagline');
   assert.ok(!app.includes('<Text style={styles.subtitle}>كل خدمة تبدأ بخطوة</Text>'), 'technician screen should not receive the splash-only tagline');
