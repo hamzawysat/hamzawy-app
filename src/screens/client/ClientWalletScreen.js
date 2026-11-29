@@ -127,7 +127,7 @@ export default function ClientWalletScreen({ session, onBalanceChange, darkMode 
       <View style={[styles.dataCard, { backgroundColor: dark ? '#202D48' : '#101F9B', borderColor: dark ? '#344155' : '#101F9B', borderRadius: 23, padding: 19, marginTop: 4, marginBottom: 12, shadowColor: '#07136E', shadowOpacity: 0.2, shadowRadius: 14, elevation: 5 }]}>
         <Text style={{ color: '#DCE5FF', fontSize: 12, fontWeight: '900', textAlign: 'right' }}>{tr('محفظة ساتڤيو','SATVIEW Wallet')}</Text>
         <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '800', marginTop: 8 }}>{tr('رصيد محفظتك','Your wallet balance')}</Text>
-        <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '900', marginTop: 6 }}>{wallet.balance.toLocaleString('ar-EG')} جنيه</Text>
+        <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '900', marginTop: 6 }}>{wallet.balance.toLocaleString(language === 'en' ? 'en-GB' : 'ar-EG')} جنيه</Text>
         <Text style={{ color: '#E5F1FB', fontSize: 11, marginTop: 8, lineHeight: 19 }}>{tr('تقدر تدفع قيمة الخدمة من محفظتك بعد تعيين الفني، وتشترك في الباقات وتجددها مباشرة من رصيدك.','Pay for services, subscribe to plans, and renew directly from your wallet balance.')}</Text>
         <Button title={loading ? 'جاري التحديث...' : 'تحديث الرصيد والسجل'} secondary onPress={load} disabled={loading} />
       </View>
@@ -166,10 +166,10 @@ export default function ClientWalletScreen({ session, onBalanceChange, darkMode 
       {tab === 'requests' ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
         <Text style={[styles.cardTitlePremium, dark && { color: '#E8EEF8' }]}>{tr('طلبات الشحن','Top-up requests')}</Text>
         {wallet.topupRequests.length ? wallet.topupRequests.map((item, index) => <View key={String(item._id || index)} style={{ paddingVertical: 10, borderTopWidth: index ? 1 : 0, borderColor: COLORS.border }}>
-          <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{Number(item.amount || 0).toLocaleString('ar-EG')} جنيه • {item.status || 'قيد المراجعة'}</Text>
+          <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{Number(item.amount || 0).toLocaleString(language === 'en' ? 'en-GB' : 'ar-EG')} جنيه • {item.status || 'قيد المراجعة'}</Text>
           <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{(METHODS.find(x => x.id === item.method)?.label || 'تحويل محفظة') + ' • ' + (item.senderNumber || item.fromPhone || '')}</Text>
           {item.referenceNumber ? <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الكود المرجعي: {item.referenceNumber}</Text> : null}{item.reviewReason ? <Text style={styles.errorText}>{item.reviewReason}</Text> : null}
-          {item.createdAt ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{new Date(item.createdAt).toLocaleString('ar-EG')}</Text> : null}
+          {item.createdAt ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{new Date(item.createdAt).toLocaleString(language === 'en' ? 'en-GB' : 'ar-EG')}</Text> : null}
         </View>) : <Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr('لا توجد طلبات شحن حتى الآن.','No top-up requests yet.')}</Text>}
       </View> : null}
       {tab === 'transactions' ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
@@ -177,7 +177,7 @@ export default function ClientWalletScreen({ session, onBalanceChange, darkMode 
         {wallet.transactions.length ? wallet.transactions.map((item, index) => <View key={String(item._id || index)} style={{ paddingVertical: 10, borderTopWidth: index ? 1 : 0, borderColor: COLORS.border }}>
           <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{transactionLabel(item.type)} • <Text style={{ color: Number(item.amount) >= 0 ? COLORS.greenDark : COLORS.red }}>{Number(item.amount) > 0 ? '+' : ''}{item.amount} ج</Text></Text>
           <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{item.description || ''}</Text>{item.referralNumber ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>رقم الدعوة: {item.referralNumber}</Text> : null}
-          {item.createdAt ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{new Date(item.createdAt).toLocaleString('ar-EG')}</Text> : null}
+          {item.createdAt ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{new Date(item.createdAt).toLocaleString(language === 'en' ? 'en-GB' : 'ar-EG')}</Text> : null}
         </View>) : <Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr('لا توجد حركات مالية مسجلة.','No transactions recorded.')}</Text>}
       </View> : null}
     </View>
