@@ -28,16 +28,20 @@ import ReferralCard, { ReferralPromo } from '../shared/ReferralCard';
 import PublicContentBanner from '../shared/PublicContentBanner';
 
 
-function confirmSubscriptionVisitAction(title, message) {
+function confirmSubscriptionVisitAction(title, message, language = 'ar') {
   return new Promise(resolve => {
     Alert.alert(title, message, [
-      { text: 'إلغاء', style: 'cancel', onPress: () => resolve(false) },
-      { text: 'تأكيد', onPress: () => resolve(true) },
+      { text: language === 'en' ? 'Cancel' : 'إلغاء', style: 'cancel', onPress: () => resolve(false) },
+      { text: language === 'en' ? 'Confirm' : 'تأكيد', onPress: () => resolve(true) },
     ], { cancelable: true, onDismiss: () => resolve(false) });
   });
 }
 
-function TechnicianSubscriptionVisits({ session }) {
+function TechnicianSubscriptionVisits({ session, language = 'ar', darkMode = false }) {
+  const en = language === 'en';
+  const dark = Boolean(darkMode);
+  const tr = (ar, english) => en ? english : ar;
+  const palette = { card: dark ? '#202838' : '#FFFFFF', text: dark ? '#F1F5F9' : '#18324F', muted: dark ? '#B8C4D6' : '#64748B', border: dark ? '#344155' : COLORS.border, input: dark ? '#151C29' : '#FFFFFF' };
   const [visits,setVisits]=useState([]);
   const [loading,setLoading]=useState(false);
   const [drafts,setDrafts]=useState({});
@@ -46,31 +50,33 @@ function TechnicianSubscriptionVisits({ session }) {
     if(!session?.token)return;
     setLoading(true);
     try{const data=await api('/subscriptions/technician/visits',{token:session.token});setVisits(Array.isArray(data.visits)?data.visits:[]);}
-    catch(e){Alert.alert('تعذر تحميل الزيارات',e.message||'حاول مرة أخرى.');}
+    catch(e){Alert.alert(tr('تعذر تحميل الزيارات','Could not load visits'),e.message||tr('حاول مرة أخرى.','Please try again.'));}
     finally{setLoading(false);}
-  },[session?.token]);
+  },[session?.token,language]);
   useEffect(()=>{void load();},[load]);
   const update=async visit=>{
     const id=String(visit._id);const draft=drafts[id]||{};
-    const confirmed = await confirmSubscriptionVisitAction('إنهاء زيارة الصيانة', 'هل تؤكد إنهاء زيارة الصيانة؟ سيصل طلب التأكيد للعميل، ولن تُغلق الزيارة قبل تأكيده.');
+    const confirmed = await confirmSubscriptionVisitAction(tr('إنهاء زيارة الصيانة','Complete maintenance visit'), tr('هل تؤكد إنهاء زيارة الصيانة؟ سيصل طلب التأكيد للعميل، ولن تُغلق الزيارة قبل تأكيده.','Confirm completion? A confirmation request will be sent to the customer; the visit will remain open until they confirm.'), language);
     if (!confirmed) return;
     setSaving(id);
     try{
       const result=await api('/subscriptions/technician/visits/'+encodeURIComponent(id),{method:'PATCH',token:session.token,body:{status:'completed',workDescription:draft.workDescription||visit.workDescription||''}});
-      Alert.alert('تم إرسال طلب الإنهاء',result.message||'في انتظار تأكيد العميل لإغلاق الخدمة.');await load();
-    }catch(e){Alert.alert('تعذر إنهاء الخدمة',e.message||'حاول مرة أخرى.');}
+      Alert.alert(tr('تم إرسال طلب الإنهاء','Completion request sent'),result.message||tr('في انتظار تأكيد العميل لإغلاق الخدمة.','Waiting for the customer to confirm before closing the service.'));await load();
+    }catch(e){Alert.alert(tr('تعذر إنهاء الخدمة','Could not complete the service'),e.message||tr('حاول مرة أخرى.','Please try again.'));}
     finally{setSaving('');}
   };
+  const cardStyle=[styles.dataCard,{backgroundColor:palette.card,borderColor:palette.border}];
+  const textStyle={color:palette.muted,textAlign:en?'left':'right'};
   return <ScrollView contentContainerStyle={{padding:14,paddingBottom:30}}>
-    <View style={styles.dataCard}><Text style={styles.cardTitlePremium}>زيارات الصيانة المسندة إليّ</Text><Text style={styles.detail}>بعد تنفيذ العمل اضغط إنهاء الخدمة. لن تُغلق الزيارة إلا بعد تأكيد العميل أيضًا.</Text><Button title={loading?'جاري التحديث...':'تحديث الزيارات'} secondary onPress={load} disabled={loading}/></View>
-    {visits.length?visits.map(v=><View key={String(v._id)} style={[styles.dataCard,{marginTop:10}]}>
-      <Text style={styles.cardTitleSmall}>{v.subscription?.code||'زيارة صيانة'}</Text>
-      <Text style={styles.detail}>العميل: {v.client?.name||'—'} • الهاتف: {v.client?.phone||'—'}</Text>
-      <Text style={styles.detail}>العنوان: {v.subscription?.address||'—'}</Text>
-      <Text style={styles.detail}>الموعد: {new Date(v.scheduledAt).toLocaleString('ar-EG')}</Text>
-      <TextInput placeholder="وصف العمل المنفذ" multiline value={drafts[v._id]?.workDescription||v.workDescription||''} onChangeText={value=>setDrafts(old=>({...old,[v._id]:{workDescription:value}}))} style={{minHeight:72,borderWidth:1,borderColor:COLORS.border,borderRadius:10,padding:10,textAlign:'right',marginTop:8}}/>
-      {v.status==='awaiting_client_confirmation'?<Text style={styles.detail}>تم إرسال طلب إنهاء الخدمة، وفي انتظار تأكيد العميل.</Text>:<Button title={saving===String(v._id)?'جاري الإرسال...':'إنهاء الخدمة'} onPress={()=>update(v)} disabled={Boolean(saving)}/>}
-    </View>):!loading?<Text style={styles.emptyText}>لا توجد زيارات مسندة إليك حاليًا.</Text>:null}
+    <View style={cardStyle}><Text style={[styles.cardTitlePremium,{color:palette.text,textAlign:en?'left':'right'}]}>{tr('زيارات الصيانة المسندة إليّ','Maintenance visits assigned to me')}</Text><Text style={[styles.detail,textStyle]}>{tr('بعد تنفيذ العمل اضغط إنهاء الخدمة. لن تُغلق الزيارة إلا بعد تأكيد العميل أيضًا.','After completing the work, submit completion. The visit will only close after the customer confirms.')}</Text><Button title={loading?tr('جاري التحديث...','Refreshing...'):tr('تحديث الزيارات','Refresh visits')} secondary onPress={load} disabled={loading}/></View>
+    {visits.length?visits.map(v=><View key={String(v._id)} style={[cardStyle,{marginTop:10}]}>
+      <Text style={[styles.cardTitleSmall,{color:palette.text,textAlign:en?'left':'right'}]}>{v.subscription?.code||tr('زيارة صيانة','Maintenance visit')}</Text>
+      <Text style={[styles.detail,textStyle]}>{tr('العميل: ','Customer: ')}{v.client?.name||'—'} • {tr('الهاتف: ','Phone: ')}{v.client?.phone||'—'}</Text>
+      <Text style={[styles.detail,textStyle]}>{tr('العنوان: ','Address: ')}{v.subscription?.address||'—'}</Text>
+      <Text style={[styles.detail,textStyle]}>{tr('الموعد: ','Scheduled: ')}{new Date(v.scheduledAt).toLocaleString(en?'en-GB':'ar-EG')}</Text>
+      <TextInput placeholder={tr('وصف العمل المنفذ','Work performed description')} placeholderTextColor={palette.muted} multiline value={drafts[v._id]?.workDescription||v.workDescription||''} onChangeText={value=>setDrafts(old=>({...old,[v._id]:{workDescription:value}}))} style={{minHeight:72,borderWidth:1,borderColor:palette.border,backgroundColor:palette.input,color:palette.text,borderRadius:10,padding:10,textAlign:en?'left':'right',marginTop:8}}/>
+      {v.status==='awaiting_client_confirmation'?<Text style={[styles.detail,textStyle]}>{tr('تم إرسال طلب إنهاء الخدمة، وفي انتظار تأكيد العميل.','Completion request sent; waiting for customer confirmation.')}</Text>:<Button title={saving===String(v._id)?tr('جاري الإرسال...','Sending...'):tr('إنهاء الخدمة','Complete service')} onPress={()=>update(v)} disabled={Boolean(saving)}/>}
+    </View>):!loading?<Text style={[styles.emptyText,textStyle]}>{tr('لا توجد زيارات مسندة إليك حاليًا.','No visits are assigned to you right now.')}</Text>:null}
   </ScrollView>;
 }
 
