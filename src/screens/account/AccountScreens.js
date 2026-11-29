@@ -5,43 +5,47 @@ import { styles } from '../../theme/styles';
 import { Button, Field } from '../../components/FormControls';
 import AreaPicker from '../../components/AreaPicker';
 export function AccountScreen({ appLanguage = 'ar', appDarkMode = false, session, clientData, techData, setScreen, beginProfileEdit, setRatingPrompt, getOrderSN, onLogout, embedded = false }) {
+    const isEnglish = appLanguage === 'en';
+    const tr = (ar, en) => isEnglish ? en : ar;
+    const dark = appDarkMode;
+    const palette = { page: dark ? '#10131B' : '#F4F8FC', card: dark ? '#202838' : '#FFFFFF', text: dark ? '#F1F5F9' : '#18324F', muted: dark ? '#B8C4D6' : '#64748B', border: dark ? '#344155' : '#E5EAF2' };
     const isClientAccount = session?.role === 'client';
     const history = isClientAccount ? clientData.orders : session?.role === 'fanni' ? techData.offers : [];
     const completedHistory = (history || []).filter(item => ['تم الانتهاء', 'مكتمل', 'مكتملة', 'completed', 'complete', 'finished'].includes(String(item.status || item.orderStatus || '').trim().toLowerCase()));
     const content = <>
-      <View style={{ backgroundColor: '#101F9B', borderRadius: 21, padding: 17, marginBottom: 10, shadowColor: '#07136E', shadowOpacity: 0.15, shadowRadius: 12, elevation: 4 }}>
-        <Text style={{ color: '#DCE5FF', fontSize: 11, fontWeight: '800', textAlign: 'right' }}>حسابك على ساتڤيو</Text>
-        <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '900', textAlign: 'right', marginTop: 7 }}>{session?.user?.name || 'أهلاً بيك'}</Text>
-        <Text style={{ color: '#E2E8FF', fontSize: 12, fontWeight: '700', textAlign: 'right', marginTop: 4 }}>{isClientAccount ? 'حساب عميل' : session?.role === 'fanni' ? 'حساب فني' : 'حساب الإدارة'}</Text>
+      <View style={{ backgroundColor: dark ? '#202D48' : '#101F9B', borderRadius: 21, padding: 17, marginBottom: 10, shadowColor: '#07136E', shadowOpacity: 0.15, shadowRadius: 12, elevation: 4 }}>
+        <Text style={{ color: '#DCE5FF', fontSize: 11, fontWeight: '800', textAlign: 'right' }}>{tr('حسابك على ساتڤيو','Your SATVIEW account')}</Text>
+        <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '900', textAlign: 'right', marginTop: 7 }}>{session?.user?.name || tr('أهلاً بيك','Welcome')}</Text>
+        <Text style={{ color: '#E2E8FF', fontSize: 12, fontWeight: '700', textAlign: 'right', marginTop: 4 }}>{isClientAccount ? tr('حساب عميل','Customer account') : session?.role === 'fanni' ? tr('حساب فني','Technician account') : tr('حساب الإدارة','Admin account')}</Text>
       </View>
       {!embedded ? <Button title="‹ رجوع" secondary onPress={() => setScreen(session?.role === 'client' ? 'client' : session?.role === 'fanni' ? 'technician' : 'admin')} /> : null}\n      {['client','fanni'].includes(session?.role) ? <Button title={appLanguage === 'en' ? "⚙️ App settings" : "⚙️ إعدادات التطبيق"} secondary onPress={() => setScreen('appSettings')} /> : null}
-      <View style={styles.dataCard}>
-        <Text style={styles.sectionTitle}>بيانات الحساب</Text>
+      <View style={[styles.dataCard,{backgroundColor:palette.card,borderColor:palette.border}]}>
+        <Text style={styles.sectionTitle}>{tr('بيانات الحساب','Account details')}</Text>
         <View style={styles.detailRow}><Text style={styles.detailLabel}>الاسم</Text><Text style={styles.detailValue}>{session?.user?.name || '—'}</Text></View>
         <View style={styles.detailRow}><Text style={styles.detailLabel}>رقم الهاتف</Text><Text style={styles.detailValue}>{session?.user?.phone || '—'}</Text></View>
-        <View style={styles.detailRow}><Text style={styles.detailLabel}>نوع الحساب</Text><Text style={styles.detailValue}>{isClientAccount ? 'عميل' : session?.role === 'fanni' ? 'فني' : 'إدارة'}</Text></View>
+        <View style={styles.detailRow}><Text style={styles.detailLabel}>نوع الحساب</Text><Text style={styles.detailValue}>{isClientAccount ? tr('عميل','Customer') : session?.role === 'fanni' ? tr('فني','Technician') : tr('إدارة','Admin')}</Text></View>
         {session?.role === 'fanni' && session?.user?.walletBalance != null ? <View style={styles.detailRow}><Text style={styles.detailLabel}>الرصيد</Text><Text style={styles.detailValueGold}>{String(session.user.walletBalance)} جنيه</Text></View> : null}
       </View>
       {['client', 'fanni'].includes(session?.role) ? <Button title="✏️ تعديل بياناتي" onPress={beginProfileEdit} /> : null}
       <Button title="تغيير كلمة المرور" onPress={() => setScreen('changePassword')} />
       { ['client', 'fanni'].includes(session?.role) && onLogout ? <View style={{ marginTop: 18 }}><Button title="تسجيل الخروج" secondary onPress={onLogout} /></View> : null}
       {['client', 'fanni'].includes(session?.role) ? <>
-        <Text style={styles.sectionTitle}>سجل الخدمات والتقييمات</Text>
+        <Text style={styles.sectionTitle}>{tr('سجل الخدمات والتقييمات','Service & rating history')}</Text>
         {completedHistory.length ? completedHistory.map((item, index) => {
           const sn = getOrderSN(item);
           const alreadyRated = Boolean(item.myRating || item.clientRating || item.fanniRating || item.ratingByClient || item.ratingByFanni || (item.ratings || []).some(r => r.reviewerRole === session.role));
           const rating = item.myRating || item.clientRating || item.fanniRating || {};
-          return <View key={sn || index} style={styles.dataCard}>
+          return <View key={sn || index} style={[styles.dataCard,{backgroundColor:palette.card,borderColor:palette.border}]}>
             <Text style={styles.cardTitle}>{item.service || 'خدمة'} • {sn}</Text>
-            <Text style={styles.detail}>{alreadyRated ? '★'.repeat(Math.max(0, Math.min(5, Number(rating.stars || rating.rating) || 0))) + ' ' + String(rating.stars || rating.rating || 'تم التقييم') : 'لم يتم التقييم'}</Text>
-            {!alreadyRated ? <Button title="تقييم العملية يدويًا" secondary onPress={() => { setScreen(session.role === 'client' ? 'client' : 'technician'); setRatingPrompt({ role: session.role, order: item }); }} /> : null}
+            <Text style={styles.detail}>{alreadyRated ? '★'.repeat(Math.max(0, Math.min(5, Number(rating.stars || rating.rating) || 0))) + ' ' + String(rating.stars || rating.rating || tr('تم التقييم','Rated')) : tr('لم يتم التقييم','Not rated')}</Text>
+            {!alreadyRated ? <Button title={tr('تقييم العملية يدويًا','Rate this service')} secondary onPress={() => { setScreen(session.role === 'client' ? 'client' : 'technician'); setRatingPrompt({ role: session.role, order: item }); }} /> : null}
           </View>;
-        }) : <Text style={styles.detail}>لا توجد عمليات مكتملة لعرضها حاليًا.</Text>}
+        }) : <Text style={styles.detail}>{tr('لا توجد عمليات مكتملة لعرضها حاليًا.','No completed services to show yet.')}</Text>}
       </> : null}
     </>;
     return embedded
-      ? <View style={styles.page}>{content}</View>
-      : <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={styles.page}>{content}</ScrollView></SafeAreaView>;
+      ? <View style={[styles.page,{backgroundColor:palette.page}]}>{content}</View>
+      : <SafeAreaView style={[styles.safe,{backgroundColor:palette.page}]}><ScrollView contentContainerStyle={[styles.page,{backgroundColor:palette.page}]}>{content}</ScrollView></SafeAreaView>;
 }
 
 export function ProfileEditScreen({ session, techData, categories, areas, profileEditForm, setProfileEditForm, profileEditOpenCategory, setProfileEditOpenCategory, toggleProfileEditSpecialty, saveProfileEdits, setScreen }) {
