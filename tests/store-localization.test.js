@@ -30,7 +30,7 @@ test('store search checks localized product and category text in the selected la
 
 test('store keeps the original catalog fields and product identifiers for purchase operations', () => {
   assert.match(store, /productId: String\(selected\._id\)/);
-  assert.match(store, /productId: String\(item\._id\)/);
+  assert.match(store, /const productId = String\(item\._id\)/);
   assert.match(store, /expectedPrice: Number\(item\.price \|\| 0\)/);
   assert.match(store, /name: String\(item\.name \|\| 'منتج'\)/);
 });
