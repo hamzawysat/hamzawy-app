@@ -178,16 +178,16 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
           </Pressable>
         </View>
         {expanded ? <>
-          <Text style={styles.detail}>{TYPE_LABEL[plan.type] || 'اشتراك'} • {Number(plan.durationDays || 0)} يوم</Text>
-          {plan.description ? <Text style={styles.detail}>{plan.description}</Text> : null}
-          {plan.type === 'maintenance' ? <Text style={styles.detail}>عدد زيارات الصيانة: {Number(plan.visitCount || 0)}</Text> : <Text style={styles.detail}>عدد الأجهزة المسموح بها: {Number(plan.allowedDevices || 1)}</Text>}
+          <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{TYPE_LABEL[plan.type] || 'اشتراك'} • {Number(plan.durationDays || 0)} يوم</Text>
+          {plan.description ? <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{plan.description}</Text> : null}
+          {plan.type === 'maintenance' ? <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>عدد زيارات الصيانة: {Number(plan.visitCount || 0)}</Text> : <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>عدد الأجهزة المسموح بها: {Number(plan.allowedDevices || 1)}</Text>}
           {Array.isArray(plan.includedServices) && plan.includedServices.length ? <View style={{ marginTop: 7 }}>
             <Text style={[styles.detail, { fontWeight: '900' }]}>{tr(tr('الخدمات المشمولة','Included services'),'Included services')}</Text>
-            {plan.includedServices.map((service, i) => <Text key={String(i)} style={styles.detail}>✓ {service}</Text>)}
+            {plan.includedServices.map((service, i) => <Text key={String(i)} style={[styles.detail, dark && { color: '#E8EEF8' }]}>✓ {service}</Text>)}
           </View> : null}
           {Array.isArray(plan.excludedSupplies) && plan.excludedSupplies.length ? <View style={{ marginTop: 5 }}>
             <Text style={[styles.detail, { fontWeight: '900' }]}>{tr(tr('غير مشمول في السعر','Not included in the price'),'Not included in the price')}</Text>
-            {plan.excludedSupplies.map((supply, i) => <Text key={String(i)} style={styles.detail}>• {supply}</Text>)}
+            {plan.excludedSupplies.map((supply, i) => <Text key={String(i)} style={[styles.detail, dark && { color: '#E8EEF8' }]}>• {supply}</Text>)}
           </View> : null}
           {hasExisting ? <Text style={[styles.detail, { color: COLORS.navy, fontWeight: '900', marginTop: 10 }]}>{tr(tr('لديك طلب أو اشتراك قائم لهذه الباقة','You already have an active request or subscription for this plan'),'You already have an active request or subscription for this plan')}</Text> : <>
             <PaymentChoices value={paymentMethods[id] || ''}
@@ -203,8 +203,8 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
   return (
     <ScrollView style={dark ? { backgroundColor: '#10131B' } : undefined} contentContainerStyle={{ padding: 14, paddingBottom: 30, backgroundColor: dark ? '#10131B' : undefined }}>
       <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
-        <Text style={styles.cardTitlePremium}>{tr(tr('الاشتراكات','Subscriptions'),'Subscriptions')}</Text>
-        <Text style={styles.detail}>{tr(tr('الصيانة السنوية والاشتراك الترفيهي والاشتراك المحلي في نظام موحد.','Annual maintenance, entertainment, and local subscriptions in one unified system.'),'Annual maintenance, entertainment, and local subscriptions in one unified system.')}</Text>
+        <Text style={[styles.cardTitlePremium, dark && { color: '#E8EEF8' }]}>{tr(tr('الاشتراكات','Subscriptions'),'Subscriptions')}</Text>
+        <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{tr(tr('الصيانة السنوية والاشتراك الترفيهي والاشتراك المحلي في نظام موحد.','Annual maintenance, entertainment, and local subscriptions in one unified system.'),'Annual maintenance, entertainment, and local subscriptions in one unified system.')}</Text>
         <Text style={[styles.detail, { fontWeight: '900', marginTop: 6 }]}>رصيد المحفظة: {Number(walletBalance || 0).toLocaleString('ar-EG')} جنيه</Text>
         {onOpenWallet ? <Button title="فتح المحفظة" secondary onPress={onOpenWallet} /> : null}
         <Button title={loading ? 'جاري التحديث...' : 'تحديث الاشتراكات والباقات'} secondary onPress={load} disabled={loading} />
@@ -213,9 +213,9 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
       {loading ? <ActivityIndicator color={COLORS.navy} /> : null}
       {activeView === 'mine' && visits.some(visit => visit.status === 'awaiting_client_confirmation' && !visit.clientConfirmedAt) ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
         <Text style={[styles.cardTitlePremium, { color: '#8A5200' }]}>{tr(tr('مطلوب تأكيد استلام زيارة الصيانة','Maintenance visit confirmation required'),'Maintenance visit confirmation required')}</Text>
-        <Text style={styles.detail}>{tr(tr('الفني أنهى الزيارة السنوية. راجع الخدمة واضغط تأكيد الاستلام لإغلاقها.','The technician has completed the annual visit. Review the service and confirm receipt to close it.'),'The technician has completed the annual visit. Review the service and confirm receipt to close it.')}</Text>
+        <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{tr(tr('الفني أنهى الزيارة السنوية. راجع الخدمة واضغط تأكيد الاستلام لإغلاقها.','The technician has completed the annual visit. Review the service and confirm receipt to close it.'),'The technician has completed the annual visit. Review the service and confirm receipt to close it.')}</Text>
         {visits.filter(visit => visit.status === 'awaiting_client_confirmation' && !visit.clientConfirmedAt).map(visit => <View key={'pending-' + String(visit._id)} style={{ paddingTop: 9 }}>
-          <Text style={styles.detail}>{new Date(visit.scheduledAt).toLocaleString('ar-EG')}</Text>
+          <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{new Date(visit.scheduledAt).toLocaleString('ar-EG')}</Text>
           <Button title={submitting === 'confirm-' + visit._id ? 'جاري التأكيد...' : 'تأكيد استلام الخدمة'} onPress={() => confirmVisit(visit)} disabled={Boolean(submitting)} />
         </View>)}
       </View> : null}
@@ -231,22 +231,22 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
       </View>
       {activeView === 'mine' ? <>
       <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
-        <Text style={styles.cardTitlePremium}>اشتراكاتي الحالية ({subscriptions.length})</Text>
+        <Text style={[styles.cardTitlePremium, dark && { color: '#E8EEF8' }]}>اشتراكاتي الحالية ({subscriptions.length})</Text>
         {subscriptions.length ? subscriptions.map(item => {
           const activeVisit = item.type === 'maintenance' ? findActiveVisit(item._id) : null;
           const remaining = item.endsAt ? Math.max(0, Math.ceil((new Date(item.endsAt).getTime() - Date.now()) / 86400000)) : 0;
           const needsRenewal = ['active', 'expired', 'paused'].includes(item.status) && !(item.renewalRequest?.requestedAt && item.renewalRequest?.paymentStatus === 'pending');
           return <View key={String(item._id)} style={{ paddingVertical: 11, borderTopWidth: 1, borderColor: COLORS.border }}>
             <Text style={styles.cardTitleSmall}>{TYPE_LABEL[item.type] || 'اشتراك'} • {item.code || ''}</Text>
-            <Text style={styles.detail}>الحالة: {STATUS[item.status] || item.status || 'غير محددة'}</Text>
-            <Text style={styles.detail}>ينتهي: {item.endsAt ? new Date(item.endsAt).toLocaleDateString('ar-EG') : '—'} • متبقي {remaining} يوم</Text>
-            <Text style={styles.detail}>القيمة: {Number(item.amount || 0).toLocaleString('ar-EG')} جنيه</Text>
+            <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الحالة: {STATUS[item.status] || item.status || 'غير محددة'}</Text>
+            <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>ينتهي: {item.endsAt ? new Date(item.endsAt).toLocaleDateString('ar-EG') : '—'} • متبقي {remaining} يوم</Text>
+            <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>القيمة: {Number(item.amount || 0).toLocaleString('ar-EG')} جنيه</Text>
             {item.paymentStatus === 'pending' ? <Text style={[styles.detail, { color: '#9A6500', fontWeight: '800' }]}>طريقة الدفع: {item.paymentMethod === 'wallet' ? 'محفظة التطبيق' : 'تحويل أموال'} — قيد مراجعة الإدارة</Text> : null}
             {item.paymentStatus === 'paid' ? <Text style={[styles.detail, { color: '#16734B' }]}>{tr(tr('تم تأكيد السداد','Payment confirmed'),'Payment confirmed')}</Text> : null}
-            {item.type === 'maintenance' ? <><Text style={styles.detail}>الطبق: {item.dishSize || '—'} • الرسيفر: {item.receiverType || '—'}</Text><Text style={[styles.detail, { fontWeight: '900', color: COLORS.navy }]}>زيارات الصيانة: المشمول {Number(item.visitsIncluded ?? 0)} • المستهلك {Number(item.visitsConsumed ?? 0)} • المتبقي {Number(item.visitsRemaining ?? item.visitsIncluded ?? 0)}</Text></> : null}
-            {item.type === 'air_network' ? <View><Text style={styles.detail}>اسم الباقة: {item.networkName || '—'}</Text><Text style={styles.detail}>بيانات التفعيل: {item.activationCode || '—'}</Text></View> : null}
-            {item.type === 'iptv' ? <View><Text style={styles.detail}>اسم المستخدم: {item.iptvUsername || '—'}</Text><Text style={styles.detail}>كلمة المرور: {item.iptvPassword || '—'}</Text><Text style={styles.detail}>رابط الخدمة: {item.portalUrl || '—'} • الأجهزة: {item.allowedDevices || 1}</Text></View> : null}
-            {(item.includedServices || []).map((service, i) => <Text key={String(i)} style={styles.detail}>✓ {service}</Text>)}
+            {item.type === 'maintenance' ? <><Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الطبق: {item.dishSize || '—'} • الرسيفر: {item.receiverType || '—'}</Text><Text style={[styles.detail, { fontWeight: '900', color: COLORS.navy }]}>زيارات الصيانة: المشمول {Number(item.visitsIncluded ?? 0)} • المستهلك {Number(item.visitsConsumed ?? 0)} • المتبقي {Number(item.visitsRemaining ?? item.visitsIncluded ?? 0)}</Text></> : null}
+            {item.type === 'air_network' ? <View><Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>اسم الباقة: {item.networkName || '—'}</Text><Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>بيانات التفعيل: {item.activationCode || '—'}</Text></View> : null}
+            {item.type === 'iptv' ? <View><Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>اسم المستخدم: {item.iptvUsername || '—'}</Text><Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>كلمة المرور: {item.iptvPassword || '—'}</Text><Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>رابط الخدمة: {item.portalUrl || '—'} • الأجهزة: {item.allowedDevices || 1}</Text></View> : null}
+            {(item.includedServices || []).map((service, i) => <Text key={String(i)} style={[styles.detail, dark && { color: '#E8EEF8' }]}>✓ {service}</Text>)}
             {item.type === 'maintenance' && item.status === 'active' ? (
               <Button
                 title={submitting === 'visit-' + item._id
@@ -266,25 +266,25 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
                 onChange={method => setRenewalMethods(current => ({ ...current, [String(item._id)]: method }))} />
               <Button title={submitting === 'renew-' + item._id ? 'جاري إرسال التجديد...' : 'إرسال طلب تجديد الاشتراك'} secondary
                 onPress={() => submitRenewalRequest(item)} disabled={Boolean(submitting) || !renewalMethods[String(item._id)]} />
-            </> : item.renewalRequest?.requestedAt ? <Text style={styles.detail}>طلب التجديد: {item.renewalRequest.paymentStatus === 'pending' ? 'قيد المراجعة' : item.renewalRequest.paymentStatus}</Text> : null}
+            </> : item.renewalRequest?.requestedAt ? <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>طلب التجديد: {item.renewalRequest.paymentStatus === 'pending' ? 'قيد المراجعة' : item.renewalRequest.paymentStatus}</Text> : null}
           </View>;
-        }) : <Text style={styles.emptyText}>{tr(tr('لا توجد اشتراكات مسجلة على حسابك حاليًا.','No subscriptions are registered to your account yet.'),'No subscriptions are registered to your account yet.')}</Text>}
+        }) : <Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr(tr('لا توجد اشتراكات مسجلة على حسابك حاليًا.','No subscriptions are registered to your account yet.'),'No subscriptions are registered to your account yet.')}</Text>}
       </View>
 
       {visits.length ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
-        <Text style={styles.cardTitlePremium}>{tr(tr('زيارات الصيانة','Maintenance visits'),'Maintenance visits')}</Text>
+        <Text style={[styles.cardTitlePremium, dark && { color: '#E8EEF8' }]}>{tr(tr('زيارات الصيانة','Maintenance visits'),'Maintenance visits')}</Text>
         {visits.map(visit => <View key={String(visit._id)} style={{ paddingVertical: 8, borderTopWidth: 1, borderColor: COLORS.border }}>
-          <Text style={styles.detail}>{new Date(visit.scheduledAt).toLocaleString('ar-EG')}</Text>
-          {visit.workDescription ? <Text style={styles.detail}>{visit.workDescription}</Text> : null}
-          <Text style={styles.detail}>{visit.status === 'requested' ? 'طلب الزيارة قيد مراجعة الإدارة' : visit.status === 'completed' ? 'تم تأكيد إنهاء الخدمة' : visit.status === 'awaiting_client_confirmation' ? 'الفني أنهى العمل — في انتظار تأكيدك' : visit.status === 'in_progress' ? 'الزيارة قيد التنفيذ' : visit.status === 'cancelled' ? 'الزيارة ملغاة' : 'زيارة مجدولة'}</Text>
+          <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{new Date(visit.scheduledAt).toLocaleString('ar-EG')}</Text>
+          {visit.workDescription ? <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{visit.workDescription}</Text> : null}
+          <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{visit.status === 'requested' ? 'طلب الزيارة قيد مراجعة الإدارة' : visit.status === 'completed' ? 'تم تأكيد إنهاء الخدمة' : visit.status === 'awaiting_client_confirmation' ? 'الفني أنهى العمل — في انتظار تأكيدك' : visit.status === 'in_progress' ? 'الزيارة قيد التنفيذ' : visit.status === 'cancelled' ? 'الزيارة ملغاة' : 'زيارة مجدولة'}</Text>
         </View>)}
       </View> : null}
 
 
       </> : null}
       {activeView === 'available' ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
-        <Text style={styles.cardTitlePremium}>{tr(tr('الاشتراكات المتاحة','Available subscriptions'),'Available subscriptions')}</Text>
-        {plans.length ? plans.map(renderPlan) : <Text style={styles.emptyText}>{tr(tr('لا توجد باقات متاحة حاليًا.','No plans are currently available.'),'No plans are currently available.')}</Text>}
+        <Text style={[styles.cardTitlePremium, dark && { color: '#E8EEF8' }]}>{tr(tr('الاشتراكات المتاحة','Available subscriptions'),'Available subscriptions')}</Text>
+        {plans.length ? plans.map(renderPlan) : <Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr(tr('لا توجد باقات متاحة حاليًا.','No plans are currently available.'),'No plans are currently available.')}</Text>}
       </View> : null}
     </ScrollView>
   );
