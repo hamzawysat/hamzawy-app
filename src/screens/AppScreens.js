@@ -1952,7 +1952,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
 
   if (authRestoring) return <SafeAreaView style={styles.safe}><View style={styles.center}><ActivityIndicator size="large" color={COLORS.blue} /><Text style={styles.statusText}>جاري استعادة حسابك...</Text></View></SafeAreaView>;
 
-  if (screen === 'login') return <LoginScreen authMode={authMode} username={username} setUsername={setUsername} password={password} setPassword={setPassword} handleLogin={handleLogin} loginLoading={loginLoading} openPasswordRecovery={openPasswordRecovery} setScreen={setScreen} />;
+  if (screen === 'login') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><LoginScreen authMode={authMode} username={username} setUsername={setUsername} password={password} setPassword={setPassword} handleLogin={handleLogin} loginLoading={loginLoading} openPasswordRecovery={openPasswordRecovery} setScreen={setScreen} /></AppPreferencesContext.Provider>;
 
   if (screen === 'appSettings' && session && ['client','fanni'].includes(session.role)) return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><AppSettingsScreen setScreen={setScreen} darkMode={appDarkMode} setDarkMode={changeAppDarkMode} language={appLanguage} setLanguage={changeAppLanguage} /></AppPreferencesContext.Provider>;
 
@@ -1960,9 +1960,9 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
 
   if (screen === 'profileEdit') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><ProfileEditScreen appLanguage={appLanguage} appDarkMode={appDarkMode} session={session} techData={techData} categories={categories} profileEditForm={profileEditForm} setProfileEditForm={setProfileEditForm} areas={areas} profileEditOpenCategory={profileEditOpenCategory} setProfileEditOpenCategory={setProfileEditOpenCategory} toggleProfileEditSpecialty={toggleProfileEditSpecialty} saveProfileEdits={saveProfileEdits} setScreen={setScreen} /></AppPreferencesContext.Provider>;
 
-  if (screen === 'changePassword') return <ChangePasswordScreen accountPasswordForm={accountPasswordForm} setAccountPasswordForm={setAccountPasswordForm} changeAccountPassword={changeAccountPassword} setScreen={setScreen} required={passwordChangeRequired} />;
+  if (screen === 'changePassword') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><ChangePasswordScreen accountPasswordForm={accountPasswordForm} setAccountPasswordForm={setAccountPasswordForm} changeAccountPassword={changeAccountPassword} setScreen={setScreen} required={passwordChangeRequired} /></AppPreferencesContext.Provider>;
 
-  if (screen === 'passwordRecovery') return <PasswordRecoveryScreen recoveryForm={recoveryForm} setRecoveryForm={setRecoveryForm} setScreen={setScreen} startPasswordRecovery={startPasswordRecovery} dateLabel={dateLabel} sendRecoveryMessage={sendRecoveryMessage} verifyRecoveryCode={verifyRecoveryCode} resetRecoveredPassword={resetRecoveredPassword} refreshPasswordRecovery={refreshPasswordRecovery} />;
+  if (screen === 'passwordRecovery') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><PasswordRecoveryScreen recoveryForm={recoveryForm} setRecoveryForm={setRecoveryForm} setScreen={setScreen} startPasswordRecovery={startPasswordRecovery} dateLabel={dateLabel} sendRecoveryMessage={sendRecoveryMessage} verifyRecoveryCode={verifyRecoveryCode} resetRecoveredPassword={resetRecoveredPassword} refreshPasswordRecovery={refreshPasswordRecovery} /></AppPreferencesContext.Provider>;
 
   if (screen === 'clientRegister' || screen === 'technicianRegister') {
     const isClient = screen === 'clientRegister';
@@ -2118,7 +2118,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
 
   if (screen === 'technician' && session?.role === 'fanni') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><TechnicianDashboard context={screenContext} /></AppPreferencesContext.Provider>;
 
-  if (screen === 'support' && session && ['client', 'fanni'].includes(session.role)) return <SupportScreen session={session} screenHistoryRef={screenHistoryRef} screenRef={screenRef} setScreenState={setScreenState} setSupportCase={setSupportCase} supportSubject={supportSubject} setSupportSubject={setSupportSubject} supportDraft={supportDraft} setSupportDraft={setSupportDraft} startSupportCase={startSupportCase} supportCases={supportCases} openSupportCase={openSupportCase} supportCase={supportCase} dateLabel={dateLabel} sendSupportMessage={sendSupportMessage} supportLoading={supportLoading} />;
+  if (screen === 'support' && session && ['client', 'fanni'].includes(session.role)) return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><SupportScreen session={session} screenHistoryRef={screenHistoryRef} screenRef={screenRef} setScreenState={setScreenState} setSupportCase={setSupportCase} supportSubject={supportSubject} setSupportSubject={setSupportSubject} supportDraft={supportDraft} setSupportDraft={setSupportDraft} startSupportCase={startSupportCase} supportCases={supportCases} openSupportCase={openSupportCase} supportCase={supportCase} dateLabel={dateLabel} sendSupportMessage={sendSupportMessage} supportLoading={supportLoading} /></AppPreferencesContext.Provider>;
 
   return <SafeAreaView style={styles.safe}>
     <ScrollView contentContainerStyle={styles.homePage} showsVerticalScrollIndicator={false}>
