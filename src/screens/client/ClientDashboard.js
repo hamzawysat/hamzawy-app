@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, AppState } from 'react-native';
-const NativeAlert = Alert;
 import {
   View, Image, FlatList, TouchableOpacity, ActivityIndicator, ScrollView,
   StyleSheet, KeyboardAvoidingView, Platform, Alert, BackHandler, Linking, Modal
@@ -32,6 +31,8 @@ import ReferralCard, { ReferralPromo } from '../shared/ReferralCard';
 import ClientSubscriptionsScreen from './ClientSubscriptionsScreen';
 import PublicContentBanner from '../shared/PublicContentBanner';
 import { AccountScreen } from '../account/AccountScreens';
+
+const NativeAlert = Alert;
 
 const CLIENT_PREVIOUS_ORDER_STATUSES = new Set(['تم الانتهاء', 'منتهي', 'مكتمل', 'مكتملة', 'ملغي', 'مؤرشف', 'منتهي - اعتذار', 'completed', 'complete', 'finished']);
 function isPreviousClientOrder(order) {
