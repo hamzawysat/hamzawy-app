@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing } from 'react-native';
 import {
-  View, Text, Image, FlatList, TouchableOpacity, ActivityIndicator, ScrollView,
+  View, Image, FlatList, TouchableOpacity, ActivityIndicator, ScrollView,
   TextInput, StyleSheet, KeyboardAvoidingView, Platform, Alert, BackHandler, Linking, Modal
 } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
@@ -18,6 +18,7 @@ import { COLORS } from '../../theme/colors';
 import { styles } from '../../theme/styles';
 import { getOrderChatTimeline, toList, dateLabel, getServiceEmoji } from '../../utils/app-helpers';
 import { Button, Field } from '../../components/FormControls';
+import Text from '../../components/AppText';
 import AreaPicker from '../../components/AreaPicker';
 import VoiceRecorder from '../../components/VoiceRecorder';
 import VoicePlayback from '../../components/VoicePlayback';
