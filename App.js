@@ -9,6 +9,7 @@ import { splashStyles } from './src/theme/splashStyles';
 
 function AppContent() {
   const [currentScreen, setCurrentScreen] = useState('home');
+  const [appLanguage, setAppLanguage] = useState('ar');
   const [headerInitial, setHeaderInitial] = useState('');
   const handleScreenChange = useCallback((screen, initial) => {
     setCurrentScreen(screen);
@@ -107,14 +108,14 @@ function AppContent() {
         <Text style={styles.brandHeaderTitle}>SATVIEW</Text>
       </View>
     </SafeAreaView> : null}
-    <View style={styles.appScreenArea}><AppScreens onScreenChange={handleScreenChange} onAuthRestoringChange={setAuthRestoring} /></View>
+    <View style={styles.appScreenArea}><AppScreens onScreenChange={handleScreenChange} onAuthRestoringChange={setAuthRestoring} onAppLanguageChange={setAppLanguage} /></View>
     {showSplash ? <View style={splashStyles.overlay}>
       <View style={splashStyles.logoFrame}>
         <Animated.Image source={require("./assets/LOGO_UPLOAD_HERE/logo.png")} style={[splashStyles.logo, { transform: [{ rotate: logoRotation }] }]} resizeMode="contain" />
       </View>
       <Text style={splashStyles.title}>SATVIEW</Text>
-      <Text style={splashStyles.caption}>الدش • كاميرات المراقبة • الشاشات</Text>
-      {updateStatus ? <Text style={{ color: '#FFFFFF', marginTop: 8, fontSize: 13, fontWeight: '900' }}>{updateStatus}</Text> : null}
+      <Text style={splashStyles.caption}>{appLanguage === 'en' ? 'Satellite dishes • CCTV cameras • Screens' : 'الدش • كاميرات المراقبة • الشاشات'}</Text>
+      {updateStatus ? <Text style={{ color: '#FFFFFF', marginTop: 8, fontSize: 13, fontWeight: '900' }}>{appLanguage === 'en' ? 'Updating app...' : updateStatus}</Text> : null}
       <View style={splashStyles.loadingTrack}><View style={splashStyles.loadingFill} /></View>
     </View> : null}
     {updateStatus && !showSplash ? <View pointerEvents="none" style={{ position: 'absolute', left: 16, right: 16, bottom: 22, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 14, backgroundColor: '#102A9B', elevation: 8 }}>
