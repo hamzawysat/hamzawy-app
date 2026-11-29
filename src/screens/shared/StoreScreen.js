@@ -6,6 +6,7 @@ import { COLORS } from '../../theme/colors';
 import { styles } from '../../theme/styles';
 import { Button, Field } from '../../components/FormControls';
 import Text from '../../components/AppText';
+import { localizeText } from '../../components/AppText';
 import TextInput from '../../components/AppTextInput';
 import { normalizeArabicStoreSearch, matchesArabicStoreProductSearch } from '../../utils/store-search';
 
@@ -90,6 +91,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
   const dark = Boolean(darkMode);
   const isEnglish = language === 'en';
   const tr = (ar, en) => isEnglish ? en : ar;
+  const showAlert = (title, message, buttons, options) => Alert.alert(localizeText(title, language), localizeText(message, language), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, language) })) : buttons, options);
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -169,7 +171,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
     if (!selected || submitting) return;
     const qty = Number(quantity);
     if (!Number.isInteger(qty) || qty < 1 || qty > 1000) {
-      Alert.alert('الكمية غير صحيحة', 'اكتب كمية من 1 إلى 99.');
+      showAlert('الكمية غير صحيحة', 'اكتب كمية من 1 إلى 99.');
       return;
     }
     const isSubscription = selected.type === 'subscription';
@@ -193,7 +195,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
       } catch (e) {
         if (!isSubscription && paymentMethod === 'wallet' && e.status === 409 && e.canUseCashOnDelivery === true) {
           setSubmitting(false);
-          Alert.alert('الرصيد غير كافٍ', (e.message || 'رصيد المحفظة غير كافٍ.') + '\nهل تريد إكمال الطلب والدفع عند الاستلام؟', [
+          showAlert('الرصيد غير كافٍ', (e.message || 'رصيد المحفظة غير كافٍ.') + '\nهل تريد إكمال الطلب والدفع عند الاستلام؟', [
             { text: 'إلغاء', style: 'cancel' },
             { text: 'الدفع عند الاستلام', onPress: async () => {
               setSubmitting(true);
@@ -201,10 +203,10 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                 const fallback = await send('cash_on_delivery');
                 if (fallback.balance !== undefined) onWalletBalanceChange?.(Number(fallback.balance));
                 setSelected(null);
-                Alert.alert('تم إرسال الطلب', fallback.message || 'تم إرسال طلب الشراء.');
+                showAlert('تم إرسال الطلب', fallback.message || 'تم إرسال طلب الشراء.');
                 await load(true);
               } catch (fallbackError) {
-                Alert.alert('تعذر إرسال الطلب', fallbackError.message || 'حاول مرة أخرى.');
+                showAlert('تعذر إرسال الطلب', fallbackError.message || 'حاول مرة أخرى.');
               } finally { setSubmitting(false); }
             } }
           ]);
@@ -214,10 +216,10 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
       }
       if (result.balance !== undefined) onWalletBalanceChange?.(Number(result.balance));
       setSelected(null);
-      Alert.alert('تم إرسال الطلب', result.message || 'تم إرسال طلب الشراء بنجاح.');
+      showAlert('تم إرسال الطلب', result.message || 'تم إرسال طلب الشراء بنجاح.');
       await load(true);
     } catch (e) {
-      Alert.alert('تعذر إرسال الطلب', e.message || 'حاول مرة أخرى.');
+      showAlert('تعذر إرسال الطلب', e.message || 'حاول مرة أخرى.');
     } finally {
       setSubmitting(false);
     }
@@ -234,7 +236,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
         : entry);
       return [...current, { productId, name: String(item.name || 'منتج'), price: Number(item.price || 0), quantity: 1 }];
     });
-    Alert.alert('سلة المشتريات', 'تمت إضافة المنتج إلى السلة.');
+    showAlert('سلة المشتريات', 'تمت إضافة المنتج إلى السلة.');
   };
 
   const updateCartQuantity = (productId, quantity) => {
@@ -259,7 +261,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
   const submitCartOrder = async () => {
     if (!cart.length || cartSubmitting) return;
     if (cart.length > 50) {
-      Alert.alert('السلة كبيرة', 'الحد الأقصى للطلب المجمع هو 50 منتجًا مختلفًا.');
+      showAlert('السلة كبيرة', 'الحد الأقصى للطلب المجمع هو 50 منتجًا مختلفًا.');
       return;
     }
     const key = requestKey('store-bulk');
@@ -285,12 +287,12 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
       } catch (error) {
         if (error?.priceChanged) {
           try { await refreshCartPrices(); } catch (_) {}
-          Alert.alert('السعر اتغير', 'حدّثنا أسعار المنتجات المتاحة. راجع إجمالي السلة قبل تأكيد الطلب مرة أخرى.');
+          showAlert('السعر اتغير', 'حدّثنا أسعار المنتجات المتاحة. راجع إجمالي السلة قبل تأكيد الطلب مرة أخرى.');
           return;
         }
         if (cartPaymentMethod === 'wallet' && error?.status === 409 && error?.canUseCashOnDelivery === true) {
           setCartSubmitting(false);
-          Alert.alert('رصيد المحفظة غير كافٍ', (error.message || 'رصيد المحفظة غير كافٍ.') + '\nهل تريد إكمال الطلب والدفع عند الاستلام؟', [
+          showAlert('رصيد المحفظة غير كافٍ', (error.message || 'رصيد المحفظة غير كافٍ.') + '\nهل تريد إكمال الطلب والدفع عند الاستلام؟', [
             { text: 'إلغاء', style: 'cancel' },
             { text: 'الدفع عند الاستلام', onPress: async () => {
               setCartSubmitting(true);
@@ -299,14 +301,14 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                 if (fallback.balance !== undefined) onWalletBalanceChange?.(Number(fallback.balance));
                 setCart([]);
                 setCartNote('');
-                Alert.alert('تم إرسال الطلب', fallback.message || 'تم إرسال طلب الشراء المجمع.');
+                showAlert('تم إرسال الطلب', fallback.message || 'تم إرسال طلب الشراء المجمع.');
                 await load(true);
               } catch (fallbackError) {
                 if (fallbackError?.priceChanged) {
                   try { await refreshCartPrices(); } catch (_) {}
-                  Alert.alert('السعر اتغير', 'راجع الأسعار الجديدة في السلة ثم أعد التأكيد.');
+                  showAlert('السعر اتغير', 'راجع الأسعار الجديدة في السلة ثم أعد التأكيد.');
                 } else {
-                  Alert.alert('تعذر إرسال الطلب', fallbackError.message || 'حاول مرة أخرى.');
+                  showAlert('تعذر إرسال الطلب', fallbackError.message || 'حاول مرة أخرى.');
                 }
               } finally { setCartSubmitting(false); }
             } }
@@ -318,10 +320,10 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
       if (result.balance !== undefined) onWalletBalanceChange?.(Number(result.balance));
       setCart([]);
       setCartNote('');
-      Alert.alert('تم إرسال الطلب', result.message || 'تم إرسال طلب الشراء المجمع بنجاح.');
+      showAlert('تم إرسال الطلب', result.message || 'تم إرسال طلب الشراء المجمع بنجاح.');
       await load(true);
     } catch (error) {
-      Alert.alert('تعذر إرسال الطلب', error.message || 'حاول مرة أخرى.');
+      showAlert('تعذر إرسال الطلب', error.message || 'حاول مرة أخرى.');
     } finally {
       setCartSubmitting(false);
     }
