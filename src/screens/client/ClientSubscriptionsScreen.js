@@ -25,6 +25,8 @@ function PaymentChoices({ value, onChange, language = 'ar', darkMode = false }) 
   const isEnglish = language === 'en';
   const tr = (ar, en) => isEnglish ? en : ar;
   const dark = Boolean(darkMode);
+  const typeLabel = type => ({ maintenance: tr('الصيانة السنوية','Annual maintenance'), iptv: tr('الاشتراك الترفيهي','Entertainment subscription'), air_network: tr('الاشتراك المحلي','Local network subscription') })[type] || tr('اشتراك','Subscription');
+  const statusLabel = status => ({ active: tr('نشط','Active'), pending: tr('قيد مراجعة الإدارة','Pending admin review'), paused: tr('موقوف مؤقتًا','Temporarily paused'), cancelled: tr('ملغي','Cancelled'), expired: tr('منتهي','Expired') })[status] || status || tr('غير محددة','Not specified');
   return (
     <View style={{ marginTop: 9 }}>
       <Text style={[styles.detail, { fontWeight: '900', marginBottom: 7 }, dark && { color: '#E8EEF8' }]}>{tr('طريقة الدفع — اختار طريقة واحدة','Payment method — choose one')}</Text>
@@ -171,7 +173,7 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
       <View key={id} style={{ paddingVertical: 12, borderTopWidth: 1, borderColor: COLORS.border }}>
         <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.cardTitleSmall}>{plan.name || TYPE_LABEL[plan.type] || 'باقة اشتراك'}</Text>
+            <Text style={styles.cardTitleSmall}>{plan.name || typeLabel(plan.type)}</Text>
             <Text style={[styles.cardTitleSmall, { color: COLORS.navy, marginTop: 4 }]}>{Number(plan.price || 0).toLocaleString('ar-EG')} جنيه</Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityState={{ expanded }}
@@ -240,8 +242,8 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
           const remaining = item.endsAt ? Math.max(0, Math.ceil((new Date(item.endsAt).getTime() - Date.now()) / 86400000)) : 0;
           const needsRenewal = ['active', 'expired', 'paused'].includes(item.status) && !(item.renewalRequest?.requestedAt && item.renewalRequest?.paymentStatus === 'pending');
           return <View key={String(item._id)} style={{ paddingVertical: 11, borderTopWidth: 1, borderColor: COLORS.border }}>
-            <Text style={styles.cardTitleSmall}>{TYPE_LABEL[item.type] || 'اشتراك'} • {item.code || ''}</Text>
-            <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الحالة: {STATUS[item.status] || item.status || 'غير محددة'}</Text>
+            <Text style={styles.cardTitleSmall}>{typeLabel(item.type)} • {item.code || ''}</Text>
+            <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الحالة: {statusLabel(item.status)}</Text>
             <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>ينتهي: {item.endsAt ? new Date(item.endsAt).toLocaleDateString('ar-EG') : '—'} • متبقي {remaining} يوم</Text>
             <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>القيمة: {Number(item.amount || 0).toLocaleString('ar-EG')} جنيه</Text>
             {item.paymentStatus === 'pending' ? <Text style={[styles.detail, { color: '#9A6500', fontWeight: '800' }]}>طريقة الدفع: {item.paymentMethod === 'wallet' ? 'محفظة التطبيق' : 'تحويل أموال'} — قيد مراجعة الإدارة</Text> : null}
