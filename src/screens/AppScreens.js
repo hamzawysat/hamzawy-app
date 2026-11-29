@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing } from 'react-native';
 import {
-  View, Text, Image, FlatList, TouchableOpacity, ActivityIndicator, ScrollView, AppState,
-  TextInput, StyleSheet, KeyboardAvoidingView, Platform, Alert, BackHandler, Linking, Modal
+  View, Image, FlatList, TouchableOpacity, ActivityIndicator, ScrollView, AppState,
+  StyleSheet, KeyboardAvoidingView, Platform, Alert, BackHandler, Linking, Modal
 } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
@@ -25,6 +25,8 @@ import { LoginScreen, ChangePasswordScreen, PasswordRecoveryScreen } from './aut
 import { AccountScreen, ProfileEditScreen } from './account/AccountScreens';
 import AppSettingsScreen from './account/AppSettingsScreen';
 import { AppPreferencesContext } from '../context/AppPreferencesContext';
+import Text from '../components/AppText';
+import TextInput from '../components/AppTextInput';
 import { SupportScreen } from './support/SupportScreen';
 import { ClientDashboard } from './client/ClientDashboard';
 import { TechnicianDashboard } from './technician/TechnicianDashboard';
@@ -1966,7 +1968,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
 
   if (screen === 'clientRegister' || screen === 'technicianRegister') {
     const isClient = screen === 'clientRegister';
-    return <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={styles.page}>
+    return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={styles.page}>
       <Button title="‹ رجوع" secondary onPress={() => {
         if (!isClient) { setGuidelinesChecked(false); setGuidelinesReachedEnd(false); setGuidelinesViewportHeight(0); }
         setScreen('home');
@@ -2111,7 +2113,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
         onPress={isClient ? registerClient : registerTechnician}
         disabled={loginLoading || (!isClient && (!guidelinesReachedEnd || !guidelinesChecked))}
       />
-    </ScrollView></SafeAreaView>;
+    </ScrollView></SafeAreaView></AppPreferencesContext.Provider>;
   }
 
   if (screen === 'client' && session?.role === 'client') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><ClientDashboard context={screenContext} /></AppPreferencesContext.Provider>;
@@ -2120,7 +2122,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
 
   if (screen === 'support' && session && ['client', 'fanni'].includes(session.role)) return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><SupportScreen session={session} screenHistoryRef={screenHistoryRef} screenRef={screenRef} setScreenState={setScreenState} setSupportCase={setSupportCase} supportSubject={supportSubject} setSupportSubject={setSupportSubject} supportDraft={supportDraft} setSupportDraft={setSupportDraft} startSupportCase={startSupportCase} supportCases={supportCases} openSupportCase={openSupportCase} supportCase={supportCase} dateLabel={dateLabel} sendSupportMessage={sendSupportMessage} supportLoading={supportLoading} /></AppPreferencesContext.Provider>;
 
-  return <SafeAreaView style={styles.safe}>
+  return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><SafeAreaView style={[styles.safe,appDarkMode&&{backgroundColor:'#10131B'}]}>
     <ScrollView contentContainerStyle={styles.homePage} showsVerticalScrollIndicator={false}>
       <View style={styles.homeBrandArea}>
         <View style={styles.homeLogoCirclePremium}>
@@ -2142,6 +2144,6 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       </View>
       <View style={styles.homeFooterPremium}><View style={styles.homeFooterDot} /><Text style={styles.homeFooterText}>اختار طريقة الدخول وابدأ مع ساتڤيو</Text></View>
     </ScrollView>
-  </SafeAreaView>;
+  </SafeAreaView></AppPreferencesContext.Provider>;
 }
 export default AppScreens;
