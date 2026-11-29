@@ -30,9 +30,9 @@ function StoreImage({ value, style }) {
   return resolved ? <Image source={{ uri: resolved }} style={style} resizeMode="contain" /> : <View style={[style, { backgroundColor: '#EEF2F7', alignItems: 'center', justifyContent: 'center' }]}><Text style={{ fontSize: 28 }}>📦</Text></View>;
 }
 
-function money(value) {
+function money(value, language = 'ar') {
   const amount = Number(value || 0);
-  return (Number.isFinite(amount) ? amount : 0).toLocaleString('ar-EG') + ' جنيه';
+  return (Number.isFinite(amount) ? amount : 0).toLocaleString(language === 'en' ? 'en-GB' : 'ar-EG') + (language === 'en' ? ' EGP' : ' جنيه');
 }
 
 export function StoreAdBanner({ role, session, visible = true, onOpenStore }) {
@@ -91,6 +91,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
   const dark = Boolean(darkMode);
   const isEnglish = language === 'en';
   const tr = (ar, en) => isEnglish ? en : ar;
+  const moneyLabel = value => money(value, language);
   const showAlert = (title, message, buttons, options) => Alert.alert(localizeText(title, language), localizeText(message, language), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, language) })) : buttons, options);
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -388,7 +389,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
             orders.length ? orders.map((order, index) => (
               <View key={String(order._id || index)} style={{ paddingVertical: 9, borderTopWidth: index ? 1 : 0, borderTopColor: COLORS.border }}>
                 <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{order.productName || order.name || 'طلب متجر'}</Text>
-                <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الكمية: {order.quantity || 1} • {money(order.total)} • الحالة: {order.status || 'قيد المراجعة'}</Text>
+                <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الكمية: {order.quantity || 1} • {moneyLabel(order.total)} • الحالة: {order.status || 'قيد المراجعة'}</Text>
                 {order.createdAt ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{new Date(order.createdAt).toLocaleString('ar-EG')}</Text> : null}
               </View>
             )) : <Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr('لسه مفيش طلبات شراء.','No purchase orders yet.')}</Text>
@@ -401,7 +402,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
               <View key={item.productId} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: COLORS.border }}>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{item.name}</Text>
-                  <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{money(item.price)} × {item.quantity}</Text>
+                  <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{moneyLabel(item.price)} × {item.quantity}</Text>
                 </View>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel={'تقليل كمية ' + item.name} onPress={() => updateCartQuantity(item.productId, Number(item.quantity) - 1)} style={{ padding: 8 }}>
                   <Text style={{ color: COLORS.navy, fontSize: 18, fontWeight: '900' }}>−</Text>
@@ -415,7 +416,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                 </TouchableOpacity>
               </View>
             ))}
-            <Text style={[styles.detailBold, { textAlign: 'right', marginTop: 12 }]}>الإجمالي: {money(cartTotal)}</Text>
+            <Text style={[styles.detailBold, { textAlign: 'right', marginTop: 12 }]}>الإجمالي: {moneyLabel(cartTotal)}</Text>
             <Text style={[styles.sectionTitle, { marginTop: 10 }]}>{tr('طريقة الدفع','Payment method')}</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <TouchableOpacity onPress={() => setCartPaymentMethod('wallet')} style={{ flex: 1, padding: 11, borderRadius: 10, borderWidth: 1, borderColor: cartPaymentMethod === 'wallet' ? COLORS.navy : COLORS.border, backgroundColor: cartPaymentMethod === 'wallet' ? '#EEF2FF' : COLORS.white }}>
@@ -452,7 +453,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                   <StoreImage value={item.imageUrl} style={{ width: '100%', height: 180, borderRadius: 12, alignSelf: 'stretch' }} />
                   <View style={{ width: '100%', minWidth: 0 }}>
                     <Text style={[styles.cardTitleSmall, { textAlign: 'right' }]}>{item.name || 'منتج'}</Text>
-                    <Text style={[styles.detail, { fontWeight: '900', color: COLORS.navy, marginTop: 6, textAlign: 'right' }]}>{money(item.price)}</Text>
+                    <Text style={[styles.detail, { fontWeight: '900', color: COLORS.navy, marginTop: 6, textAlign: 'right' }]}>{moneyLabel(item.price)}</Text>
                     <TouchableOpacity
                       accessibilityRole="button"
                       accessibilityState={{ expanded: Boolean(expandedProductDetails[String(item._id || index)]) }}
@@ -468,7 +469,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                         <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>النوع: {item.type === 'subscription' ? 'اشتراك / تجديد اشتراك' : 'منتج وبضاعة'}{item.subscriptionDuration ? ' • ' + item.subscriptionDuration : ''}</Text>
                         <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الوصف: {String(item.description || '').trim() || 'لا يوجد وصف'}</Text>
                         {String(item.details || '').trim() ? <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>المواصفات: {item.details}</Text> : null}
-                        {item.originalPrice != null && Number(item.originalPrice) > Number(item.price) ? <Text style={[styles.detail, { textDecorationLine: 'line-through' }]}>السعر السابق: {money(item.originalPrice)}</Text> : null}
+                        {item.originalPrice != null && Number(item.originalPrice) > Number(item.price) ? <Text style={[styles.detail, { textDecorationLine: 'line-through' }]}>السعر السابق: {moneyLabel(item.originalPrice)}</Text> : null}
                         {item.offerText ? <Text style={[styles.detail, { color: COLORS.greenDark }]}>{item.offerText}</Text> : null}
                       </View>
                     ) : null}
@@ -514,7 +515,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' }}>
           <View style={{ backgroundColor: dark ? '#202838' : COLORS.white, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 18, gap: 10 }}>
             <Text style={[styles.cardTitlePremium, dark && { color: '#E8EEF8' }]}>{selected?.name || 'طلب المنتج'}</Text>
-            <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>السعر: {money(selected?.price)}</Text>
+            <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>السعر: {moneyLabel(selected?.price)}</Text>
             <Field label={tr('الكمية','Quantity')} value={quantity} onChangeText={setQuantity} keyboardType="numeric" />
             <Field label="ملاحظات للطلب (اختياري)" value={note} onChangeText={setNote} multiline />
             {selected?.type !== 'subscription' ? <>
