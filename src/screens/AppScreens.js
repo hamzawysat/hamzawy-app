@@ -1953,7 +1953,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
 
   if (screen === 'account') return <AccountScreen appLanguage={appLanguage} appDarkMode={appDarkMode} session={session} clientData={clientData} techData={techData} setScreen={setScreen} beginProfileEdit={beginProfileEdit} setRatingPrompt={setRatingPrompt} getOrderSN={getOrderSN} onOpenStore={() => { setClientTab('store'); setScreen('client'); }} />;
 
-  if (screen === 'profileEdit') return <ProfileEditScreen session={session} techData={techData} categories={categories} profileEditForm={profileEditForm} setProfileEditForm={setProfileEditForm} areas={areas} profileEditOpenCategory={profileEditOpenCategory} setProfileEditOpenCategory={setProfileEditOpenCategory} toggleProfileEditSpecialty={toggleProfileEditSpecialty} saveProfileEdits={saveProfileEdits} setScreen={setScreen} />;
+  if (screen === 'profileEdit') return <ProfileEditScreen appLanguage={appLanguage} appDarkMode={appDarkMode} session={session} techData={techData} categories={categories} profileEditForm={profileEditForm} setProfileEditForm={setProfileEditForm} areas={areas} profileEditOpenCategory={profileEditOpenCategory} setProfileEditOpenCategory={setProfileEditOpenCategory} toggleProfileEditSpecialty={toggleProfileEditSpecialty} saveProfileEdits={saveProfileEdits} setScreen={setScreen} />;
 
   if (screen === 'changePassword') return <ChangePasswordScreen accountPasswordForm={accountPasswordForm} setAccountPasswordForm={setAccountPasswordForm} changeAccountPassword={changeAccountPassword} setScreen={setScreen} required={passwordChangeRequired} />;
 
