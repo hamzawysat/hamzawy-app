@@ -117,7 +117,7 @@ export default function ClientWalletScreen({ session, onBalanceChange, darkMode 
     finally { setSubmitting(false); }
   };
 
-  const tabs = [{ id: 'topup', label: tr('شحن المحفظة','Top up wallet') }, { id: 'requests', label: tr('طلبات الشحن','Top-up requests') }, { id: 'transactions', label: 'سجل العمليات' }];
+  const tabs = [{ id: 'topup', label: tr('شحن المحفظة','Top up wallet') }, { id: 'requests', label: tr('طلبات الشحن','Top-up requests') }, { id: 'transactions', label: tr('سجل العمليات','Transactions') }];
 
   return (
     <View style={{ padding: 14, paddingBottom: 30, backgroundColor: pageBackground }}>
@@ -135,22 +135,22 @@ export default function ClientWalletScreen({ session, onBalanceChange, darkMode 
         </TouchableOpacity>)}
       </View>
       {loading ? <ActivityIndicator color={COLORS.navy} /> : null}
-      {error ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={styles.errorText}>{error}</Text><Button title="إعادة المحاولة" secondary onPress={load} /></View> : null}
+      {error ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={styles.errorText}>{error}</Text><Button title={tr('إعادة المحاولة','Retry')} secondary onPress={load} /></View> : null}
       {tab === 'topup' ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
         <Text style={[styles.cardTitlePremium, dark && { color: '#E8EEF8' }]}>{tr('شحن المحفظة','Top up wallet')}</Text>
         <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{tr('حوّل المبلغ إلى أحد الأرقام المعتمدة، ثم سجّل بيانات التحويل. الرصيد لا يُضاف إلا بعد مراجعة الإدارة.','Transfer the amount to an approved number, then submit the transfer details. Funds are added after admin review.')}</Text>
         {numbers.length ? numbers.map((number, index) => <View key={number} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 10, borderWidth: 1, borderColor: COLORS.border, borderRadius: 10, marginTop: 8 }}>
-          <Text style={{ color: COLORS.navy, fontSize: 16, fontWeight: '900' }}>{number}</Text><Button title="نسخ" secondary onPress={() => copyNumber(number)} />
+          <Text style={{ color: COLORS.navy, fontSize: 16, fontWeight: '900' }}>{number}</Text><Button title={tr('نسخ','Copy')} secondary onPress={() => copyNumber(number)} />
         </View>) : <Text style={[styles.detail, { color: COLORS.red, marginTop: 8 }]}>{tr('أرقام التحويل غير متاحة حاليًا. تواصل مع خدمة العملاء قبل التحويل.','Transfer numbers are currently unavailable. Contact support before transferring.')}</Text>}
-        <Field label="رقم الهاتف المحوّل منه" value={fromPhone} onChangeText={setFromPhone} keyboardType="phone-pad" />
-        <Field label="المبلغ بالجنيه" value={amount} onChangeText={setAmount} keyboardType="numeric" />
+        <Field label={tr('رقم الهاتف المحوّل منه','Sender phone number')} value={fromPhone} onChangeText={setFromPhone} keyboardType="phone-pad" />
+        <Field label={tr('المبلغ بالجنيه','Amount in EGP')} value={amount} onChangeText={setAmount} keyboardType="numeric" />
         <Text style={[styles.sectionTitle, dark && { color: '#E8EEF8' }]}>{tr('طريقة التحويل','Transfer method')}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
           {METHODS.map(item => <TouchableOpacity key={item.id} onPress={() => setMethod(item.id)} style={{ padding: 9, borderRadius: 9, borderWidth: 1, borderColor: method === item.id ? COLORS.navy : COLORS.border, backgroundColor: method === item.id ? '#EEF2FF' : COLORS.white }}>
             <Text style={{ fontSize: 11, fontWeight: '800', color: COLORS.text }}>{item.label}</Text>
           </TouchableOpacity>)}
         </View>
-        <Field label="رقم العملية المرجعي (اختياري)" value={reference} onChangeText={setReference} />
+        <Field label={tr('رقم العملية المرجعي (اختياري)','Transaction reference (optional)')} value={reference} onChangeText={setReference} />
         <View style={styles.walletNotice}>
           <Text style={styles.walletNoticeTitle}>{tr('⚠️ تنويه بخصوص التحويلات','⚠️ Transfer notice')}</Text>
           <Text style={styles.walletNoticeText}>{tr('نقبل التحويل من محفظة إلكترونية إلى محفظة إلكترونية، أو من إنستا باي إلى محفظة إلكترونية فقط.','We accept wallet-to-wallet transfers or InstaPay-to-wallet transfers only.')}</Text>
