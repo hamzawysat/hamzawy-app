@@ -18,25 +18,25 @@ export function AccountScreen({ appLanguage = 'ar', appDarkMode = false, session
         <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '900', textAlign: 'right', marginTop: 7 }}>{session?.user?.name || tr('أهلاً بيك','Welcome')}</Text>
         <Text style={{ color: '#E2E8FF', fontSize: 12, fontWeight: '700', textAlign: 'right', marginTop: 4 }}>{isClientAccount ? tr('حساب عميل','Customer account') : session?.role === 'fanni' ? tr('حساب فني','Technician account') : tr('حساب الإدارة','Admin account')}</Text>
       </View>
-      {!embedded ? <Button title="‹ رجوع" secondary onPress={() => setScreen(session?.role === 'client' ? 'client' : session?.role === 'fanni' ? 'technician' : 'admin')} /> : null}\n      {['client','fanni'].includes(session?.role) ? <Button title={appLanguage === 'en' ? "⚙️ App settings" : "⚙️ إعدادات التطبيق"} secondary onPress={() => setScreen('appSettings')} /> : null}
+      {!embedded ? <Button title={tr('‹ رجوع','‹ Back')} secondary onPress={() => setScreen(session?.role === 'client' ? 'client' : session?.role === 'fanni' ? 'technician' : 'admin')} /> : null}\n      {['client','fanni'].includes(session?.role) ? <Button title={appLanguage === 'en' ? "⚙️ App settings" : "⚙️ إعدادات التطبيق"} secondary onPress={() => setScreen('appSettings')} /> : null}
       <View style={[styles.dataCard,{backgroundColor:palette.card,borderColor:palette.border}]}>
-        <Text style={styles.sectionTitle}>{tr('بيانات الحساب','Account details')}</Text>
-        <View style={styles.detailRow}><Text style={styles.detailLabel}>الاسم</Text><Text style={styles.detailValue}>{session?.user?.name || '—'}</Text></View>
-        <View style={styles.detailRow}><Text style={styles.detailLabel}>رقم الهاتف</Text><Text style={styles.detailValue}>{session?.user?.phone || '—'}</Text></View>
-        <View style={styles.detailRow}><Text style={styles.detailLabel}>نوع الحساب</Text><Text style={styles.detailValue}>{isClientAccount ? tr('عميل','Customer') : session?.role === 'fanni' ? tr('فني','Technician') : tr('إدارة','Admin')}</Text></View>
+        <Text style={[styles.sectionTitle,{color:palette.text,textAlign:isEnglish?'left':'right'}]}>{tr('بيانات الحساب','Account details')}</Text>
+        <View style={styles.detailRow}><Text style={[styles.detailLabel,{color:palette.muted}]}>{tr('الاسم','Name')}</Text><Text style={[styles.detailValue,{color:palette.text}]}>{session?.user?.name || '—'}</Text></View>
+        <View style={styles.detailRow}><Text style={[styles.detailLabel,{color:palette.muted}]}>{tr('رقم الهاتف','Phone number')}</Text><Text style={styles.detailValue}>{session?.user?.phone || '—'}</Text></View>
+        <View style={styles.detailRow}><Text style={[styles.detailLabel,{color:palette.muted}]}>{tr('نوع الحساب','Account type')}</Text><Text style={styles.detailValue}>{isClientAccount ? tr('عميل','Customer') : session?.role === 'fanni' ? tr('فني','Technician') : tr('إدارة','Admin')}</Text></View>
         {session?.role === 'fanni' && session?.user?.walletBalance != null ? <View style={styles.detailRow}><Text style={styles.detailLabel}>الرصيد</Text><Text style={styles.detailValueGold}>{String(session.user.walletBalance)} جنيه</Text></View> : null}
       </View>
-      {['client', 'fanni'].includes(session?.role) ? <Button title="✏️ تعديل بياناتي" onPress={beginProfileEdit} /> : null}
-      <Button title="تغيير كلمة المرور" onPress={() => setScreen('changePassword')} />
-      { ['client', 'fanni'].includes(session?.role) && onLogout ? <View style={{ marginTop: 18 }}><Button title="تسجيل الخروج" secondary onPress={onLogout} /></View> : null}
+      {['client', 'fanni'].includes(session?.role) ? <Button title={tr('✏️ تعديل بياناتي','✏️ Edit my profile')} onPress={beginProfileEdit} /> : null}
+      <Button title={tr('تغيير كلمة المرور','Change password')} onPress={() => setScreen('changePassword')} />
+      { ['client', 'fanni'].includes(session?.role) && onLogout ? <View style={{ marginTop: 18 }}><Button title={tr('تسجيل الخروج','Log out')} secondary onPress={onLogout} /></View> : null}
       {['client', 'fanni'].includes(session?.role) ? <>
-        <Text style={styles.sectionTitle}>{tr('سجل الخدمات والتقييمات','Service & rating history')}</Text>
+        <Text style={[styles.sectionTitle,{color:palette.text,textAlign:isEnglish?'left':'right'}]}>{tr('سجل الخدمات والتقييمات','Service & rating history')}</Text>
         {completedHistory.length ? completedHistory.map((item, index) => {
           const sn = getOrderSN(item);
           const alreadyRated = Boolean(item.myRating || item.clientRating || item.fanniRating || item.ratingByClient || item.ratingByFanni || (item.ratings || []).some(r => r.reviewerRole === session.role));
           const rating = item.myRating || item.clientRating || item.fanniRating || {};
           return <View key={sn || index} style={[styles.dataCard,{backgroundColor:palette.card,borderColor:palette.border}]}>
-            <Text style={styles.cardTitle}>{item.service || 'خدمة'} • {sn}</Text>
+            <Text style={styles.cardTitle}>{item.service || tr('خدمة','Service')} • {sn}</Text>
             <Text style={styles.detail}>{alreadyRated ? '★'.repeat(Math.max(0, Math.min(5, Number(rating.stars || rating.rating) || 0))) + ' ' + String(rating.stars || rating.rating || tr('تم التقييم','Rated')) : tr('لم يتم التقييم','Not rated')}</Text>
             {!alreadyRated ? <Button title={tr('تقييم العملية يدويًا','Rate this service')} secondary onPress={() => { setScreen(session.role === 'client' ? 'client' : 'technician'); setRatingPrompt({ role: session.role, order: item }); }} /> : null}
           </View>;
