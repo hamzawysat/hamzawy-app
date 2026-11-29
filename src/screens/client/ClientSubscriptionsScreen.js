@@ -14,11 +14,12 @@ const PAYMENT_OPTIONS = [
   { value: 'transfer', label: 'تحويل أموال', hint: 'تراجع الإدارة التحويل قبل التفعيل' },
 ];
 
-function confirmAction(title, message) {
+function confirmAction(title, message, language = 'ar') {
+  const tr = (ar, en) => language === 'en' ? en : ar;
   return new Promise(resolve => {
-    Alert.alert(title, message, [
-      { text: 'إلغاء', style: 'cancel', onPress: () => resolve(false) },
-      { text: 'تأكيد', onPress: () => resolve(true) },
+    Alert.alert(localizeText(title, language), localizeText(message, language), [
+      { text: tr('إلغاء','Cancel'), style: 'cancel', onPress: () => resolve(false) },
+      { text: tr('تأكيد','Confirm'), onPress: () => resolve(true) },
     ], { cancelable: true, onDismiss: () => resolve(false) });
   });
 }
@@ -96,7 +97,7 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
     if (existing) { showAlert('طلب أو اشتراك قائم', existing.status === 'pending' ? 'طلبك لهذه الباقة قيد مراجعة الإدارة بالفعل.' : 'لديك اشتراك قائم في هذه الباقة بالفعل.'); return; }
     const paymentMethod = paymentMethods[String(plan._id)];
     if (!paymentMethod) { showAlert('اختار طريقة الدفع', 'حدد محفظة التطبيق أو تحويل الأموال أولًا.'); return; }
-    const confirmed = await confirmAction('تأكيد طلب الاشتراك', 'تأكيد طلب ' + (TYPE_LABEL[plan.type] || 'الاشتراك') + ' بطريقة ' + (paymentMethod === 'wallet' ? 'محفظة التطبيق' : 'تحويل الأموال') + '؟ لن يتم الخصم قبل موافقة الإدارة.');
+    const confirmed = await confirmAction('تأكيد طلب الاشتراك', 'تأكيد طلب ' + (TYPE_LABEL[plan.type] || 'الاشتراك') + ' بطريقة ' + (paymentMethod === 'wallet' ? 'محفظة التطبيق' : 'تحويل الأموال') + '؟ لن يتم الخصم قبل موافقة الإدارة.', language);
     if (!confirmed) return;
     setSubmitting(String(plan._id)); setError('');
     try {
@@ -111,7 +112,7 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
   const submitRenewalRequest = async item => {
     const paymentMethod = renewalMethods[String(item._id)];
     if (!paymentMethod) { showAlert('اختار طريقة الدفع', 'حدد طريقة دفع التجديد أولًا.'); return; }
-    const confirmed = await confirmAction('تأكيد طلب التجديد', 'تأكيد إرسال طلب التجديد بطريقة ' + (paymentMethod === 'wallet' ? 'محفظة التطبيق' : 'تحويل الأموال') + '؟ لن يتم الخصم الآن.');
+    const confirmed = await confirmAction('تأكيد طلب التجديد', 'تأكيد إرسال طلب التجديد بطريقة ' + (paymentMethod === 'wallet' ? 'محفظة التطبيق' : 'تحويل الأموال') + '؟ لن يتم الخصم الآن.', language);
     if (!confirmed) return;
     setSubmitting('renew-' + item._id); setError('');
     try {
@@ -141,7 +142,7 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
       return;
     }
 
-    const confirmed = await confirmAction('طلب زيارة صيانة', 'إرسال طلب زيارة صيانة للإدارة؟');
+    const confirmed = await confirmAction('طلب زيارة صيانة', 'إرسال طلب زيارة صيانة للإدارة؟', language);
     if (!confirmed) return;
     setSubmitting('visit-' + subscriptionId); setError('');
     try {
@@ -156,7 +157,7 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
   };
 
   const confirmVisit = async visit => {
-    const confirmed = await confirmAction('تأكيد استلام الزيارة', 'تأكيد استلام زيارة الصيانة وإغلاقها؟');
+    const confirmed = await confirmAction('تأكيد استلام الزيارة', 'تأكيد استلام زيارة الصيانة وإغلاقها؟', language);
     if (!confirmed) return;
     setSubmitting('confirm-' + visit._id); setError('');
     try {
