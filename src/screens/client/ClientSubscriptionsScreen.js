@@ -27,7 +27,7 @@ function PaymentChoices({ value, onChange, language = 'ar', darkMode = false }) 
   const dark = Boolean(darkMode);
   return (
     <View style={{ marginTop: 9 }}>
-      <Text style={[styles.detail, { fontWeight: '900', marginBottom: 7 }]}>{tr('طريقة الدفع — اختار طريقة واحدة','Payment method — choose one')}</Text>
+      <Text style={[styles.detail, { fontWeight: '900', marginBottom: 7 }, dark && { color: '#E8EEF8' }]}>{tr('طريقة الدفع — اختار طريقة واحدة','Payment method — choose one')}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {PAYMENT_OPTIONS.map(option => {
           const selected = value === option.value;
@@ -41,9 +41,9 @@ function PaymentChoices({ value, onChange, language = 'ar', darkMode = false }) 
                   borderColor: selected ? COLORS.navy : '#9AA4B2', alignItems: 'center', justifyContent: 'center' }}>
                   {selected ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: COLORS.navy }} /> : null}
                 </View>
-                <Text style={{ fontSize: 13, fontWeight: '900', color: COLORS.navy }}>{option.label}</Text>
+                <Text style={{ fontSize: 13, fontWeight: '900', color: COLORS.navy }}>{option.value === 'wallet' ? tr('محفظة التطبيق','App wallet') : tr('تحويل أموال','Bank or wallet transfer')}</Text>
               </View>
-              <Text style={[styles.detail, { marginTop: 6, fontSize: 11 }]}>{option.hint}</Text>
+              <Text style={[styles.detail, { marginTop: 6, fontSize: 11 }]}>{option.value === 'wallet' ? tr('الخصم بعد موافقة الإدارة','Charged after admin approval') : tr('تراجع الإدارة التحويل قبل التفعيل','Admin reviews the transfer before activation')}</Text>
             </Pressable>
           );
         })}
