@@ -6,6 +6,7 @@ import { COLORS } from '../../theme/colors';
 import { styles } from '../../theme/styles';
 import { Button, Field } from '../../components/FormControls';
 import Text from '../../components/AppText';
+import { localizeText } from '../../components/AppText';
 
 const METHODS = [
   { id: 'vodafone_cash', label: 'فودافون كاش' },
@@ -47,6 +48,7 @@ export default function ClientWalletScreen({ session, onBalanceChange, darkMode 
   const dark = Boolean(darkMode);
   const isEnglish = language === 'en';
   const tr = (ar, en) => isEnglish ? en : ar;
+  const showAlert = (title, message, buttons, options) => Alert.alert(localizeText(title, language), localizeText(message, language), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, language) })) : buttons, options);
   const pageBackground = dark ? '#10131B' : '#F4F8FC';
   const [wallet, setWallet] = useState({ balance: 0, frozen: false, transactions: [], topupRequests: [] });
   const [numbers, setNumbers] = useState([]);
@@ -89,8 +91,8 @@ export default function ClientWalletScreen({ session, onBalanceChange, darkMode 
   const copyNumber = async number => {
     try {
       await Clipboard.setStringAsync(String(number));
-      Alert.alert('تم النسخ', 'تم نسخ رقم المحفظة.');
-    } catch (_) { Alert.alert('تعذر النسخ', 'يمكنك نسخ الرقم يدويًا: ' + number); }
+      showAlert('تم النسخ', 'تم نسخ رقم المحفظة.');
+    } catch (_) { showAlert('تعذر النسخ', 'يمكنك نسخ الرقم يدويًا: ' + number); }
   };
 
   const submitTopup = async () => {
