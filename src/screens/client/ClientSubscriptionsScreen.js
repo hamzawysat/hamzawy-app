@@ -21,7 +21,10 @@ function confirmAction(title, message) {
   });
 }
 
-function PaymentChoices({ value, onChange }) {
+function PaymentChoices({ value, onChange, language = 'ar', darkMode = false }) {
+  const isEnglish = language === 'en';
+  const tr = (ar, en) => isEnglish ? en : ar;
+  const dark = Boolean(darkMode);
   return (
     <View style={{ marginTop: 9 }}>
       <Text style={[styles.detail, { fontWeight: '900', marginBottom: 7 }]}>{tr('طريقة الدفع — اختار طريقة واحدة','Payment method — choose one')}</Text>
@@ -32,7 +35,7 @@ function PaymentChoices({ value, onChange }) {
             <Pressable key={option.value} accessibilityRole="radio" accessibilityState={{ selected }}
               onPress={() => onChange(option.value)}
               style={{ flex: 1, minWidth: 135, padding: 12, borderRadius: 12, borderWidth: selected ? 2 : 1,
-                borderColor: selected ? COLORS.navy : COLORS.border, backgroundColor: selected ? '#EEF3FA' : '#FFFFFF' }}>
+                borderColor: selected ? COLORS.navy : COLORS.border, backgroundColor: selected ? (dark ? '#263650' : '#EEF3FA') : (dark ? '#202838' : '#FFFFFF') }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <View style={{ width: 19, height: 19, borderRadius: 10, borderWidth: 2,
                   borderColor: selected ? COLORS.navy : '#9AA4B2', alignItems: 'center', justifyContent: 'center' }}>
@@ -190,7 +193,7 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
             {plan.excludedSupplies.map((supply, i) => <Text key={String(i)} style={[styles.detail, dark && { color: '#E8EEF8' }]}>• {supply}</Text>)}
           </View> : null}
           {hasExisting ? <Text style={[styles.detail, { color: COLORS.navy, fontWeight: '900', marginTop: 10 }]}>{tr('لديك طلب أو اشتراك قائم لهذه الباقة','You already have an active request or subscription for this plan')}</Text> : <>
-            <PaymentChoices value={paymentMethods[id] || ''}
+            <PaymentChoices language={language} darkMode={dark} value={paymentMethods[id] || ''}
               onChange={method => setPaymentMethods(current => ({ ...current, [id]: method }))} />
             <Button title={submitting === id ? 'جاري إرسال الطلب...' : 'إرسال طلب الاشتراك'}
               onPress={() => submitPlanRequest(plan)} disabled={Boolean(submitting) || !paymentMethods[id]} />
