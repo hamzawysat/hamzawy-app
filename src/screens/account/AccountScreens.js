@@ -48,8 +48,12 @@ export function AccountScreen({ appLanguage = 'ar', appDarkMode = false, session
       : <SafeAreaView style={[styles.safe,{backgroundColor:palette.page}]}><ScrollView contentContainerStyle={[styles.page,{backgroundColor:palette.page}]}>{content}</ScrollView></SafeAreaView>;
 }
 
-export function ProfileEditScreen({ session, techData, categories, areas, profileEditForm, setProfileEditForm, profileEditOpenCategory, setProfileEditOpenCategory, toggleProfileEditSpecialty, saveProfileEdits, setScreen }) {
-const isClientProfile = session?.role === 'client';
+export function ProfileEditScreen({ appLanguage = 'ar', appDarkMode = false, session, techData, categories, areas, profileEditForm, setProfileEditForm, profileEditOpenCategory, setProfileEditOpenCategory, toggleProfileEditSpecialty, saveProfileEdits, setScreen }) {
+    const isEnglish = appLanguage === 'en';
+    const dark = appDarkMode;
+    const palette = { page: dark ? '#10131B' : '#F4F8FC', card: dark ? '#202838' : '#FFFFFF', text: dark ? '#F1F5F9' : '#18324F', muted: dark ? '#B8C4D6' : '#64748B', border: dark ? '#344155' : '#E5EAF2' };
+    const tr = (ar, en) => isEnglish ? en : ar;
+    const isClientProfile = session?.role === 'client';
     const currentUser = session?.role === 'fanni' ? (techData.profile || session.user || {}) : (session?.user || {});
     const hasPendingTechEdit = session?.role === 'fanni' && Boolean(currentUser?.pendingProfileChange?.requestedAt);
     return <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={styles.page}>
