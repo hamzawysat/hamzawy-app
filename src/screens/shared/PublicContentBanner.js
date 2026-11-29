@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { AppPreferencesContext } from '../../context/AppPreferencesContext';
 import { View } from 'react-native';
-import Text from '../../components/AppText';
+import Text, { localizeText } from '../../components/AppText';
 import { api } from '../../services/api';
 import { COLORS } from '../../theme/colors';
 import { styles } from '../../theme/styles';
@@ -32,9 +32,9 @@ export default function PublicContentBanner({ role = 'client' }) {
   if (!hasVisibleContent) return null;
   return (
     <View style={{ marginHorizontal: 14, marginTop: 8, gap: 8 }}>
-      {content.maintenance ? <View style={[styles.dataCard, { backgroundColor: darkMode ? '#3A3020' : '#FFFAEA', borderColor: darkMode ? '#80652D' : '#F9DF91' }]}><Text style={{ color: '#704900', fontSize: 12, fontWeight: '900' }}>{tr('النظام في وضع الصيانة: ','System maintenance: ')}{content.maintenanceMessage || tr('الخدمة متوقفة مؤقتًا. حاول لاحقًا.','Service is temporarily unavailable. Please try later.')}</Text></View> : null}
-      {content.announcement.trim() ? <View style={[styles.dataCard, { backgroundColor: darkMode ? '#252F43' : '#EEF2FF', borderColor: darkMode ? '#43516B' : '#C7D2FE' }]}><Text style={{ color: palette.text, fontSize: 12, fontWeight: '800', lineHeight: 21 }}>{content.announcement}</Text></View> : null}
-      {content.faqs.length ? <View style={[styles.dataCard,{backgroundColor:palette.card,borderColor:palette.border}]}><Text style={[styles.cardTitleSmall,{color:palette.text}]}>{tr('الأسئلة الشائعة','Frequently asked questions')}</Text>{content.faqs.map((item, index) => <View key={String(item._id || index)} style={{ paddingTop: 9, marginTop: 9, borderTopWidth: index ? 1 : 0, borderColor: palette.border }}><Text style={[styles.detailBold,{color:palette.text,textAlign:en?'left':'right'}]}>{item.question || ''}</Text><Text style={[styles.detail,{color:palette.muted,textAlign:en?'left':'right'}]}>{item.answer || ''}</Text></View>)}</View> : null}
+      {content.maintenance ? <View style={[styles.dataCard, { backgroundColor: darkMode ? '#3A3020' : '#FFFAEA', borderColor: darkMode ? '#80652D' : '#F9DF91' }]}><Text style={{ color: '#704900', fontSize: 12, fontWeight: '900' }}>{tr('النظام في وضع الصيانة: ','System maintenance: ')}{localizeText(content.maintenanceMessage, language) || tr('الخدمة متوقفة مؤقتًا. حاول لاحقًا.','Service is temporarily unavailable. Please try later.')}</Text></View> : null}
+      {content.announcement.trim() ? <View style={[styles.dataCard, { backgroundColor: darkMode ? '#252F43' : '#EEF2FF', borderColor: darkMode ? '#43516B' : '#C7D2FE' }]}><Text style={{ color: palette.text, fontSize: 12, fontWeight: '800', lineHeight: 21 }}>{localizeText(content.announcement, language)}</Text></View> : null}
+      {content.faqs.length ? <View style={[styles.dataCard,{backgroundColor:palette.card,borderColor:palette.border}]}><Text style={[styles.cardTitleSmall,{color:palette.text}]}>{tr('الأسئلة الشائعة','Frequently asked questions')}</Text>{content.faqs.map((item, index) => <View key={String(item._id || index)} style={{ paddingTop: 9, marginTop: 9, borderTopWidth: index ? 1 : 0, borderColor: palette.border }}><Text style={[styles.detailBold,{color:palette.text,textAlign:en?'left':'right'}]}>{localizeText(item.question || '', language)}</Text><Text style={[styles.detail,{color:palette.muted,textAlign:en?'left':'right'}]}>{localizeText(item.answer || '', language)}</Text></View>)}</View> : null}
     </View>
   );
 }
