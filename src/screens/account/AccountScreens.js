@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { styles } from '../../theme/styles';
 import { Button, Field } from '../../components/FormControls';
 import AreaPicker from '../../components/AreaPicker';
-export function AccountScreen({ session, clientData, techData, setScreen, beginProfileEdit, setRatingPrompt, getOrderSN, onLogout, embedded = false }) {
+export function AccountScreen({ appLanguage = 'ar', appDarkMode = false, session, clientData, techData, setScreen, beginProfileEdit, setRatingPrompt, getOrderSN, onLogout, embedded = false }) {
     const isClientAccount = session?.role === 'client';
     const history = isClientAccount ? clientData.orders : session?.role === 'fanni' ? techData.offers : [];
     const completedHistory = (history || []).filter(item => ['تم الانتهاء', 'مكتمل', 'مكتملة', 'completed', 'complete', 'finished'].includes(String(item.status || item.orderStatus || '').trim().toLowerCase()));
@@ -14,7 +14,7 @@ export function AccountScreen({ session, clientData, techData, setScreen, beginP
         <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '900', textAlign: 'right', marginTop: 7 }}>{session?.user?.name || 'أهلاً بيك'}</Text>
         <Text style={{ color: '#E2E8FF', fontSize: 12, fontWeight: '700', textAlign: 'right', marginTop: 4 }}>{isClientAccount ? 'حساب عميل' : session?.role === 'fanni' ? 'حساب فني' : 'حساب الإدارة'}</Text>
       </View>
-      {!embedded ? <Button title="‹ رجوع" secondary onPress={() => setScreen(session?.role === 'client' ? 'client' : session?.role === 'fanni' ? 'technician' : 'admin')} /> : null}\n      {['client','fanni'].includes(session?.role) ? <Button title="⚙️ إعدادات التطبيق" secondary onPress={() => setScreen('appSettings')} /> : null}
+      {!embedded ? <Button title="‹ رجوع" secondary onPress={() => setScreen(session?.role === 'client' ? 'client' : session?.role === 'fanni' ? 'technician' : 'admin')} /> : null}\n      {['client','fanni'].includes(session?.role) ? <Button title={appLanguage === 'en' ? "⚙️ App settings" : "⚙️ إعدادات التطبيق"} secondary onPress={() => setScreen('appSettings')} /> : null}
       <View style={styles.dataCard}>
         <Text style={styles.sectionTitle}>بيانات الحساب</Text>
         <View style={styles.detailRow}><Text style={styles.detailLabel}>الاسم</Text><Text style={styles.detailValue}>{session?.user?.name || '—'}</Text></View>
