@@ -67,7 +67,7 @@ export default function TechnicianWalletScreen({ session, user, transferNumbers,
         <Button title={loading ? 'جاري التحديث...' : 'تحديث الرصيد والسجل'} secondary onPress={load} disabled={loading} />
       </View>
       <View style={{ flexDirection: 'row', gap: 6, marginVertical: 10 }}>
-        {[{ id: 'topup', label: 'شحن المحفظة' }, { id: 'requests', label: tr('طلبات الشحن','Top-up requests') }, { id: 'transactions', label: 'سجل العمليات' }].map(item =>
+        {[{ id: 'topup', label: tr('شحن المحفظة','Top up wallet') }, { id: 'requests', label: tr('طلبات الشحن','Top-up requests') }, { id: 'transactions', label: tr('سجل العمليات','Transactions') }].map(item =>
           <TouchableOpacity key={item.id} onPress={() => setTab(item.id)} style={{ flex: 1, minHeight: 48, justifyContent: 'center', padding: 7, borderRadius: 14, borderWidth: 1, borderColor: tab === item.id ? '#101F9B' : '#E5E9F2', backgroundColor: tab === item.id ? '#101F9B' : COLORS.white }}>
             <Text style={{ color: tab === item.id ? COLORS.white : COLORS.text, fontSize: 10, fontWeight: '900', textAlign: 'center' }}>{item.label}</Text>
           </TouchableOpacity>)}
@@ -79,19 +79,19 @@ export default function TechnicianWalletScreen({ session, user, transferNumbers,
         {validTransferNumbers.length ? validTransferNumbers.map((number, index) =>
           <View key={number + '-' + index} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 10, borderRadius: 10, borderWidth: 1, borderColor: COLORS.border, marginTop: 8 }}>
             <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{number}</Text>
-            <Button title="نسخ الرقم" secondary onPress={() => copy(number)} />
+            <Button title={tr('نسخ الرقم','Copy number')} secondary onPress={() => copy(number)} />
           </View>
         ) : <Text style={[styles.detail, { marginTop: 8 }]}>{tr('أرقام التحويل غير متاحة حاليًا. تواصل مع خدمة العملاء قبل التحويل.','Transfer numbers are currently unavailable. Contact support before transferring.')}</Text>}
         <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{tr('راجع الرقم وبيانات التحويل قبل إرسال أي مبلغ. طلب الشحن يحتاج مراجعة الإدارة.','Check the number and transfer details before sending money. Top-up requests require admin review.')}</Text>
-        <Field label="مبلغ الشحن بالجنيه" value={topup.amount} onChangeText={value => setTopup(current => ({ ...current, amount: value }))} keyboardType="numeric" />
-        <Field label="رقم الهاتف المحوّل منه" value={topup.fromPhone} onChangeText={value => setTopup(current => ({ ...current, fromPhone: value }))} keyboardType="phone-pad" />
+        <Field label={tr('مبلغ الشحن بالجنيه','Top-up amount (EGP)')} value={topup.amount} onChangeText={value => setTopup(current => ({ ...current, amount: value }))} keyboardType="numeric" />
+        <Field label={tr('رقم الهاتف المحوّل منه','Sender phone number')} value={topup.fromPhone} onChangeText={value => setTopup(current => ({ ...current, fromPhone: value }))} keyboardType="phone-pad" />
         <Text style={[styles.sectionTitle, dark && { color: '#E8EEF8' }]}>{tr('نوع المحفظة المحوَّل منها','Source wallet type')}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
           {METHODS.map(item => <TouchableOpacity key={item.id} onPress={() => setTopup(current => ({ ...current, method: item.id }))} style={{ padding: 9, borderRadius: 9, borderWidth: 1, borderColor: topup.method === item.id ? COLORS.navy : COLORS.border, backgroundColor: topup.method === item.id ? '#EEF2FF' : COLORS.white }}>
             <Text style={{ fontSize: 11, fontWeight: '800', color: COLORS.text }}>{item.label}</Text>
           </TouchableOpacity>)}
         </View>
-        <Field label="الكود المرجعي للتحويل (اختياري)" value={topup.reference} onChangeText={value => setTopup(current => ({ ...current, reference: value }))} />
+        <Field label={tr('الكود المرجعي للتحويل (اختياري)','Transfer reference (optional)')} value={topup.reference} onChangeText={value => setTopup(current => ({ ...current, reference: value }))} />
         <View style={styles.walletNotice}>
           <Text style={styles.walletNoticeTitle}>{tr('⚠️ تنويه بخصوص التحويلات','⚠️ Transfer notice')}</Text>
           <Text style={styles.walletNoticeText}>{tr('نقبل التحويل من محفظة إلكترونية إلى محفظة إلكترونية، أو من إنستا باي إلى محفظة إلكترونية فقط.','We accept wallet-to-wallet transfers or InstaPay-to-wallet transfers only.')}</Text>
