@@ -34,8 +34,10 @@ const translations = {
 const ordered = Object.entries(translations).sort((a,b)=>b[0].length-a[0].length);
 export function localizeText(value, language) {
   if (language !== 'en' || typeof value !== 'string') return value;
+  if (Object.prototype.hasOwnProperty.call(translations, value)) return translations[value];
   let output = value;
-  for (const [ar,en] of ordered) output = output.split(ar).join(en);
+  const safeFragments = ordered.filter(([ar]) => ar.length >= 16 || /[:：]\\s$/.test(ar) || ar.startsWith('‹ '));
+  for (const [ar,en] of safeFragments) output = output.split(ar).join(en);
   return output;
 }
 function mapChildren(children, language) {
