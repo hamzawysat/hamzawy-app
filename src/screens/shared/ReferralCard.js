@@ -40,7 +40,7 @@ export default function ReferralCard({ session, kind, cardRef, expanded = false,
       setData(result);
     } catch (e) { setError(e.message || tr('تعذر تحميل رابط الدعوة.','Could not load your referral link.')); }
     finally { setLoading(false); }
-  }, [session?.token, isClient]);
+  }, [session?.token, isClient, en]);
   useEffect(() => { load(); }, [load]);
   const copy = async value => {
     if (!value) return;
@@ -61,12 +61,10 @@ export default function ReferralCard({ session, kind, cardRef, expanded = false,
           const registrationUrl = referralUrl.toString();
           const downloadUrl = new URL('/download', referralUrl.origin);
           downloadUrl.searchParams.set('ref', referralCode);
-          return en ? [ 'Try SATVIEW 📱', 'Every service starts with one step.', 'Satellite dish, receiver, CCTV and screen installation and maintenance in one place.', 'Request a service, compare offers from technicians, and choose what suits you.', 'Sign up here and get a welcome reward 🎁', '', '📝 Customer registration:'
-            registrationUrl,
-            '',
-            '📲 تحميل التطبيق:',
-            downloadUrl.toString()
-          ].join('\n');
+          return (en
+            ? ['Try SATVIEW 📱','Every service starts with one step.','Satellite dish, receiver, CCTV and screen installation and maintenance in one place.','Request a service, compare offers from technicians, and choose what suits you.','Sign up here and get a welcome reward 🎁','','📝 Customer registration:',registrationUrl,'','📲 Download the app:',downloadUrl.toString()]
+            : ['جرب SATVIEW 📱','كل خدمة تبدأ بخطوة.','تركيب وصيانة الدش والريسيفرات وكاميرات المراقبة والشاشات، في مكان واحد.','اطلب الخدمة، وهيوصلك عروض من فنيين مختلفين، وانت اختار براحتك اللي يناسبك.','سجل من هنا وخد مكافأة الترحيب 🎁','','📝 تسجيل عميل جديد:',registrationUrl,'','📲 تحميل التطبيق:',downloadUrl.toString()]
+          ).join('\\n');
         })()
       : 'انت فني دش او كاميرات مراقبة او شاشات؟ 🛠️\nSATVIEW بتجيبلك شغل من غير ما تدور.\nسجل كفني، استقبل الطلبات، وقدم عرضك، واشتغل براحتك.\nولو جبت فني صاحبك، وسجل وكمل 3 شغلانات، تاخد 150 جنيه مكافأة 🎁\n' + data.url;
     if (!invitationMessage) { Alert.alert(tr('تعذر المشاركة','Could not share'), tr('كود الدعوة غير صالح. حدّث بيانات الدعوة وحاول مرة أخرى.','The referral code is invalid. Refresh your referral details and try again.')); return; }
@@ -85,19 +83,19 @@ export default function ReferralCard({ session, kind, cardRef, expanded = false,
     {data?.enabled === false ? <Text style={styles.detail}>{tr('إنشاء دعوات جديدة متوقف حاليًا. الدعوات السابقة مستمرة في احتساب إنجازاتها.','New referrals are currently paused. Existing referrals will continue to count progress.')}</Text> : null}
     {data?.code && data?.enabled !== false ? <View style={{ padding: 10, borderRadius: 10, backgroundColor: palette.surface, marginTop: 8 }}>
       <Text style={styles.detailSmall}>{tr('كود دعوتك','Your referral code')}</Text>
-      <Text selectable style={[styles.cardTitlePremium, { textAlign: 'center', letterSpacing: 1 }]}>{data.code}</Text>
-      <TouchableOpacity onPress={() => copy(data.code)} style={{ padding: 10, borderRadius: 9, backgroundColor: COLORS.white, marginTop: 6 }}><Text style={{ textAlign: 'center', color: palette.text, fontWeight: '900' }}>{tr('نسخ الكود','Copy code')}</Text></TouchableOpacity>
-      <View style={{ alignItems: 'center', paddingVertical: 12, backgroundColor: COLORS.white, borderRadius: 10, marginTop: 10 }}><QRCode value={data.url} size={164} backgroundColor="#FFFFFF" color="#0B1B3A" /><Text style={[styles.detailSmall, { marginTop: 8 }]}>{tr('امسح الباركود لفتح رابط الدعوة','Scan the QR code to open your referral link')}</Text></View>
+      <Text selectable style={[styles.cardTitlePremium, { textAlign: 'center', letterSpacing: 1, color: palette.text }]}>{data.code}</Text>
+      <TouchableOpacity onPress={() => copy(data.code)} style={{ padding: 10, borderRadius: 9, backgroundColor: darkMode ? '#303B52' : COLORS.white, marginTop: 6 }}><Text style={{ textAlign: 'center', color: palette.text, fontWeight: '900' }}>{tr('نسخ الكود','Copy code')}</Text></TouchableOpacity>
+      <View style={{ alignItems: 'center', paddingVertical: 12, backgroundColor: darkMode ? '#303B52' : COLORS.white, borderRadius: 10, marginTop: 10 }}><QRCode value={data.url} size={164} backgroundColor="#FFFFFF" color="#0B1B3A" /><Text style={[styles.detailSmall, { marginTop: 8 }]}>{tr('امسح الباركود لفتح رابط الدعوة','Scan the QR code to open your referral link')}</Text></View>
       <Text style={[styles.detailSmall, { marginTop: 10 }]}>{tr('رابط الدعوة','Referral link')}</Text>
       <Text selectable style={styles.detail}>{data.url}</Text>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-        <TouchableOpacity onPress={() => copy(data.url)} style={{ flex: 1, padding: 11, borderRadius: 9, backgroundColor: COLORS.white }}><Text style={{ textAlign: 'center', color: COLORS.navy, fontWeight: '900' }}>{tr('نسخ الرابط','Copy link')}</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => copy(data.url)} style={{ flex: 1, padding: 11, borderRadius: 9, backgroundColor: darkMode ? '#303B52' : COLORS.white }}><Text style={{ textAlign: 'center', color: palette.text, fontWeight: '900' }}>{tr('نسخ الرابط','Copy link')}</Text></TouchableOpacity>
         <TouchableOpacity onPress={share} style={{ flex: 1, padding: 11, borderRadius: 9, backgroundColor: COLORS.navy }}><Text style={{ textAlign: 'center', color: COLORS.white, fontWeight: '900' }}>{tr('مشاركة','Share')}</Text></TouchableOpacity>
       </View>
     </View> : null}
     <Text style={[styles.detailSmall, { marginTop: 8 }]}>{tr('دعواتك: ','Your referrals: ')}{Number(data?.totals?.count || 0)} • {tr('المكتملة: ','Completed: ')}{Number(data?.totals?.completed || 0)}</Text>
     {Array.isArray(data?.referrals) && data.referrals.length ? <View style={{ marginTop: 8, gap: 7 }}>
-      {data.referrals.map(item => <View key={String(item._id || item.number)} style={{ padding: 9, borderRadius: 9, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.white }}>
+      {data.referrals.map(item => <View key={String(item._id || item.number)} style={{ padding: 9, borderRadius: 9, borderWidth: 1, borderColor: COLORS.border, backgroundColor: palette.card }}>
         <Text style={styles.detailBold}>{item.number || 'دعوة'} • {(en ? { pending: 'Pending', in_progress: 'In progress', eligible: 'Eligible', completed: 'Completed', rejected: 'Rejected' } : { pending: 'معلقة', in_progress: 'قيد التقدم', eligible: 'مستحقة', completed: 'مكتملة', rejected: 'مرفوضة' })[item.status] || item.status || '—'}</Text>
         <Text style={styles.detailSmall}>{tr('الإنجاز: ','Progress: ')}{Number(item.completedCount || 0)} / {Number(item.requiredCount || (isClient ? 1 : 3))} • {tr('مكافأتك: ','Your reward: ')}{item.inviterReward?.paidAt ? tr('تم الصرف','Paid') : tr('لم تصرف','Unpaid')} • {tr('مكافأة المدعو: ','Invitee reward: ')}{item.inviteeReward?.paidAt ? tr('تم الصرف','Paid') : tr('لم تصرف','Unpaid')}</Text>
       </View>)}
