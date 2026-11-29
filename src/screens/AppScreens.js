@@ -1968,7 +1968,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
 
   if (screen === 'clientRegister' || screen === 'technicianRegister') {
     const isClient = screen === 'clientRegister';
-    return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={styles.page}>
+    return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><SafeAreaView style={[styles.safe,appDarkMode&&{backgroundColor:'#10131B'}]}><ScrollView contentContainerStyle={[styles.page,appDarkMode&&{backgroundColor:'#10131B'}]}>
       <Button title="‹ رجوع" secondary onPress={() => {
         if (!isClient) { setGuidelinesChecked(false); setGuidelinesReachedEnd(false); setGuidelinesViewportHeight(0); }
         setScreen('home');
@@ -2123,7 +2123,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
   if (screen === 'support' && session && ['client', 'fanni'].includes(session.role)) return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><SupportScreen session={session} screenHistoryRef={screenHistoryRef} screenRef={screenRef} setScreenState={setScreenState} setSupportCase={setSupportCase} supportSubject={supportSubject} setSupportSubject={setSupportSubject} supportDraft={supportDraft} setSupportDraft={setSupportDraft} startSupportCase={startSupportCase} supportCases={supportCases} openSupportCase={openSupportCase} supportCase={supportCase} dateLabel={dateLabel} sendSupportMessage={sendSupportMessage} supportLoading={supportLoading} /></AppPreferencesContext.Provider>;
 
   return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><SafeAreaView style={[styles.safe,appDarkMode&&{backgroundColor:'#10131B'}]}>
-    <ScrollView contentContainerStyle={styles.homePage} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={[styles.homePage,appDarkMode&&{backgroundColor:'#10131B'}]} showsVerticalScrollIndicator={false}>
       <View style={styles.homeBrandArea}>
         <View style={styles.homeLogoCirclePremium}>
           <Image source={require('../../assets/LOGO_UPLOAD_HERE/logo.png')} style={styles.homeLogoImage} resizeMode="contain" />
