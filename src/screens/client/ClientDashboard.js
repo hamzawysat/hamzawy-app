@@ -51,7 +51,7 @@ function technicianBadgeLabel(badge) {
 
 export function ClientDashboard({ context }) {
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
-  const showAlert = (title, message, buttons, options) => showAlert(localizeText(title, context.appLanguage), localizeText(message, context.appLanguage), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, context.appLanguage) })) : buttons, options);
+  const showAlert = (title, message, buttons, options) => Alert.alert(localizeText(title, context.appLanguage), localizeText(message, context.appLanguage), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, context.appLanguage) })) : buttons, options);
   const [activeReplyNotificationId, setActiveReplyNotificationId] = useState('');
   const [notificationReplyDraft, setNotificationReplyDraft] = useState('');
   const [notificationReplySubmitting, setNotificationReplySubmitting] = useState(false);
