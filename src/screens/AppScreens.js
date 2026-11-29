@@ -24,6 +24,7 @@ import VoicePlayback from '../components/VoicePlayback';
 import { LoginScreen, ChangePasswordScreen, PasswordRecoveryScreen } from './auth/AuthScreens';
 import { AccountScreen, ProfileEditScreen } from './account/AccountScreens';
 import AppSettingsScreen from './account/AppSettingsScreen';
+import { AppPreferencesContext } from '../context/AppPreferencesContext';
 import { SupportScreen } from './support/SupportScreen';
 import { ClientDashboard } from './client/ClientDashboard';
 import { TechnicianDashboard } from './technician/TechnicianDashboard';
@@ -2113,9 +2114,9 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
     </ScrollView></SafeAreaView>;
   }
 
-  if (screen === 'client' && session?.role === 'client') return <ClientDashboard context={screenContext} />;
+  if (screen === 'client' && session?.role === 'client') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><ClientDashboard context={screenContext} /></AppPreferencesContext.Provider>;
 
-  if (screen === 'technician' && session?.role === 'fanni') return <TechnicianDashboard context={screenContext} />;
+  if (screen === 'technician' && session?.role === 'fanni') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><TechnicianDashboard context={screenContext} /></AppPreferencesContext.Provider>;
 
   if (screen === 'support' && session && ['client', 'fanni'].includes(session.role)) return <SupportScreen session={session} screenHistoryRef={screenHistoryRef} screenRef={screenRef} setScreenState={setScreenState} setSupportCase={setSupportCase} supportSubject={supportSubject} setSupportSubject={setSupportSubject} supportDraft={supportDraft} setSupportDraft={setSupportDraft} startSupportCase={startSupportCase} supportCases={supportCases} openSupportCase={openSupportCase} supportCase={supportCase} dateLabel={dateLabel} sendSupportMessage={sendSupportMessage} supportLoading={supportLoading} />;
 
