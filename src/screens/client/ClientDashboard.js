@@ -20,6 +20,7 @@ import { styles } from '../../theme/styles';
 import { getOrderChatTimeline, toList, dateLabel, getServiceEmoji } from '../../utils/app-helpers';
 import { Button, Field } from '../../components/FormControls';
 import Text from '../../components/AppText';
+import { localizeText } from '../../components/AppText';
 import TextInput from '../../components/AppTextInput';
 import VoiceRecorder from '../../components/VoiceRecorder';
 import VoicePlayback from '../../components/VoicePlayback';
@@ -50,6 +51,7 @@ function technicianBadgeLabel(badge) {
 
 export function ClientDashboard({ context }) {
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const showAlert = (title, message, buttons, options) => showAlert(localizeText(title, context.appLanguage), localizeText(message, context.appLanguage), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, context.appLanguage) })) : buttons, options);
   const [activeReplyNotificationId, setActiveReplyNotificationId] = useState('');
   const [notificationReplyDraft, setNotificationReplyDraft] = useState('');
   const [notificationReplySubmitting, setNotificationReplySubmitting] = useState(false);
@@ -71,16 +73,16 @@ export function ClientDashboard({ context }) {
   }, [session?.token, clientTab, clientData.loading]);
   const confirmMaintenanceVisitFromHome = visit => {
     if (!visit?._id || confirmingMaintenanceVisit) return;
-    Alert.alert('تأكيد استلام الخدمة', 'هل استلمت خدمة زيارة الصيانة السنوية وتؤكد إنهاءها؟', [
+    showAlert('تأكيد استلام الخدمة', 'هل استلمت خدمة زيارة الصيانة السنوية وتؤكد إنهاءها؟', [
       { text: 'رجوع', style: 'cancel' },
       { text: 'تأكيد الاستلام', onPress: async () => {
         setConfirmingMaintenanceVisit(String(visit._id));
         try {
           const result = await api('/subscriptions/client/visits/' + encodeURIComponent(visit._id) + '/confirm-completion', { method: 'POST', token: session?.token, body: {} });
-          Alert.alert('تم التأكيد', result.message || 'تم تأكيد استلام الخدمة.');
+          showAlert('تم التأكيد', result.message || 'تم تأكيد استلام الخدمة.');
           await refreshPendingMaintenanceVisits();
           setReloadKey(value => value + 1);
-        } catch (error) { Alert.alert('تعذر التأكيد', error.message || 'حاول مرة أخرى.'); }
+        } catch (error) { showAlert('تعذر التأكيد', error.message || 'حاول مرة أخرى.'); }
         finally { setConfirmingMaintenanceVisit(''); }
       } }
     ]);
@@ -93,7 +95,7 @@ export function ClientDashboard({ context }) {
       try {
         await api('/notifications/client/' + encodeURIComponent(id) + '/read', { method: 'PATCH', token: session?.token });
         setNotifications(current => ({ ...current, items: current.items.map(n => String(n._id || n.id) === id ? { ...n, read: true, readAt: new Date().toISOString() } : n), unread: Math.max(0, Number(current.unread || 0) - 1) }));
-      } catch (error) { Alert.alert('الإشعارات', error.message || 'تعذر تحديث الإشعار.'); return; }
+      } catch (error) { showAlert('الإشعارات', error.message || 'تعذر تحديث الإشعار.'); return; }
     }
     setActiveReplyNotificationId(id);
     setNotificationReplyDraft(item.reply?.message || '');
@@ -112,7 +114,7 @@ export function ClientDashboard({ context }) {
       const result = await api('/notifications/client/' + encodeURIComponent(activeReplyNotificationId) + '/reply', { method: 'POST', token: session?.token, body: { message } });
       setNotifications(current => ({ ...current, items: current.items.map(n => String(n._id || n.id) === activeReplyNotificationId ? { ...n, reply: { message, sentAt: result.reply?.sentAt || new Date().toISOString() } } : n) }));
       setNotificationReplyDraft(message);
-    } catch (error) { Alert.alert('الإشعارات', error.message || 'تعذر إرسال الرد.'); }
+    } catch (error) { showAlert('الإشعارات', error.message || 'تعذر إرسال الرد.'); }
     finally { setNotificationReplySubmitting(false); }
   };
   useEffect(() => {
@@ -145,7 +147,7 @@ export function ClientDashboard({ context }) {
   const openTrackedOrderDetails = () => {
     const sn = getOrderSN(clientTrackedOrder);
     const found = clientData.orders.find(order => getOrderSN(order) === sn);
-    if (!found) { Alert.alert('تفاصيل الطلب', 'الطلب غير موجود ضمن طلبات حسابك. يمكنك متابعة حالته من شاشة التتبع.'); return; }
+    if (!found) { showAlert('تفاصيل الطلب', 'الطلب غير موجود ضمن طلبات حسابك. يمكنك متابعة حالته من شاشة التتبع.'); return; }
     const previous = ['تم الانتهاء','منتهي','ملغي','مؤرشف','منتهي - اعتذار'].includes(String(found.status || ''));
     setClientTab(previous ? 'previous' : 'current');
     setExpandedClientOrders(current => ({ ...current, [sn]: true }));
@@ -153,33 +155,33 @@ export function ClientDashboard({ context }) {
 
   const payForClientOrder = order => {
     const sn = getOrderSN(order);
-    if (!sn || !session?.token) return Alert.alert('تعذر الدفع', 'بيانات الطلب أو تسجيل الدخول غير متاحة.');
-    Alert.alert('الدفع من المحفظة', 'تأكيد حجز قيمة الخدمة من محفظتك؟ سيتم تحويل المبلغ للفني بعد إتمام المهمة.', [
+    if (!sn || !session?.token) return showAlert('تعذر الدفع', 'بيانات الطلب أو تسجيل الدخول غير متاحة.');
+    showAlert('الدفع من المحفظة', 'تأكيد حجز قيمة الخدمة من محفظتك؟ سيتم تحويل المبلغ للفني بعد إتمام المهمة.', [
       { text: 'إلغاء', style: 'cancel' },
       { text: 'تأكيد الدفع', onPress: async () => {
         try {
           const result = await api('/client/orders/' + encodeURIComponent(sn) + '/pay', { method: 'POST', token: session.token, body: {} });
           if (result.balance !== undefined) setWalletBalance(Number(result.balance));
           else { const wallet = await api('/client/wallet', { token: session.token }); if (wallet.balance !== undefined || wallet.walletBalance !== undefined) setWalletBalance(Number(wallet.balance ?? wallet.walletBalance)); }
-          Alert.alert('تم حجز المبلغ', result.message || 'تم حجز قيمة الخدمة من محفظتك.');
+          showAlert('تم حجز المبلغ', result.message || 'تم حجز قيمة الخدمة من محفظتك.');
           setReloadKey(value => value + 1);
           await refreshVisibleData();
-        } catch (error) { Alert.alert('تعذر الدفع', error.message || 'حاول مرة أخرى.'); }
+        } catch (error) { showAlert('تعذر الدفع', error.message || 'حاول مرة أخرى.'); }
       } }
     ]);
   };
   const confirmClientCompletion = order => {
     const sn = getOrderSN(order);
-    if (!sn || !session?.token) return Alert.alert('تعذر التأكيد', 'سجّل الدخول بحسابك لتأكيد استلام الخدمة.');
-    Alert.alert('تأكيد استلام الخدمة', 'هل راجعت الخدمة وتؤكد استلامها؟ سيبدأ ضمان الإصلاح لمدة 14 يومًا من لحظة التأكيد.', [
+    if (!sn || !session?.token) return showAlert('تعذر التأكيد', 'سجّل الدخول بحسابك لتأكيد استلام الخدمة.');
+    showAlert('تأكيد استلام الخدمة', 'هل راجعت الخدمة وتؤكد استلامها؟ سيبدأ ضمان الإصلاح لمدة 14 يومًا من لحظة التأكيد.', [
       { text: 'رجوع', style: 'cancel' },
       { text: 'تأكيد الاستلام', onPress: async () => {
         try {
           const result = await api('/orders/' + encodeURIComponent(sn) + '/confirm-completion', { method: 'POST', token: session.token, body: {} });
-          Alert.alert('تم التأكيد', result.message || 'تم تأكيد الاستلام وبدأ ضمان الإصلاح لمدة 14 يومًا.');
+          showAlert('تم التأكيد', result.message || 'تم تأكيد الاستلام وبدأ ضمان الإصلاح لمدة 14 يومًا.');
           setReloadKey(value => value + 1);
           await refreshVisibleData();
-        } catch (error) { Alert.alert('تعذر التأكيد', error.message || 'حاول مرة أخرى.'); }
+        } catch (error) { showAlert('تعذر التأكيد', error.message || 'حاول مرة أخرى.'); }
       } }
     ]);
   };
