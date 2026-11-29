@@ -351,10 +351,10 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
     <View style={{ width: '100%', backgroundColor: dark ? '#10131B' : undefined }}>
       <View style={{ padding: 14, paddingBottom: 28, backgroundColor: dark ? '#10131B' : undefined }}>
         <View style={{ backgroundColor: dark ? '#202D48' : '#101F9B', borderRadius: 21, padding: 17, marginBottom: 13, shadowColor: '#07136E', shadowOpacity: 0.15, shadowRadius: 12, elevation: 4 }}>
-          <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '900', textAlign: 'right' }}>{tr(tr('متجر ساتڤيو','SATVIEW Store'),'SATVIEW Store')}</Text>
-          <Text style={{ color: '#E2E8FF', fontSize: 12, fontWeight: '700', textAlign: 'right', marginTop: 5 }}>{tr(tr('منتجات وخدمات مختارة… اطلب بسهولة وتابع مشترياتك','Selected products and services. Order easily and track your purchases.'),'Selected products and services. Order easily and track your purchases.')}</Text>
+          <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '900', textAlign: 'right' }}>{tr('متجر ساتڤيو','SATVIEW Store')}</Text>
+          <Text style={{ color: '#E2E8FF', fontSize: 12, fontWeight: '700', textAlign: 'right', marginTop: 5 }}>{tr('منتجات وخدمات مختارة… اطلب بسهولة وتابع مشترياتك','Selected products and services. Order easily and track your purchases.')}</Text>
           <View style={{ alignSelf: 'flex-end', marginTop: 11, backgroundColor: '#FFFFFF', borderRadius: 11, paddingHorizontal: 12, paddingVertical: 7 }}>
-            <Text style={{ color: '#101F9B', fontSize: 11, fontWeight: '900' }}>{tr(tr('تسوق الآن','Shop now'),'Shop now')}</Text>
+            <Text style={{ color: '#101F9B', fontSize: 11, fontWeight: '900' }}>{tr('تسوق الآن','Shop now')}</Text>
           </View>
         </View>
         <TextInput
@@ -387,7 +387,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                 <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الكمية: {order.quantity || 1} • {money(order.total)} • الحالة: {order.status || 'قيد المراجعة'}</Text>
                 {order.createdAt ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{new Date(order.createdAt).toLocaleString('ar-EG')}</Text> : null}
               </View>
-            )) : <Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr(tr('لسه مفيش طلبات شراء.','No purchase orders yet.'),'No purchase orders yet.')}</Text>
+            )) : <Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr('لسه مفيش طلبات شراء.','No purchase orders yet.')}</Text>
           ) : null}
         </View>
         {cart.length ? (
@@ -407,18 +407,18 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                   <Text style={{ color: COLORS.navy, fontSize: 18, fontWeight: '900' }}>+</Text>
                 </TouchableOpacity>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel={'حذف ' + item.name} onPress={() => updateCartQuantity(item.productId, 0)} style={{ padding: 6 }}>
-                  <Text style={{ color: COLORS.red, fontSize: 11, fontWeight: '900' }}>{tr(tr('حذف','Delete'),'Delete')}</Text>
+                  <Text style={{ color: COLORS.red, fontSize: 11, fontWeight: '900' }}>{tr('حذف','Delete')}</Text>
                 </TouchableOpacity>
               </View>
             ))}
             <Text style={[styles.detailBold, { textAlign: 'right', marginTop: 12 }]}>الإجمالي: {money(cartTotal)}</Text>
-            <Text style={[styles.sectionTitle, { marginTop: 10 }]}>{tr(tr('طريقة الدفع','Payment method'),'Payment method')}</Text>
+            <Text style={[styles.sectionTitle, { marginTop: 10 }]}>{tr('طريقة الدفع','Payment method')}</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <TouchableOpacity onPress={() => setCartPaymentMethod('wallet')} style={{ flex: 1, padding: 11, borderRadius: 10, borderWidth: 1, borderColor: cartPaymentMethod === 'wallet' ? COLORS.navy : COLORS.border, backgroundColor: cartPaymentMethod === 'wallet' ? '#EEF2FF' : COLORS.white }}>
-                <Text style={{ textAlign: 'center', fontWeight: '900', color: COLORS.text }}>{tr(tr('من المحفظة','From wallet'),'From wallet')}</Text>
+                <Text style={{ textAlign: 'center', fontWeight: '900', color: COLORS.text }}>{tr('من المحفظة','From wallet')}</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => setCartPaymentMethod('cash_on_delivery')} style={{ flex: 1, padding: 11, borderRadius: 10, borderWidth: 1, borderColor: cartPaymentMethod === 'cash_on_delivery' ? COLORS.navy : COLORS.border, backgroundColor: cartPaymentMethod === 'cash_on_delivery' ? '#EEF2FF' : COLORS.white }}>
-                <Text style={{ textAlign: 'center', fontWeight: '900', color: COLORS.text }}>{tr(tr('عند الاستلام','Cash on delivery'),'Cash on delivery')}</Text>
+                <Text style={{ textAlign: 'center', fontWeight: '900', color: COLORS.text }}>{tr('عند الاستلام','Cash on delivery')}</Text>
               </TouchableOpacity>
             </View>
             <Field label="ملاحظات للطلب (اختياري)" value={cartNote} onChangeText={setCartNote} multiline />
@@ -434,7 +434,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
                   <TouchableOpacity accessibilityRole="button" onPress={() => setSelectedCategory('')}
                     style={{ paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.white }}>
-                    <Text style={{ color: COLORS.navy, fontSize: 12, fontWeight: '900' }}>{tr(tr('← كل الأقسام','← All categories'),'← All categories')}</Text>
+                    <Text style={{ color: COLORS.navy, fontSize: 12, fontWeight: '900' }}>{tr('← كل الأقسام','← All categories')}</Text>
                   </TouchableOpacity>
                   <View style={{ alignItems: 'flex-end' }}>
                     <Text style={[styles.sectionTitle, dark && { color: '#E8EEF8' }]}>{selectedGroup?.category}</Text>
@@ -442,7 +442,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                   </View>
                 </View>
               )}
-              {normalizedQuery && !displayedProducts.length ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr(tr('ملقيناش منتجات مطابقة. جرّب كلمة أقصر أو كتابة مختلفة.','No matching products found. Try a shorter or different search.'),'No matching products found. Try a shorter or different search.')}</Text></View> : null}
+              {normalizedQuery && !displayedProducts.length ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr('ملقيناش منتجات مطابقة. جرّب كلمة أقصر أو كتابة مختلفة.','No matching products found. Try a shorter or different search.')}</Text></View> : null}
               {displayedProducts.map(({ item, index }) => (
                 <View key={String(item._id || index)} style={[styles.dataCard, { marginBottom: 10, flexDirection: 'column', alignItems: 'stretch', gap: 10, overflow: 'hidden' }]}>
                   <StoreImage value={item.imageUrl} style={{ width: '100%', height: 180, borderRadius: 12, alignSelf: 'stretch' }} />
@@ -478,7 +478,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                         onPress={() => openPurchase(item)}
                         style={{ flexGrow: 1, flexBasis: 0, minWidth: 112, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.blue, borderColor: COLORS.indigo700, borderWidth: 1, borderBottomWidth: 3, borderBottomColor: COLORS.indigo700, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 10, minHeight: 42 }}
                       >
-                        <Text style={{ color: COLORS.white, fontWeight: '800', fontSize: 12, textAlign: 'center' }}>{tr(tr('شراء مباشر','Buy now'),'Buy now')}</Text>
+                        <Text style={{ color: COLORS.white, fontWeight: '800', fontSize: 12, textAlign: 'center' }}>{tr('شراء مباشر','Buy now')}</Text>
                       </TouchableOpacity> : null}
                     </View>
                   </View>
@@ -498,13 +498,13 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                     <View style={{ padding: 12 }}>
                       <Text numberOfLines={1} style={{ color: COLORS.navy, fontSize: 13, fontWeight: '900', textAlign: 'right' }}>{group.category}</Text>
                       <Text style={{ color: COLORS.muted, fontSize: 10, fontWeight: '700', textAlign: 'right', marginTop: 4 }}>{group.items.length} منتج</Text>
-                      <Text style={{ color: COLORS.navy, fontSize: 10, fontWeight: '900', textAlign: 'right', marginTop: 8 }}>{tr(tr('عرض المنتجات ←','Browse products ←'),'Browse products ←')}</Text>
+                      <Text style={{ color: COLORS.navy, fontSize: 10, fontWeight: '900', textAlign: 'right', marginTop: 8 }}>{tr('عرض المنتجات ←','Browse products ←')}</Text>
                     </View>
                   </TouchableOpacity>
                 );
               })}
             </View>
-          ) : <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr(tr('لا توجد منتجات متاحة حاليًا.','No products are currently available.'),'No products are currently available.')}</Text></View>}
+          ) : <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr('لا توجد منتجات متاحة حاليًا.','No products are currently available.')}</Text></View>}
       </View>
       <Modal transparent visible={Boolean(selected)} animationType="slide" onRequestClose={() => setSelected(null)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' }}>
@@ -514,12 +514,12 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
             <Field label="الكمية" value={quantity} onChangeText={setQuantity} keyboardType="numeric" />
             <Field label="ملاحظات للطلب (اختياري)" value={note} onChangeText={setNote} multiline />
             {selected?.type !== 'subscription' ? <>
-              <Text style={[styles.sectionTitle, dark && { color: '#E8EEF8' }]}>{tr(tr('طريقة الدفع','Payment method'),'Payment method')}</Text>
+              <Text style={[styles.sectionTitle, dark && { color: '#E8EEF8' }]}>{tr('طريقة الدفع','Payment method')}</Text>
               <View style={{ flexDirection: 'row', gap: 8 }}>
-                <TouchableOpacity onPress={() => setPaymentMethod('wallet')} style={{ flex: 1, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: paymentMethod === 'wallet' ? COLORS.navy : COLORS.border, backgroundColor: paymentMethod === 'wallet' ? '#EEF2FF' : COLORS.white }}><Text style={{ textAlign: 'center', fontWeight: '900', color: COLORS.text }}>{tr(tr('من المحفظة','From wallet'),'From wallet')}</Text></TouchableOpacity>
-                <TouchableOpacity onPress={() => setPaymentMethod('cash_on_delivery')} style={{ flex: 1, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: paymentMethod === 'cash_on_delivery' ? COLORS.navy : COLORS.border, backgroundColor: paymentMethod === 'cash_on_delivery' ? '#EEF2FF' : COLORS.white }}><Text style={{ textAlign: 'center', fontWeight: '900', color: COLORS.text }}>{tr(tr('عند الاستلام','Cash on delivery'),'Cash on delivery')}</Text></TouchableOpacity>
+                <TouchableOpacity onPress={() => setPaymentMethod('wallet')} style={{ flex: 1, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: paymentMethod === 'wallet' ? COLORS.navy : COLORS.border, backgroundColor: paymentMethod === 'wallet' ? '#EEF2FF' : COLORS.white }}><Text style={{ textAlign: 'center', fontWeight: '900', color: COLORS.text }}>{tr('من المحفظة','From wallet')}</Text></TouchableOpacity>
+                <TouchableOpacity onPress={() => setPaymentMethod('cash_on_delivery')} style={{ flex: 1, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: paymentMethod === 'cash_on_delivery' ? COLORS.navy : COLORS.border, backgroundColor: paymentMethod === 'cash_on_delivery' ? '#EEF2FF' : COLORS.white }}><Text style={{ textAlign: 'center', fontWeight: '900', color: COLORS.text }}>{tr('عند الاستلام','Cash on delivery')}</Text></TouchableOpacity>
               </View>
-            </> : <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{tr(tr('طلب الاشتراك لا يخصم أي مبلغ الآن؛ يتم تأكيده وفق إجراءات المتجر.','Subscription requests are not charged now; they are confirmed through the store process.'),'Subscription requests are not charged now; they are confirmed through the store process.')}</Text>}
+            </> : <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{tr('طلب الاشتراك لا يخصم أي مبلغ الآن؛ يتم تأكيده وفق إجراءات المتجر.','Subscription requests are not charged now; they are confirmed through the store process.')}</Text>}
             <Button title={submitting ? 'جاري إرسال الطلب...' : 'تأكيد طلب الشراء'} onPress={submitPurchase} disabled={submitting} />
             <Button title="إلغاء" secondary onPress={() => setSelected(null)} disabled={submitting} />
           </View>
