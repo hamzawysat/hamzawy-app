@@ -206,10 +206,10 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
         <Text style={[styles.cardTitlePremium, dark && { color: '#E8EEF8' }]}>{tr('الاشتراكات','Subscriptions')}</Text>
         <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{tr('الصيانة السنوية والاشتراك الترفيهي والاشتراك المحلي في نظام موحد.','Annual maintenance, entertainment, and local subscriptions in one unified system.')}</Text>
         <Text style={[styles.detail, { fontWeight: '900', marginTop: 6 }]}>رصيد المحفظة: {Number(walletBalance || 0).toLocaleString('ar-EG')} جنيه</Text>
-        {onOpenWallet ? <Button title="فتح المحفظة" secondary onPress={onOpenWallet} /> : null}
+        {onOpenWallet ? <Button title={tr('فتح المحفظة','Open wallet')} secondary onPress={onOpenWallet} /> : null}
         <Button title={loading ? 'جاري التحديث...' : 'تحديث الاشتراكات والباقات'} secondary onPress={load} disabled={loading} />
       </View>
-      {error ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={styles.errorText}>{error}</Text><Button title="إعادة المحاولة" secondary onPress={load} /></View> : null}
+      {error ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={styles.errorText}>{error}</Text><Button title={tr('إعادة المحاولة','Retry')} secondary onPress={load} /></View> : null}
       {loading ? <ActivityIndicator color={COLORS.navy} /> : null}
       {activeView === 'mine' && visits.some(visit => visit.status === 'awaiting_client_confirmation' && !visit.clientConfirmedAt) ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
         <Text style={[styles.cardTitlePremium, { color: '#8A5200' }]}>{tr('مطلوب تأكيد استلام زيارة الصيانة','Maintenance visit confirmation required')}</Text>
