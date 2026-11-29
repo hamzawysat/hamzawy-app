@@ -64,7 +64,7 @@ export default function TechnicianWalletScreen({ session, user, transferNumbers,
       <View style={[styles.walletCard, { backgroundColor: dark ? '#202D48' : '#101F9B', borderColor: dark ? '#344155' : '#101F9B', borderRadius: 23, padding: 19, shadowColor: '#07136E', shadowOpacity: 0.2, shadowRadius: 14, elevation: 5 }]}>
         <Text style={[styles.walletTitle, { color: '#DCE5FF' }]}>{tr('محفظة ساتڤيو','SATVIEW Wallet')}</Text>
         <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '800', textAlign: 'right', marginTop: 5 }}>{tr('رصيدك الحالي','Current balance')}</Text>
-        <Text style={styles.walletAmount}>{Number(user?.walletBalance || user?.balance || 0).toLocaleString('ar-EG')} جنيه</Text>
+        <Text style={styles.walletAmount}>{Number(user?.walletBalance || user?.balance || 0).toLocaleString(language === 'en' ? 'en-GB' : 'ar-EG')} جنيه</Text>
         <Button title={loading ? 'جاري التحديث...' : 'تحديث الرصيد والسجل'} secondary onPress={load} disabled={loading} />
       </View>
       <View style={{ flexDirection: 'row', gap: 6, marginVertical: 10 }}>
@@ -103,10 +103,10 @@ export default function TechnicianWalletScreen({ session, user, transferNumbers,
       {tab === 'requests' ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
         <Text style={[styles.cardTitlePremium, dark && { color: '#E8EEF8' }]}>{tr('طلبات الشحن','Top-up requests')}</Text>
         {requests.length ? requests.map((item, index) => <View key={String(item._id || index)} style={{ paddingVertical: 10, borderTopWidth: index ? 1 : 0, borderColor: COLORS.border }}>
-          <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{Number(item.amount || 0).toLocaleString('ar-EG')} جنيه • {item.status || 'قيد المراجعة'}</Text>
+          <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{Number(item.amount || 0).toLocaleString(language === 'en' ? 'en-GB' : 'ar-EG')} جنيه • {item.status || 'قيد المراجعة'}</Text>
           <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{item.senderNumber || item.fromPhone || item.phone || ''} • {METHODS.find(method => method.id === item.method)?.label || 'تحويل محفظة'}</Text>
           {item.reference || item.referenceCode ? <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الكود المرجعي: {item.reference || item.referenceCode}</Text> : null}
-          {item.createdAt ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{new Date(item.createdAt).toLocaleString('ar-EG')}</Text> : null}
+          {item.createdAt ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{new Date(item.createdAt).toLocaleString(language === 'en' ? 'en-GB' : 'ar-EG')}</Text> : null}
         </View>) : <Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr('لا توجد طلبات شحن سابقة.','No previous top-up requests.')}</Text>}
       </View> : null}
       {tab === 'transactions' ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
@@ -114,7 +114,7 @@ export default function TechnicianWalletScreen({ session, user, transferNumbers,
         {transactions.length ? transactions.map((item, index) => <View key={String(item._id || index)} style={{ paddingVertical: 10, borderTopWidth: index ? 1 : 0, borderColor: COLORS.border }}>
           <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{transactionLabel(item.type)} • <Text style={{ color: Number(item.amount) >= 0 ? COLORS.greenDark : COLORS.red }}>{Number(item.amount || 0) > 0 ? '+' : ''}{item.amount ?? '—'} ج</Text></Text>
           <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{item.description || ''}</Text>{item.referralNumber ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>رقم الدعوة: {item.referralNumber}</Text> : null}
-          {item.createdAt ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{new Date(item.createdAt).toLocaleString('ar-EG')}</Text> : null}
+          {item.createdAt ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{new Date(item.createdAt).toLocaleString(language === 'en' ? 'en-GB' : 'ar-EG')}</Text> : null}
         </View>) : <Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr('لا توجد حركات مالية مسجلة حتى الآن.','No transactions recorded yet.')}</Text>}
       </View> : null}
     </ScrollView>
