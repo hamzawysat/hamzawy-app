@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing } from 'react-native';
+const NativeAlert = Alert;
 import {
   View, Image, FlatList, TouchableOpacity, ActivityIndicator, ScrollView, AppState,
   StyleSheet, KeyboardAvoidingView, Platform, Alert, BackHandler, Linking, Modal
@@ -221,8 +222,9 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
   const [passwordChangeRequired, setPasswordChangeRequired] = useState(false);
   const [appDarkMode, setAppDarkMode] = useState(false);
   const [appLanguage, setAppLanguage] = useState('ar');
+  const Alert = { alert: (title, message, buttons, options) => NativeAlert.alert(localizeText(title, appLanguage), localizeText(message, appLanguage), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, appLanguage) })) : buttons, options) };
   const formatDateLabel = value => dateLabel(value, appLanguage);
-  const showAlert = (title, message, buttons, options) => Alert.alert(localizeText(title, appLanguage), localizeText(message, appLanguage), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, appLanguage) })) : buttons, options);
+  
   useEffect(() => {
     let active = true;
     (async () => { try { const [dark, lang] = await Promise.all([SecureStore.getItemAsync('satview.app.darkMode.v1'), SecureStore.getItemAsync('satview.app.language.v1')]); if (!active) return; setAppDarkMode(dark === 'true'); setAppLanguage(lang === 'en' ? 'en' : 'ar'); } catch (_) {} })();
@@ -234,7 +236,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
   async function pickTechnicianIdentityImage(side, source) {
     if (!['front', 'back', 'profile'].includes(side) || identityCardUploads[side]?.uploading || loginLoading) return;
     if (side === 'profile' && source !== 'camera') {
-      showAlert('الصورة الشخصية', 'لازم تلتقط صورتك الشخصية بالكاميرا مباشرة.');
+      Alert.alert('الصورة الشخصية', 'لازم تلتقط صورتك الشخصية بالكاميرا مباشرة.');
       return;
     }
     try {
@@ -242,7 +244,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
         ? await ImagePicker.requestCameraPermissionsAsync()
         : await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
-        showAlert('إذن مطلوب', source === 'camera'
+        Alert.alert('إذن مطلوب', source === 'camera'
           ? 'اسمح باستخدام الكاميرا لتصوير البطاقة.'
           : 'اسمح بالوصول إلى الصور لاختيار صورة البطاقة.');
         return;
@@ -257,13 +259,13 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       const inferredMime = ({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' })[extension] || '';
       const originalMime = asset.mimeType || inferredMime;
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(originalMime)) {
-        showAlert('نوع صورة غير مدعوم', 'الصيغ المقبولة هي JPG وPNG وWebP فقط.');
+        Alert.alert('نوع صورة غير مدعوم', 'الصيغ المقبولة هي JPG وPNG وWebP فقط.');
         return;
       }
       const fileInfo = await FileSystem.getInfoAsync(asset.uri);
       const originalSize = Number(asset.fileSize || fileInfo.size || 0);
       if (originalSize > 15 * 1024 * 1024) {
-        showAlert('حجم الصورة كبير', 'الحد الأقصى 15 ميجابايت لكل صورة. اختار صورة أصغر.');
+        Alert.alert('حجم الصورة كبير', 'الحد الأقصى 15 ميجابايت لكل صورة. اختار صورة أصغر.');
         return;
       }
 
@@ -305,14 +307,14 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
         ...current,
         [side]: { fileId: uploaded.fileId, previewUri: uploadUri, uploading: false, status: 'تم رفع الصورة بنجاح ✓' }
       }));
-      showAlert('تم رفع الصورة', side === 'front' ? 'تم رفع صورة الوجه الأمامي بنجاح.' : side === 'back' ? 'تم رفع صورة الوجه الخلفي بنجاح.' : 'تم رفع صورتك الشخصية بنجاح.');
+      Alert.alert('تم رفع الصورة', side === 'front' ? 'تم رفع صورة الوجه الأمامي بنجاح.' : side === 'back' ? 'تم رفع صورة الوجه الخلفي بنجاح.' : 'تم رفع صورتك الشخصية بنجاح.');
     } catch (error) {
       const message = error?.message || 'تعذر رفع الصورة. تحقق من الاتصال وحاول مرة أخرى.';
       setIdentityCardUploads(current => ({
         ...current,
         [side]: { ...current[side], fileId: '', uploading: false, status: message }
       }));
-      showAlert('تعذر رفع صورة البطاقة', message);
+      Alert.alert('تعذر رفع صورة البطاقة', message);
     }
   }
 
@@ -325,13 +327,13 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
   async function pickTechnicianResubmissionImage(side, source) {
     if (!['front', 'back', 'profile'].includes(side) || !session?.token || reviewUploads[side]?.uploading) return;
     if (side === 'profile' && source !== 'camera') {
-      showAlert('الصورة الشخصية', 'لازم تلتقط صورتك الشخصية بالكاميرا مباشرة.');
+      Alert.alert('الصورة الشخصية', 'لازم تلتقط صورتك الشخصية بالكاميرا مباشرة.');
       return;
     }
     try {
       const permission = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
-        showAlert('إذن مطلوب', source === 'camera' ? 'اسمح باستخدام الكاميرا لالتقاط الصورة.' : 'اسمح بالوصول إلى الصور لاختيار صورة البطاقة.');
+        Alert.alert('إذن مطلوب', source === 'camera' ? 'اسمح باستخدام الكاميرا لالتقاط الصورة.' : 'اسمح بالوصول إلى الصور لاختيار صورة البطاقة.');
         return;
       }
       const picked = source === 'camera'
@@ -358,7 +360,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
     } catch (error) {
       const message = error?.message || 'تعذر رفع الصورة. حاول مرة أخرى.';
       setReviewUploads(current => ({ ...current, [side]: { ...current[side], fileId: '', uploading: false, status: message } }));
-      showAlert('تعذر رفع الصورة', message);
+      Alert.alert('تعذر رفع الصورة', message);
     }
   }
 
@@ -378,11 +380,11 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       if (key === 'specialties') fields.specialties = [...new Set((Array.isArray(draft.specialties) ? draft.specialties : []).map(value => String(value || '').trim()).filter(value => approvedServices.has(value)))];
     }
     if (requiredFields.includes('areas') && !fields.areas?.length) {
-      showAlert('مناطق العمل مطلوبة', 'اختار منطقة واحدة على الأقل من قائمة المناطق المعتمدة.');
+      Alert.alert('مناطق العمل مطلوبة', 'اختار منطقة واحدة على الأقل من قائمة المناطق المعتمدة.');
       return;
     }
     if (requiredFields.includes('specialties') && !fields.specialties?.length) {
-      showAlert('الخدمات مطلوبة', 'اختار خدمة واحدة على الأقل من قائمة الخدمات المعتمدة.');
+      Alert.alert('الخدمات مطلوبة', 'اختار خدمة واحدة على الأقل من قائمة الخدمات المعتمدة.');
       return;
     }
     const images = {};
@@ -390,7 +392,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       const fileId = reviewUploads[side]?.fileId;
       if (!fileId || reviewUploads[side]?.uploading) {
         const label = side === 'profile' ? 'الصورة الشخصية' : side === 'front' ? 'الوجه الأمامي للبطاقة' : 'الوجه الخلفي للبطاقة';
-        showAlert('صورة مطلوبة', 'ارفع ' + label + ' التي طلبتها الإدارة أولًا.');
+        Alert.alert('صورة مطلوبة', 'ارفع ' + label + ' التي طلبتها الإدارة أولًا.');
         return;
       }
       images[side] = fileId;
@@ -399,7 +401,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       const result = await api('/fanni/me/review-resubmission', {
         method: 'PATCH', token: session.token, body: { fields, images }
       });
-      showAlert('تم إرسال المطلوب', result.message || 'تم إرسال تعديلاتك وصورك المطلوبة للإدارة.');
+      Alert.alert('تم إرسال المطلوب', result.message || 'تم إرسال تعديلاتك وصورك المطلوبة للإدارة.');
       setReviewUploads({
         front: { fileId: '', previewUri: '', uploading: false, status: '' },
         back: { fileId: '', previewUri: '', uploading: false, status: '' },
@@ -407,7 +409,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       });
       setReloadKey(value => value + 1);
     } catch (error) {
-      showAlert('تعذر إرسال التعديلات', error?.message || 'راجع البيانات والصور وحاول مرة أخرى.');
+      Alert.alert('تعذر إرسال التعديلات', error?.message || 'راجع البيانات والصور وحاول مرة أخرى.');
     }
   }
 
@@ -419,7 +421,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
     pending.started = true;
     pendingAppActionRef.current = null;
     if (session) {
-      showAlert('رابط دعوة فني', 'رابط الدعوة مخصص لإنشاء حساب فني جديد. افتح التسجيل من حساب غير مسجل.');
+      Alert.alert('رابط دعوة فني', 'رابط الدعوة مخصص لإنشاء حساب فني جديد. افتح التسجيل من حساب غير مسجل.');
       return;
     }
     appState.setForm(current => ({ ...current, referralClaimToken: pending.claimToken, referralCode: '' }));
@@ -451,7 +453,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       setTechData(current => ({ ...current, tab: 'available' }));
       setOfferDraft({ order, price: '', message: '' });
     } else {
-      showAlert('الطلب غير متاح', 'تعذر العثور على الطلب المطلوب. افتح الطلبات المتاحة وحاول مرة أخرى.');
+      Alert.alert('الطلب غير متاح', 'تعذر العثور على الطلب المطلوب. افتح الطلبات المتاحة وحاول مرة أخرى.');
     }
   }, [authRestoring, session, screen, techData.loading, techData.orders, setScreen, setTechData, setOfferDraft]);
   const handlePushNotificationResponse = response => {
@@ -656,7 +658,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
         if (rootScreen === 'client') setClientTab('home');
         return true;
       }
-      showAlert('الخروج من التطبيق؟', 'هل تريد الخروج من تطبيق ساتڤيو؟', [
+      Alert.alert('الخروج من التطبيق؟', 'هل تريد الخروج من تطبيق ساتڤيو؟', [
         { text: 'إلغاء', style: 'cancel' },
         { text: 'خروج', style: 'destructive', onPress: () => BackHandler.exitApp() },
       ]);
@@ -843,7 +845,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       try {
         await api(`/notifications/${role}/${encodeURIComponent(id)}/read`, { method: 'PATCH', token: session.token });
         setNotifications(current => ({ ...current, items: current.items.map(n => (n._id || n.id) === id ? { ...n, read: true, readAt: new Date().toISOString() } : n), unread: Math.max(0, current.unread - 1) }));
-      } catch (err) { showAlert('الإشعارات', err.message || 'تعذر تحديث الإشعار.'); }
+      } catch (err) { Alert.alert('الإشعارات', err.message || 'تعذر تحديث الإشعار.'); }
     }
     setNotificationsOpen(false);
 
@@ -903,12 +905,12 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
     try {
       await api(`/notifications/${role}/read-all`, { method: 'PATCH', token: session.token });
       setNotifications(current => ({ ...current, items: current.items.map(n => ({ ...n, read: true, readAt: n.readAt || new Date().toISOString() })), unread: 0 }));
-    } catch (err) { showAlert('الإشعارات', err.message || 'تعذر تحديث الإشعارات.'); }
+    } catch (err) { Alert.alert('الإشعارات', err.message || 'تعذر تحديث الإشعارات.'); }
   }
 
   async function handleLogin() {
     const raw = username.trim();
-    if (!raw || !password) { showAlert('بيانات ناقصة', 'اكتب رقم الهاتف أو الإيميل وكلمة السر.'); return; }
+    if (!raw || !password) { Alert.alert('بيانات ناقصة', 'اكتب رقم الهاتف أو الإيميل وكلمة السر.'); return; }
     const identifier = raw;
     setLoginLoading(true);
     try {
@@ -947,22 +949,22 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
           try { await SecureStore.setItemAsync(savedPasswordKey, loginPassword); } catch (_) {}
         }
       } else {
-        showAlert('حفظ بيانات الدخول', 'تحب نحفظ كلمة المرور لهذا الرقم بأمان على الجهاز علشان تستخدمها المرة الجاية؟', [
+        Alert.alert('حفظ بيانات الدخول', 'تحب نحفظ كلمة المرور لهذا الرقم بأمان على الجهاز علشان تستخدمها المرة الجاية؟', [
           { text: 'لا، شكرًا', style: 'cancel' },
           { text: 'حفظ كلمة المرور', onPress: async () => {
             try {
               await SecureStore.setItemAsync(savedPasswordKey, loginPassword);
-            } catch (_) { showAlert('تعذر الحفظ', 'ما قدرناش نحفظ كلمة المرور بأمان على الجهاز.'); }
+            } catch (_) { Alert.alert('تعذر الحفظ', 'ما قدرناش نحفظ كلمة المرور بأمان على الجهاز.'); }
           } }
         ]);
       }
     } catch (err) {
-      showAlert('تعذر تسجيل الدخول', err.message || 'راجع البيانات وحاول مرة أخرى.');
+      Alert.alert('تعذر تسجيل الدخول', err.message || 'راجع البيانات وحاول مرة أخرى.');
     } finally { setLoginLoading(false); }
   }
 
   async function registerClient() {
-    if (form.password !== form.confirmPassword) { showAlert('كلمة السر', 'كلمتا السر غير متطابقتين.'); return; }
+    if (form.password !== form.confirmPassword) { Alert.alert('كلمة السر', 'كلمتا السر غير متطابقتين.'); return; }
     setLoginLoading(true);
     try {
       const capturedReferralCode = await captureClientReferralCode();
@@ -980,35 +982,35 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       setSession(nextSession);
       setClientTab('home');
       setScreen('client');
-    } catch (err) { showAlert('تعذر إنشاء الحساب', err.message || 'راجع البيانات وحاول مرة أخرى.'); }
+    } catch (err) { Alert.alert('تعذر إنشاء الحساب', err.message || 'راجع البيانات وحاول مرة أخرى.'); }
     finally { setLoginLoading(false); }
   }
 
   async function registerTechnician() {
-    if (form.password !== form.confirmPassword) { showAlert('كلمة السر', 'كلمتا السر غير متطابقتين.'); return; }
-    if (!form.specialties.length) { showAlert('بيانات ناقصة', 'اختار خدمة واحدة على الأقل.'); return; }
+    if (form.password !== form.confirmPassword) { Alert.alert('كلمة السر', 'كلمتا السر غير متطابقتين.'); return; }
+    if (!form.specialties.length) { Alert.alert('بيانات ناقصة', 'اختار خدمة واحدة على الأقل.'); return; }
     const selectedAreas = [...new Set((Array.isArray(form.areas) ? form.areas : []).map(area => String(area).trim()).filter(area => areas.includes(area) && !isReservedAreaLabel(area)))];
     if (!selectedAreas.length || selectedAreas.some(area => area.length < 2 || area.length > 60) || selectedAreas.length > 30) {
-      showAlert('مناطق العمل', 'اختار منطقة عمل واحدة على الأقل من القائمة المعتمدة، وبحد أقصى 30 منطقة.');
+      Alert.alert('مناطق العمل', 'اختار منطقة عمل واحدة على الأقل من القائمة المعتمدة، وبحد أقصى 30 منطقة.');
       return;
     }
     if (!guidelinesReachedEnd) {
-      showAlert('ميثاق ساتڤيو', 'لازم تقرأ الميثاق حتى آخره قبل الموافقة.');
+      Alert.alert('ميثاق ساتڤيو', 'لازم تقرأ الميثاق حتى آخره قبل الموافقة.');
       return;
     }
     if (!guidelinesChecked) {
-      showAlert('الموافقة مطلوبة', 'علّم على مربع قرأت وأوافق على ميثاق ساتڤيو لإكمال التسجيل.');
+      Alert.alert('الموافقة مطلوبة', 'علّم على مربع قرأت وأوافق على ميثاق ساتڤيو لإكمال التسجيل.');
       return;
     }
     const nationalId = normalizePhoneDigits(form.nationalId || '');
     if (!/^\d{14}$/.test(nationalId)) {
-      showAlert('الرقم القومي', 'اكتب الرقم القومي المصري كاملًا، 14 رقمًا.');
+      Alert.alert('الرقم القومي', 'اكتب الرقم القومي المصري كاملًا، 14 رقمًا.');
       return;
     }
     if (!identityCardUploads.front.fileId || !identityCardUploads.back.fileId ||
         !identityCardUploads.profile.fileId ||
         identityCardUploads.front.uploading || identityCardUploads.back.uploading || identityCardUploads.profile.uploading) {
-      showAlert('بيانات الهوية مطلوبة', 'ارفع صورتي البطاقة والتقط صورة شخصية بالكاميرا، وانتظر اكتمال رفع الصور الثلاث.');
+      Alert.alert('بيانات الهوية مطلوبة', 'ارفع صورتي البطاقة والتقط صورة شخصية بالكاميرا، وانتظر اكتمال رفع الصور الثلاث.');
       return;
     }
     setLoginLoading(true);
@@ -1039,7 +1041,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
         try { await SecureStore.deleteItemAsync(TECHNICIAN_REFERRAL_CLAIM_STORAGE_KEY); } catch (_) {}
         updateForm('referralClaimToken', '');
       }
-      showAlert('تم إرسال التسجيل', result.message || 'حسابك قيد مراجعة الإدارة.');
+      Alert.alert('تم إرسال التسجيل', result.message || 'حسابك قيد مراجعة الإدارة.');
       setIdentityCardUploads({
         front: { fileId: '', previewUri: '', uploading: false, status: '' },
         back: { fileId: '', previewUri: '', uploading: false, status: '' },
@@ -1048,29 +1050,29 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       setIdentityPreviewUri('');
       updateForm('nationalId', '');
       setUsername(form.phone); setPassword(''); setScreen('login'); setAuthMode('fanni');
-    } catch (err) { showAlert('تعذر تسجيل الفني', err.message || 'راجع البيانات وحاول مرة أخرى.'); }
+    } catch (err) { Alert.alert('تعذر تسجيل الفني', err.message || 'راجع البيانات وحاول مرة أخرى.'); }
     finally { setLoginLoading(false); }
   }
 
   async function createOrder() {
     if (!String(form.service || '').trim()) {
-      showAlert('الخدمة التفصيلية مطلوبة', 'اختار الخدمة التفصيلية لإكمال الطلب.');
+      Alert.alert('الخدمة التفصيلية مطلوبة', 'اختار الخدمة التفصيلية لإكمال الطلب.');
       return;
     }
     if (!areas.includes(form.area) || isReservedAreaLabel(form.area)) {
-      showAlert('المنطقة مطلوبة', 'اختار منطقة العمل من القائمة لإكمال الطلب.');
+      Alert.alert('المنطقة مطلوبة', 'اختار منطقة العمل من القائمة لإكمال الطلب.');
       return;
     }
     const detailedAddress = String(form.address || '').trim();
     if (detailedAddress.length < 10) {
-      showAlert('العنوان التفصيلي غير مكتمل', 'اكتب العنوان بالتفصيل في 10 أحرف على الأقل، مع ذكر الشارع ورقم العقار أو أقرب علامة مميزة.');
+      Alert.alert('العنوان التفصيلي غير مكتمل', 'اكتب العنوان بالتفصيل في 10 أحرف على الأقل، مع ذكر الشارع ورقم العقار أو أقرب علامة مميزة.');
       return;
     }
     setLoginLoading(true);
     try {
       const description = form.description.trim();
       if (description.length < 10 && !form.voiceRecordingData) {
-        showAlert('تفاصيل الخدمة مطلوبة', 'اكتب وصفًا من 10 أحرف على الأقل أو سجّل وصف الطلب صوتيًا.');
+        Alert.alert('تفاصيل الخدمة مطلوبة', 'اكتب وصفًا من 10 أحرف على الأقل أو سجّل وصف الطلب صوتيًا.');
         setLoginLoading(false);
         return;
       }
@@ -1080,9 +1082,9 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       setClientTab('current');
       setForm(current => ({ ...current, area: '', address: '', description: '', voiceRecordingData: '', budget: '' }));
       setReloadKey(value => value + 1);
-      showAlert('تم استلام الطلب', `كود المتابعة: ${result.sn || result.order?.sn || '—'}
+      Alert.alert('تم استلام الطلب', `كود المتابعة: ${result.sn || result.order?.sn || '—'}
 سيتم مراجعته من الإدارة.`);
-    } catch (err) { showAlert('تعذر إنشاء الطلب', err.message || 'راجع البيانات وحاول مرة أخرى.'); }
+    } catch (err) { Alert.alert('تعذر إنشاء الطلب', err.message || 'راجع البيانات وحاول مرة أخرى.'); }
     finally { setLoginLoading(false); }
   }
 
@@ -1097,7 +1099,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
     const sn = String(clientComplaint.sn || '').trim().toUpperCase(), name = String(clientComplaint.name || '').trim(), text = String(clientComplaint.text || '').trim();
     if (!/^SN[A-Z0-9]{4,18}$/.test(sn) || name.length < 2 || name.length > 50 || text.length < 10 || text.length > 1000) { setClientComplaint(c => ({ ...c, error: 'راجع كود الطلب والاسم، واكتب تفاصيل الشكوى من 10 إلى 1000 حرف.' })); return; }
     setClientComplaint(c => ({ ...c, loading: true, error: '' }));
-    try { const result = await api('/complaints', { method: 'POST', body: { sn, clientName: name, text } }); showAlert('تم إرسال الشكوى', result.message || 'وصلت شكواك للإدارة.'); setClientComplaint({ sn: '', name: '', text: '', loading: false, error: '' }); }
+    try { const result = await api('/complaints', { method: 'POST', body: { sn, clientName: name, text } }); Alert.alert('تم إرسال الشكوى', result.message || 'وصلت شكواك للإدارة.'); setClientComplaint({ sn: '', name: '', text: '', loading: false, error: '' }); }
     catch (err) { setClientComplaint(c => ({ ...c, loading: false, error: err.message || 'تعذر إرسال الشكوى.' })); }
   }
   async function trackClientComplaints() {
@@ -1110,7 +1112,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
 
   function sendOffer(order) {
     if (!order || typeof order !== 'object' || !getOrderSN(order)) {
-      showAlert('تعذر تقديم العرض', 'بيانات الطلب غير مكتملة. حدّث الفرص وحاول مرة أخرى.');
+      Alert.alert('تعذر تقديم العرض', 'بيانات الطلب غير مكتملة. حدّث الفرص وحاول مرة أخرى.');
       return;
     }
     setOfferDraft({ order, price: '', message: 'أستطيع تنفيذ الخدمة المطلوبة.' });
@@ -1119,7 +1121,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
   async function submitOffer() {
     const orderSN = getOrderSN(offerDraft?.order);
     if (!orderSN || !session?.token) {
-      showAlert('تعذر إرسال العرض', 'بيانات الطلب أو جلسة الدخول غير متاحة. أغلق النافذة وحدّث الفرص ثم حاول مرة أخرى.');
+      Alert.alert('تعذر إرسال العرض', 'بيانات الطلب أو جلسة الدخول غير متاحة. أغلق النافذة وحدّث الفرص ثم حاول مرة أخرى.');
       setOfferDraft(null);
       return;
     }
@@ -1127,11 +1129,11 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
     const message = String(offerDraft?.message || '').trim();
     const hasActiveAcceptedJob = techData.offers.some(item => item.accepted === true && item.orderStatus === 'تم اختيار فني');
     if (hasActiveAcceptedJob) {
-      showAlert('لديك مهمة جارية', 'لا يمكنك تقديم عرض جديد قبل إنهاء المهمة الحالية.');
+      Alert.alert('لديك مهمة جارية', 'لا يمكنك تقديم عرض جديد قبل إنهاء المهمة الحالية.');
       return;
     }
     if (!Number.isInteger(amount) || amount < 10 || amount > 1000000 || message.length < 5 || message.length > 500) {
-      showAlert('بيانات العرض غير صحيحة', 'اكتب سعرًا صحيحًا من 10 إلى مليون جنيه ورسالة من 5 إلى 500 حرف.');
+      Alert.alert('بيانات العرض غير صحيحة', 'اكتب سعرًا صحيحًا من 10 إلى مليون جنيه ورسالة من 5 إلى 500 حرف.');
       return;
     }
     try {
@@ -1139,27 +1141,27 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
         method: 'POST', token: session.token, body: { price: amount, message }
       });
       setOfferDraft(null);
-      showAlert('تم إرسال العرض', 'تم إرسال عرضك بنجاح.');
+      Alert.alert('تم إرسال العرض', 'تم إرسال عرضك بنجاح.');
       setReloadKey(value => value + 1);
     } catch (err) {
-      showAlert('تعذر إرسال العرض', err.message || 'حاول مرة أخرى.');
+      Alert.alert('تعذر إرسال العرض', err.message || 'حاول مرة أخرى.');
     }
   }
 
   async function cancelClientOrder(order) {
     const sn = getOrderSN(order);
-    if (!sn) { showAlert('تعذر إلغاء الطلب', 'كود الطلب غير موجود.'); return; }
-    showAlert('إلغاء الطلب', `هل تريد إلغاء الطلب ${sn}؟ لن يمكن التراجع عن الإلغاء.`, [
+    if (!sn) { Alert.alert('تعذر إلغاء الطلب', 'كود الطلب غير موجود.'); return; }
+    Alert.alert('إلغاء الطلب', `هل تريد إلغاء الطلب ${sn}؟ لن يمكن التراجع عن الإلغاء.`, [
       { text: 'رجوع', style: 'cancel' },
       { text: 'تأكيد الإلغاء', style: 'destructive', onPress: async () => {
         try {
           const result = await api(`/orders/${encodeURIComponent(sn)}/cancel`, {
             method: 'POST', token: orderToken('client'), body: {}
           });
-          showAlert('تم إلغاء الطلب', result.message || 'تم إلغاء الطلب بنجاح.');
+          Alert.alert('تم إلغاء الطلب', result.message || 'تم إلغاء الطلب بنجاح.');
           setReloadKey(value => value + 1);
         } catch (err) {
-          showAlert('تعذر إلغاء الطلب', err.message || 'قد يكون الفني تم اختياره بالفعل.');
+          Alert.alert('تعذر إلغاء الطلب', err.message || 'قد يكون الفني تم اختياره بالفعل.');
         }
       } },
     ]);
@@ -1168,28 +1170,28 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
   async function acceptClientOffer(order, offer) {
     const sn = order?.sn || order?.orderSn;
     const offerId = offer?._id || offer?.id;
-    if (!sn || !offerId) { showAlert('تعذر قبول العرض', 'بيانات الطلب أو العرض غير مكتملة.'); return; }
+    if (!sn || !offerId) { Alert.alert('تعذر قبول العرض', 'بيانات الطلب أو العرض غير مكتملة.'); return; }
     const submitAcceptance = async paymentMethod => {
       try {
         await api(`/orders/${encodeURIComponent(sn)}/accept`, { method: 'POST', token: session.token, body: { offerId, paymentMethod } });
         acceptedChatAutoOpenedRef.current[`client:${sn}`] = true;
         await refreshOrderChat({ ...order, status: 'تم اختيار فني', orderStatus: 'تم اختيار فني' }, 'client');
-        showAlert('تم قبول العرض', paymentMethod === 'wallet'
+        Alert.alert('تم قبول العرض', paymentMethod === 'wallet'
           ? 'تم قبول العرض وحجز السعر الأساسي من محفظتك. أي زيادة لاحقة ستُخصم من المتاح بالمحفظة، والمتبقي سيكون كاش.'
           : 'تم قبول العرض. السعر الأساسي وأي زيادة لاحقة ستكون كاش بعد انتهاء الخدمة، ولن يتم الخصم من محفظتك.');
         setReloadKey(v => v + 1);
       } catch (err) {
         if (paymentMethod === 'wallet' && err.data?.code === 'CLIENT_WALLET_INSUFFICIENT_FOR_BASE_PRICE') {
-          showAlert('رصيد المحفظة غير كافٍ', err.message || 'رصيدك لا يكفي لحجز السعر الأساسي.', [
+          Alert.alert('رصيد المحفظة غير كافٍ', err.message || 'رصيدك لا يكفي لحجز السعر الأساسي.', [
             { text: 'رجوع', style: 'cancel' },
             { text: 'اختيار الدفع كاش', onPress: () => submitAcceptance('cash') }
           ]);
           return;
         }
-        showAlert('تعذر قبول العرض', err.message || 'حاول مرة أخرى.');
+        Alert.alert('تعذر قبول العرض', err.message || 'حاول مرة أخرى.');
       }
     };
-    showAlert('اختيار طريقة الدفع', `بعد قبول عرض ${offer.fanniName || offer.technicianName || 'الفني'} بسعر ${offer.price ?? '—'} جنيه، اختر طريقة الدفع للطلب بالكامل:`, [
+    Alert.alert('اختيار طريقة الدفع', `بعد قبول عرض ${offer.fanniName || offer.technicianName || 'الفني'} بسعر ${offer.price ?? '—'} جنيه، اختر طريقة الدفع للطلب بالكامل:`, [
       { text: 'رجوع', style: 'cancel' },
       { text: 'محفظة حمزاوي سات', onPress: () => submitAcceptance('wallet') },
       { text: 'كاش بعد انتهاء الخدمة', onPress: () => submitAcceptance('cash') }
@@ -1198,18 +1200,18 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
 
   async function completeTechnicianOrder(item) {
     const sn = item?.orderSn || item?.sn || item?.order?.sn;
-    if (!sn) { showAlert('تعذر إنهاء الخدمة', 'لم يتم العثور على كود الطلب.'); return; }
-    showAlert('تأكيد إنهاء الخدمة', `هل انتهيت من تنفيذ الطلب ${sn}؟`, [
+    if (!sn) { Alert.alert('تعذر إنهاء الخدمة', 'لم يتم العثور على كود الطلب.'); return; }
+    Alert.alert('تأكيد إنهاء الخدمة', `هل انتهيت من تنفيذ الطلب ${sn}؟`, [
       { text: 'رجوع', style: 'cancel' },
       { text: 'إنهاء الخدمة', onPress: async () => {
         try {
           const result = await api(`/orders/${encodeURIComponent(sn)}/complete`, { method: 'POST', token: session.token, body: {} });
-          showAlert('في انتظار تأكيد العميل', result.message || 'تم تسجيل طلب إنهاء الخدمة، ولن تُغلق المهمة إلا بعد تأكيد العميل.');
+          Alert.alert('في انتظار تأكيد العميل', result.message || 'تم تسجيل طلب إنهاء الخدمة، ولن تُغلق المهمة إلا بعد تأكيد العميل.');
           setTechData(current => ({ ...current, tab: 'currentJobs' }));
           setExpandedTechnicianOrders(current => ({ ...current, [sn]: true }));
           setReloadKey(v => v + 1);
         }
-        catch (err) { showAlert('تعذر إنهاء الخدمة', err.message || 'حاول مرة أخرى.'); }
+        catch (err) { Alert.alert('تعذر إنهاء الخدمة', err.message || 'حاول مرة أخرى.'); }
       } },
     ]);
   }
@@ -1331,13 +1333,13 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       setOrderChats(current => ({ ...current, [sn]: { ...(current[sn] || {}), targetOfferId: offerId || current[sn]?.targetOfferId || '', open: true, loading: false, error: '', messages: toList(result, ['messages']), priceChangeRequests: toList(result, ['priceChangeRequests']) } }));
     } catch (err) {
       setOrderChats(current => ({ ...current, [sn]: { ...(current[sn] || {}), open: true, loading: false, error: err.message || 'تعذر تحميل المحادثة' } }));
-      showAlert('تعذر فتح المحادثة', err.message || 'حاول مرة أخرى.');
+      Alert.alert('تعذر فتح المحادثة', err.message || 'حاول مرة أخرى.');
     }
   }
 
   async function toggleOrderChat(order, role) {
     const sn = getOrderSN(order);
-    if (!sn) { showAlert('تعذر فتح المحادثة', 'كود الطلب غير موجود.'); return; }
+    if (!sn) { Alert.alert('تعذر فتح المحادثة', 'كود الطلب غير موجود.'); return; }
     const requestedOfferId = order?._id || order?.offerId || order?.id || '';
     const currentOfferId = orderChats[sn]?.targetOfferId || '';
     if (orderChats[sn]?.open && (!requestedOfferId || String(requestedOfferId) === String(currentOfferId))) {
@@ -1350,16 +1352,16 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
   async function sendOrderChat(order, quickReply = '') {
     const sn = getOrderSN(order), message = String(quickReply || chatDrafts[getOrderSN(order)] || '').trim();
     const offerId = orderChats[getOrderSN(order)]?.targetOfferId || order?._id || order?.offerId || order?.id;
-    if (!sn || !message) { showAlert('رسالة فارغة', 'اكتب الرسالة أولًا.'); return; }
+    if (!sn || !message) { Alert.alert('رسالة فارغة', 'اكتب الرسالة أولًا.'); return; }
     if (session?.role === 'fanni' && order?.accepted !== true && !['نعم', 'لا', 'حسب الاتفاق', 'النهاردة بإذن الله', 'بكرة بإذن الله', 'دلوقتي لو حبيت'].includes(message)) {
-      showAlert('الرد قبل قبول العرض', 'قبل اختيارك من العميل، الردود المتاحة هي: نعم، لا، حسب الاتفاق، النهاردة بإذن الله، بكرة بإذن الله، دلوقتي لو حبيت.');
+      Alert.alert('الرد قبل قبول العرض', 'قبل اختيارك من العميل، الردود المتاحة هي: نعم، لا، حسب الاتفاق، النهاردة بإذن الله، بكرة بإذن الله، دلوقتي لو حبيت.');
       return;
     }
     try {
       await api(`/orders/${encodeURIComponent(sn)}/chat`, { method: 'POST', token: orderToken(session?.role || 'client'), body: { text: message, ...(offerId && ((session?.role === 'fanni' && order?.accepted !== true) || (session?.role === 'client' && !['تم اختيار فني', 'تم الانتهاء'].includes(order?.status))) ? { offerId } : {}) } });
       setChatDrafts(current => ({ ...current, [sn]: '' }));
       await refreshOrderChat(order, session.role);
-    } catch (err) { showAlert('تعذر إرسال الرسالة', err.message || 'راجع قواعد المحادثة وحاول مرة أخرى.'); }
+    } catch (err) { Alert.alert('تعذر إرسال الرسالة', err.message || 'راجع قواعد المحادثة وحاول مرة أخرى.'); }
   }
 
   async function requestOrderPriceChange(order) {
@@ -1367,18 +1369,18 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
     const newPrice = Number(draft.price), reason = String(draft.reason || '').trim();
     const currentPrice = Number(order?.acceptedOfferPrice ?? order?.client?.acceptedOfferPrice ?? order?.priceNum ?? order?.price);
     if (!sn || !Number.isFinite(newPrice) || newPrice <= 0 || reason.length < 5) {
-      showAlert('بيانات تعديل السعر', 'اكتب السعر الجديد وسببًا واضحًا لا يقل عن 5 أحرف.'); return;
+      Alert.alert('بيانات تعديل السعر', 'اكتب السعر الجديد وسببًا واضحًا لا يقل عن 5 أحرف.'); return;
     }
     if (Number.isFinite(currentPrice) && newPrice <= currentPrice) {
-      showAlert('السعر الجديد غير صحيح', `لازم السعر الجديد يكون أعلى من السعر الحالي (${currentPrice} جنيه).`); return;
+      Alert.alert('السعر الجديد غير صحيح', `لازم السعر الجديد يكون أعلى من السعر الحالي (${currentPrice} جنيه).`); return;
     }
     try {
       const result = await api(`/orders/${encodeURIComponent(sn)}/price-change`, { method: 'POST', token: session.token, body: { newPrice, reason } });
-      showAlert('تم إرسال الطلب', 'تم إرسال طلب زيادة السعر، وظهر في المحادثة بحالة انتظار رد العميل. لا ترسل طلبًا آخر قبل رد العميل.');
+      Alert.alert('تم إرسال الطلب', 'تم إرسال طلب زيادة السعر، وظهر في المحادثة بحالة انتظار رد العميل. لا ترسل طلبًا آخر قبل رد العميل.');
       setPriceDrafts(current => ({ ...current, [sn]: { price: '', reason: '' } }));
       await refreshOrderChat(order, 'fanni');
       setReloadKey(v => v + 1);
-    } catch (err) { showAlert('تعذر تعديل السعر', err.message || 'حاول مرة أخرى.'); }
+    } catch (err) { Alert.alert('تعذر تعديل السعر', err.message || 'حاول مرة أخرى.'); }
   }
 
   async function submitOrderPriceDecision(order, sn, id, approved, paymentMethod) {
@@ -1388,27 +1390,27 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
         token: orderToken('client'),
         body: { approved, ...(paymentMethod ? { paymentMethod } : {}) }
       });
-      showAlert('تم تسجيل القرار', result.message || (approved ? 'تمت الموافقة.' : 'تم رفض طلب الزيادة.'));
+      Alert.alert('تم تسجيل القرار', result.message || (approved ? 'تمت الموافقة.' : 'تم رفض طلب الزيادة.'));
       await refreshOrderChat(order, 'client');
       setReloadKey(v => v + 1);
       await refreshVisibleData();
     } catch (err) {
       if (!order?.paymentMethod && approved && paymentMethod === 'wallet' && err.data?.code === 'CLIENT_WALLET_INSUFFICIENT_FOR_PRICE_INCREASE') {
-        showAlert('رصيد المحفظة غير كافٍ', 'هذا طلب قديم لم يسجل طريقة الدفع عند القبول. هل تريد دفع الزيادة كاش أم رفضها؟', [
+        Alert.alert('رصيد المحفظة غير كافٍ', 'هذا طلب قديم لم يسجل طريقة الدفع عند القبول. هل تريد دفع الزيادة كاش أم رفضها؟', [
           { text: 'رجوع', style: 'cancel' },
           { text: 'رفض الزيادة', style: 'destructive', onPress: () => submitOrderPriceDecision(order, sn, id, false) },
           { text: 'موافقة والدفع كاش', onPress: () => submitOrderPriceDecision(order, sn, id, true, 'cash') }
         ]);
         return;
       }
-      showAlert('تعذر تسجيل القرار', err.message || 'حاول مرة أخرى.');
+      Alert.alert('تعذر تسجيل القرار', err.message || 'حاول مرة أخرى.');
     }
   }
 
   async function decideOrderPrice(order, request, approved) {
     const sn = getOrderSN(order), id = request?._id || request?.id;
-    if (!sn || !id) { showAlert('تعذر تنفيذ القرار', 'بيانات طلب تعديل السعر غير مكتملة.'); return; }
-    showAlert(approved ? 'الموافقة على تعديل السعر' : 'رفض تعديل السعر',
+    if (!sn || !id) { Alert.alert('تعذر تنفيذ القرار', 'بيانات طلب تعديل السعر غير مكتملة.'); return; }
+    Alert.alert(approved ? 'الموافقة على تعديل السعر' : 'رفض تعديل السعر',
       approved ? `هل توافق على تغيير السعر إلى ${request.newPrice} جنيه؟` : 'هل تريد رفض طلب تعديل السعر؟',
       [{ text: 'رجوع', style: 'cancel' }, { text: approved ? 'موافقة' : 'رفض', onPress: () => submitOrderPriceDecision(order, sn, id, approved, approved && !order?.paymentMethod ? 'wallet' : undefined) }]);
   }
@@ -1480,7 +1482,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
   async function submitOrderRating(order) {
     const sn = getOrderSN(order);
     if (!order || typeof order !== 'object' || !sn) {
-      showAlert('تعذر إرسال التقييم', 'بيانات المهمة غير مكتملة. حدّث الطلبات وحاول مرة أخرى.');
+      Alert.alert('تعذر إرسال التقييم', 'بيانات المهمة غير مكتملة. حدّث الطلبات وحاول مرة أخرى.');
       setRatingPrompt(null);
       return;
     }
@@ -1488,7 +1490,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
     if (ratingSubmittingRef.current.has(sn)) return;
     const stars = Number(draft.stars || 5), comment = '', blockFuture = false;
     if (!Number.isInteger(stars) || stars < 1 || stars > 5 || (blockFuture && stars !== 1)) {
-      showAlert('راجع التقييم', 'اختار من نجمة إلى 5 نجوم. منع التعامل متاح مع تقييم نجمة واحدة فقط.'); return;
+      Alert.alert('راجع التقييم', 'اختار من نجمة إلى 5 نجوم. منع التعامل متاح مع تقييم نجمة واحدة فقط.'); return;
     }
 
     ratingSubmittingRef.current.add(sn);
@@ -1509,7 +1511,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       setRatingPrompt(current => current && getOrderSN(current.order) === sn ? null : current);
       await saveRatingDismissal(sn);
       setReloadKey(v => v + 1);
-      showAlert('تم حفظ التقييم', result.message || 'تم حفظ تقييمك بنجاح.');
+      Alert.alert('تم حفظ التقييم', result.message || 'تم حفظ تقييمك بنجاح.');
     } catch (err) {
       if (err?.status === 409) {
         ratingHandledRef.current.add(`${ratingStorageKey}:${sn}`);
@@ -1517,11 +1519,11 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
         setRatingPrompt(current => current && getOrderSN(current.order) === sn ? null : current);
         await saveRatingDismissal(sn);
         setReloadKey(v => v + 1);
-        showAlert('التقييم محفوظ بالفعل', 'سبق تسجيل تقييمك لهذه المهمة، ولن يظهر مربع التقييم مرة أخرى.');
+        Alert.alert('التقييم محفوظ بالفعل', 'سبق تسجيل تقييمك لهذه المهمة، ولن يظهر مربع التقييم مرة أخرى.');
         return;
       }
       if (activePrompt) setRatingPrompt(activePrompt);
-      showAlert('تعذر حفظ التقييم', err.message || 'تعذر حفظ التقييم. حاول مرة أخرى.');
+      Alert.alert('تعذر حفظ التقييم', err.message || 'تعذر حفظ التقييم. حاول مرة أخرى.');
     } finally {
       clearTimeout(timeout);
       ratingSubmittingRef.current.delete(sn);
@@ -1586,10 +1588,10 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
         token: session?.token,
         body: { accepted: true, version: '2026-10-20-v1' }
       });
-      showAlert('تم تسجيل الموافقة', result.message || 'تم تسجيل موافقتك على ميثاق ساتڤيو.');
+      Alert.alert('تم تسجيل الموافقة', result.message || 'تم تسجيل موافقتك على ميثاق ساتڤيو.');
       setReloadKey(value => value + 1);
     } catch (err) {
-      showAlert('تعذر تسجيل الموافقة', err.message || 'حاول مرة أخرى.');
+      Alert.alert('تعذر تسجيل الموافقة', err.message || 'حاول مرة أخرى.');
     }
   }
 
@@ -1598,8 +1600,8 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
     const phone = normalizePhoneDigits(topup.fromPhone);
     const reference = String(topup.reference || '').trim().slice(0, 50);
     const technicianStatus = String(techData.profile?.status || session?.user?.status || '').trim();
-    if (technicianStatus !== 'معتمد') { showAlert('الحساب غير معتمد', 'شحن المحفظة متاح بعد اعتماد حسابك من الإدارة.'); return; }
-    if (!Number.isInteger(amount) || amount < 10 || amount > 10000 || !/^01[0125][0-9]{8}$/.test(phone) || !topup.method || String(topup.reference || '').trim().length > 50) { showAlert('بيانات غير صحيحة', 'اكتب مبلغًا من 10 إلى 10000 جنيه ورقم محوّل صحيحًا واختار نوع المحفظة.'); return; }
+    if (technicianStatus !== 'معتمد') { Alert.alert('الحساب غير معتمد', 'شحن المحفظة متاح بعد اعتماد حسابك من الإدارة.'); return; }
+    if (!Number.isInteger(amount) || amount < 10 || amount > 10000 || !/^01[0125][0-9]{8}$/.test(phone) || !topup.method || String(topup.reference || '').trim().length > 50) { Alert.alert('بيانات غير صحيحة', 'اكتب مبلغًا من 10 إلى 10000 جنيه ورقم محوّل صحيحًا واختار نوع المحفظة.'); return; }
     const fingerprint = JSON.stringify({ phone, amount, reference, method: topup.method });
     const accountKey = String(session?.user?.phone || session?.user?._id || session?.user?.id || 'account').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'account';
     const pendingKeyStorage = 'sonaa.fanni.topup.pending.v1.' + accountKey;
@@ -1616,17 +1618,17 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       try {
         await SecureStore.setItemAsync(pendingKeyStorage, JSON.stringify({ fingerprint, key: idempotencyKey }));
       } catch (error) {
-        showAlert('تعذر تجهيز طلب الشحن', 'تعذر حفظ مفتاح حماية الطلب. حاول مرة أخرى.');
+        Alert.alert('تعذر تجهيز طلب الشحن', 'تعذر حفظ مفتاح حماية الطلب. حاول مرة أخرى.');
         return;
       }
     }
     try {
       const result = await api('/fanni/wallet/topup', { method: 'POST', token: session.token, body: { amount, fromPhone: phone, phone, reference, referenceCode: reference, method: topup.method, idempotencyKey, note: ('تحويل من ' + phone + ' بقيمة ' + amount + ' - كود: ' + (reference || 'بدون')).slice(0, 200) } });
       try { await SecureStore.deleteItemAsync(pendingKeyStorage); } catch (_) {}
-      showAlert('تم إرسال طلب الشحن', result.message || 'طلبك قيد مراجعة الإدارة.');
+      Alert.alert('تم إرسال طلب الشحن', result.message || 'طلبك قيد مراجعة الإدارة.');
       setTopup({ amount: '', fromPhone: '', reference: '', method: 'vodafone_cash' });
       setReloadKey(value => value + 1);
-    } catch (err) { showAlert('تعذر إرسال الشحن', err.message || 'حاول مرة أخرى.'); }
+    } catch (err) { Alert.alert('تعذر إرسال الشحن', err.message || 'حاول مرة أخرى.'); }
   }
 
   async function loadSupportCases() {
@@ -1641,7 +1643,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
 
   async function startSupportCase() {
     const text = supportDraft.trim();
-    if (!text) { showAlert('رسالة فارغة', 'اكتب المشكلة أو الاستفسار الأول.'); return; }
+    if (!text) { Alert.alert('رسالة فارغة', 'اكتب المشكلة أو الاستفسار الأول.'); return; }
     setSupportLoading(true); setSupportError('');
     try {
       const result = await api('/support/' + session.role, { method: 'POST', token: session.token, body: { subject: supportSubject.trim() || 'استفسار عام', text } });
@@ -1649,7 +1651,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       setSupportDraft('');
       setSupportCase(item);
       setSupportCases(current => [item, ...current.filter(x => String(x._id) !== String(item._id))]);
-      showAlert('تم فتح محادثة الدعم', 'رسالتك محفوظة داخل ساتڤيو. لو احتاجت تدخلًا بشريًا، اضغط «طلب تدخل الدعم».');
+      Alert.alert('تم فتح محادثة الدعم', 'رسالتك محفوظة داخل ساتڤيو. لو احتاجت تدخلًا بشريًا، اضغط «طلب تدخل الدعم».');
     } catch (err) { setSupportError(err.message || 'تعذر إرسال الرسالة'); }
     finally { setSupportLoading(false); }
   }
@@ -1667,7 +1669,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
   async function sendSupportMessage(needsHuman = false) {
     const text = supportDraft.trim() || (needsHuman ? 'أحتاج تدخل موظف الدعم.' : '');
     if (!supportCase?._id) return startSupportCase();
-    if (!text) { showAlert('رسالة فارغة', 'اكتب رسالتك أولًا.'); return; }
+    if (!text) { Alert.alert('رسالة فارغة', 'اكتب رسالتك أولًا.'); return; }
     setSupportLoading(true); setSupportError('');
     try {
       const result = await api('/support/' + session.role + '/' + encodeURIComponent(supportCase._id) + '/messages', {
@@ -1677,7 +1679,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       setSupportCase(item);
       setSupportCases(current => [item, ...current.filter(x => String(x._id) !== String(item._id))]);
       setSupportDraft('');
-      if (needsHuman) showAlert('تم طلب تدخل الدعم', 'تم وضع المحادثة في قائمة الحالات التي تحتاج تدخل الإدارة.');
+      if (needsHuman) Alert.alert('تم طلب تدخل الدعم', 'تم وضع المحادثة في قائمة الحالات التي تحتاج تدخل الإدارة.');
     } catch (err) { setSupportError(err.message || 'تعذر إرسال الرسالة'); }
     finally { setSupportLoading(false); }
   }
@@ -1719,7 +1721,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
     const normalizedPhone = normalizePhoneDigits(phone);
     if (!['client', 'fanni'].includes(role) || !normalizedPhone || !newPassword) return;
     const savedPasswordKey = `sonaa.auth.password.v1.${role}.${normalizedPhone}`;
-    showAlert('تحديث كلمة المرور المحفوظة', `${successMessage}
+    Alert.alert('تحديث كلمة المرور المحفوظة', `${successMessage}
 
 تحب نحدّث كلمة المرور المحفوظة في الذاكرة علشان تستخدمها في تسجيل الدخول القادم؟`, [
       {
@@ -1733,7 +1735,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
         text: 'نعم، حدّثها',
         onPress: async () => {
           try { await SecureStore.setItemAsync(savedPasswordKey, newPassword); }
-          catch (_) { showAlert('تعذر التحديث', 'ما قدرناش نحدّث كلمة المرور المحفوظة على الجهاز.'); }
+          catch (_) { Alert.alert('تعذر التحديث', 'ما قدرناش نحدّث كلمة المرور المحفوظة على الجهاز.'); }
         }
       }
     ]);
@@ -1889,8 +1891,8 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
   }, [screen, recoveryForm.id, recoveryForm.token]);
 
   async function copyOrderCode(code) {
-    try { await Clipboard.setStringAsync(String(code || '')); showAlert('تم النسخ', 'تم نسخ كود الطلب.'); }
-    catch { showAlert('تعذر النسخ', 'اضغط مطولًا على الكود لنسخه يدويًا.'); }
+    try { await Clipboard.setStringAsync(String(code || '')); Alert.alert('تم النسخ', 'تم نسخ كود الطلب.'); }
+    catch { Alert.alert('تعذر النسخ', 'اضغط مطولًا على الكود لنسخه يدويًا.'); }
   }
 
   function openWhatsAppSupport() {
@@ -1931,7 +1933,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
   }
 
   function logout() {
-    showAlert('تأكيد تسجيل الخروج', 'هل تريد تسجيل الخروج من حسابك والعودة إلى الصفحة الرئيسية؟', [
+    Alert.alert('تأكيد تسجيل الخروج', 'هل تريد تسجيل الخروج من حسابك والعودة إلى الصفحة الرئيسية؟', [
       { text: 'لا', style: 'cancel' },
       { text: 'نعم', style: 'destructive', onPress: () => { void performLogout(); } }
     ]);
