@@ -36,7 +36,7 @@ export function localizeText(value, language) {
   if (language !== 'en' || typeof value !== 'string') return value;
   if (Object.prototype.hasOwnProperty.call(translations, value)) return translations[value];
   let output = value;
-  const safeFragments = ordered.filter(([ar]) => ar.length >= 16 || /[:：]\\s$/.test(ar) || ar.startsWith('‹ ') || [' جنيه',' جنيهًا',' ج'].includes(ar));
+  const safeFragments = ordered.filter(([ar]) => ar.length >= 16 || /[:：]\s$/.test(ar) || ar.startsWith('‹ ') || [' جنيه',' جنيهًا',' ج'].includes(ar));
   for (const [ar,en] of safeFragments) output = output.split(ar).join(en);
   return output;
 }
