@@ -360,7 +360,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
         <TextInput
           value={searchQuery}
           onChangeText={setSearchQuery}
-          placeholder="ابحث عن منتج أو قسم أو وصف..."
+          placeholder={tr('ابحث عن منتج أو قسم أو وصف...','Search products, categories, or descriptions...')}
           placeholderTextColor={COLORS.muted}
           accessibilityLabel="البحث في منتجات المتجر"
           style={{ backgroundColor: COLORS.white, borderWidth: 1, borderColor: COLORS.border, borderRadius: 15, paddingHorizontal: 14, paddingVertical: 13, color: COLORS.text, textAlign: 'right', marginBottom: 12, borderColor: '#DDE3F3' }}
@@ -421,11 +421,11 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                 <Text style={{ textAlign: 'center', fontWeight: '900', color: COLORS.text }}>{tr('عند الاستلام','Cash on delivery')}</Text>
               </TouchableOpacity>
             </View>
-            <Field label="ملاحظات للطلب (اختياري)" value={cartNote} onChangeText={setCartNote} multiline />
+            <Field label={tr('ملاحظات للطلب (اختياري)','Order notes (optional)')} value={cartNote} onChangeText={setCartNote} multiline />
             <Button title={cartSubmitting ? 'جاري إرسال الطلب...' : 'تأكيد الطلب المجمع'} onPress={submitCartOrder} disabled={cartSubmitting} />
           </View>
         ) : null}
-        {loading ? <ActivityIndicator color={COLORS.navy} size="large" /> : error ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={styles.errorText}>{error}</Text><Button title="إعادة المحاولة" onPress={() => load()} /></View> :
+        {loading ? <ActivityIndicator color={COLORS.navy} size="large" /> : error ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={styles.errorText}>{error}</Text><Button title={tr('إعادة المحاولة','Retry')} onPress={() => load()} /></View> :
           displayedProducts ? (
             <View style={{ marginBottom: 12 }}>
               {normalizedQuery ? (
@@ -511,7 +511,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
           <View style={{ backgroundColor: dark ? '#202838' : COLORS.white, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 18, gap: 10 }}>
             <Text style={[styles.cardTitlePremium, dark && { color: '#E8EEF8' }]}>{selected?.name || 'طلب المنتج'}</Text>
             <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>السعر: {money(selected?.price)}</Text>
-            <Field label="الكمية" value={quantity} onChangeText={setQuantity} keyboardType="numeric" />
+            <Field label={tr('الكمية','Quantity')} value={quantity} onChangeText={setQuantity} keyboardType="numeric" />
             <Field label="ملاحظات للطلب (اختياري)" value={note} onChangeText={setNote} multiline />
             {selected?.type !== 'subscription' ? <>
               <Text style={[styles.sectionTitle, dark && { color: '#E8EEF8' }]}>{tr('طريقة الدفع','Payment method')}</Text>
@@ -521,7 +521,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
               </View>
             </> : <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{tr('طلب الاشتراك لا يخصم أي مبلغ الآن؛ يتم تأكيده وفق إجراءات المتجر.','Subscription requests are not charged now; they are confirmed through the store process.')}</Text>}
             <Button title={submitting ? 'جاري إرسال الطلب...' : 'تأكيد طلب الشراء'} onPress={submitPurchase} disabled={submitting} />
-            <Button title="إلغاء" secondary onPress={() => setSelected(null)} disabled={submitting} />
+            <Button title={tr('إلغاء','Cancel')} secondary onPress={() => setSelected(null)} disabled={submitting} />
           </View>
         </View>
       </Modal>
