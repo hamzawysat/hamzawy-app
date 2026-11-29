@@ -7,7 +7,7 @@ import Text from '../../components/AppText';
 import { AppPreferencesContext } from '../../context/AppPreferencesContext';
 export function LoginScreen({ authMode, username, setUsername, password, setPassword, handleLogin, loginLoading, openPasswordRecovery, setScreen }) {
   const { darkMode = false } = useContext(AppPreferencesContext);
-  return <SafeAreaView style={[styles.loginSafe,darkMode&&{backgroundColor:'#10131B'}]}>
+  return <SafeAreaView style={styles.loginSafe}>
     <KeyboardAvoidingView style={[styles.loginPage,darkMode&&{backgroundColor:'#10131B'}]} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}><ScrollView contentContainerStyle={styles.loginScrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <TouchableOpacity accessibilityRole="button" onPress={() => setScreen('home')} style={styles.loginBackButton}>
         <Text style={styles.loginBackText}>‹ رجوع</Text>
