@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Modal, ScrollView, TouchableOpacity, View } from 'react-native';
 import { api, getMediaUrl } from '../../services/api';
 import * as SecureStore from 'expo-secure-store';
@@ -6,6 +6,7 @@ import { COLORS } from '../../theme/colors';
 import { styles } from '../../theme/styles';
 import { Button, Field } from '../../components/FormControls';
 import Text from '../../components/AppText';
+import { AppPreferencesContext } from '../../context/AppPreferencesContext';
 import { localizeText } from '../../components/AppText';
 import TextInput from '../../components/AppTextInput';
 import { normalizeArabicStoreSearch, matchesArabicStoreProductSearch } from '../../utils/store-search';
@@ -36,6 +37,7 @@ function money(value, language = 'ar') {
 }
 
 export function StoreAdBanner({ role, session, visible = true, onOpenStore }) {
+  const { language = 'ar', darkMode = false } = useContext(AppPreferencesContext);
   const [item, setItem] = useState(null);
   const [displayReady, setDisplayReady] = useState(false);
 
@@ -75,14 +77,14 @@ export function StoreAdBanner({ role, session, visible = true, onOpenStore }) {
   if (!visible || !displayReady || !item) return null;
   return (
     <TouchableOpacity accessibilityRole="button" onPress={onOpenStore}
-      style={{ marginHorizontal: 12, marginTop: 6, marginBottom: 4, padding: 8, borderRadius: 14, borderWidth: 1, borderColor: '#D8E1FF', backgroundColor: '#EEF2FF', flexDirection: 'row', alignItems: 'center', gap: 8, shadowColor: '#102A9B', shadowOpacity: 0.07, shadowRadius: 9, shadowOffset: { width: 0, height: 3 }, elevation: 2 }}>
+      style={{ marginHorizontal: 12, marginTop: 6, marginBottom: 4, padding: 8, borderRadius: 14, borderWidth: 1, borderColor: darkMode ? '#43516B' : '#D8E1FF', backgroundColor: darkMode ? '#202838' : '#EEF2FF', flexDirection: 'row', alignItems: 'center', gap: 8, shadowColor: '#102A9B', shadowOpacity: 0.07, shadowRadius: 9, shadowOffset: { width: 0, height: 3 }, elevation: 2 }}>
       <StoreImage value={item.imageUrl} style={{ width: 46, height: 46, borderRadius: 9 }} />
       <View style={{ flex: 1 }}>
-        <Text style={{ color: '#102A9B', fontSize: 10, fontWeight: '900' }}>إعلان من متجر ساتڤيو</Text>
-        <Text numberOfLines={1} style={{ color: COLORS.text, fontSize: 12, fontWeight: '900', marginTop: 2 }}>{item.name || 'منتج مميز'}</Text>
-        <Text style={{ color: '#102A9B', fontSize: 12, fontWeight: '900', marginTop: 3 }}>{money(item.price)}</Text>
+        <Text style={{ color: darkMode ? '#AFC1FF' : '#102A9B', fontSize: 10, fontWeight: '900' }}>إعلان من متجر ساتڤيو</Text>
+        <Text numberOfLines={1} style={{ color: darkMode ? '#F1F5F9' : COLORS.text, fontSize: 12, fontWeight: '900', marginTop: 2 }}>{item.name || 'منتج مميز'}</Text>
+        <Text style={{ color: '#102A9B', fontSize: 12, fontWeight: '900', marginTop: 3 }}>{money(item.price, language)}</Text>
       </View>
-      <Text style={{ color: '#102A9B', fontWeight: '900' }}>شاهد ←</Text>
+      <Text style={{ color: darkMode ? '#AFC1FF' : '#102A9B', fontWeight: '900' }}>شاهد ←</Text>
     </TouchableOpacity>
   );
 }
