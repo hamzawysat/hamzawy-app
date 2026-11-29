@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import { AppPreferencesContext } from '../context/AppPreferencesContext';
-import { View, Text, TextInput, TouchableOpacity } from 'react-native';
+import Text from './AppText';
+import { View, TextInput, TouchableOpacity } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { styles } from '../theme/styles';
 import { COLORS } from '../theme/colors';
