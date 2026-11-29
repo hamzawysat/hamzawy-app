@@ -1951,7 +1951,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
 
   if (screen === 'appSettings' && session && ['client','fanni'].includes(session.role)) return <AppSettingsScreen setScreen={setScreen} darkMode={appDarkMode} setDarkMode={changeAppDarkMode} language={appLanguage} setLanguage={changeAppLanguage} />;
 
-  if (screen === 'account') return <AccountScreen session={session} clientData={clientData} techData={techData} setScreen={setScreen} beginProfileEdit={beginProfileEdit} setRatingPrompt={setRatingPrompt} getOrderSN={getOrderSN} onOpenStore={() => { setClientTab('store'); setScreen('client'); }} />;
+  if (screen === 'account') return <AccountScreen appLanguage={appLanguage} appDarkMode={appDarkMode} session={session} clientData={clientData} techData={techData} setScreen={setScreen} beginProfileEdit={beginProfileEdit} setRatingPrompt={setRatingPrompt} getOrderSN={getOrderSN} onOpenStore={() => { setClientTab('store'); setScreen('client'); }} />;
 
   if (screen === 'profileEdit') return <ProfileEditScreen session={session} techData={techData} categories={categories} profileEditForm={profileEditForm} setProfileEditForm={setProfileEditForm} areas={areas} profileEditOpenCategory={profileEditOpenCategory} setProfileEditOpenCategory={setProfileEditOpenCategory} toggleProfileEditSpecialty={toggleProfileEditSpecialty} saveProfileEdits={saveProfileEdits} setScreen={setScreen} />;
 
