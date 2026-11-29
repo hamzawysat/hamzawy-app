@@ -100,7 +100,7 @@ function AppContent() {
   }, [spin]);
 
   const logoRotation = spin.interpolate({ inputRange: [0, 1], outputRange: ['-18deg', '18deg'] });
-  return <View style={styles.appRoot}>
+  return <StartupErrorBoundary language={appLanguage}><View style={styles.appRoot}>
     {showBrandHeader ? <SafeAreaView style={styles.brandHeaderSafe}>
       <View style={styles.brandHeader}>
         {headerInitial ? <View style={styles.brandHeaderAvatar}><Text style={styles.brandHeaderAvatarStar}>✦</Text><Text style={styles.brandHeaderAvatarText}>{headerInitial}</Text></View> : null}
@@ -121,8 +121,8 @@ function AppContent() {
     {updateStatus && !showSplash ? <View pointerEvents="none" style={{ position: 'absolute', left: 16, right: 16, bottom: 22, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 14, backgroundColor: '#102A9B', elevation: 8 }}>
       <Text style={{ color: '#FFFFFF', textAlign: 'center', fontSize: 13, fontWeight: '900' }}>{appLanguage === 'en' ? 'Updating app...' : updateStatus}</Text>
     </View> : null}
-  </View>;
+  </View></StartupErrorBoundary>;
 }
 export default function App() {
-  return <SafeAreaProvider><StartupErrorBoundary><AppContent /></StartupErrorBoundary></SafeAreaProvider>;
+  return <SafeAreaProvider><AppContent /></SafeAreaProvider>;
 }
