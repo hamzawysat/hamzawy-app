@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { AppPreferencesContext } from '../../context/AppPreferencesContext';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import Text from '../../components/AppText';
 import { api } from '../../services/api';
 import { COLORS } from '../../theme/colors';
 import { styles } from '../../theme/styles';
