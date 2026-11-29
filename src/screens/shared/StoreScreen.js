@@ -84,7 +84,8 @@ export function StoreAdBanner({ role, session, visible = true, onOpenStore }) {
   );
 }
 
-export default function StoreScreen({ role, session, walletBalance, onWalletBalanceChange }) {
+export default function StoreScreen({ role, session, walletBalance, onWalletBalanceChange, darkMode = false, language = 'ar' }) {
+  const dark = Boolean(darkMode);
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -345,9 +346,9 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
   const cartTotal = useMemo(() => cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1), 0), [cart]);
 
   return (
-    <View style={{ width: '100%' }}>
-      <View style={{ padding: 14, paddingBottom: 28 }}>
-        <View style={{ backgroundColor: '#101F9B', borderRadius: 21, padding: 17, marginBottom: 13, shadowColor: '#07136E', shadowOpacity: 0.15, shadowRadius: 12, elevation: 4 }}>
+    <View style={{ width: '100%', backgroundColor: dark ? '#10131B' : undefined }}>
+      <View style={{ padding: 14, paddingBottom: 28, backgroundColor: dark ? '#10131B' : undefined }}>
+        <View style={{ backgroundColor: dark ? '#202D48' : '#101F9B', borderRadius: 21, padding: 17, marginBottom: 13, shadowColor: '#07136E', shadowOpacity: 0.15, shadowRadius: 12, elevation: 4 }}>
           <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '900', textAlign: 'right' }}>متجر ساتڤيو</Text>
           <Text style={{ color: '#E2E8FF', fontSize: 12, fontWeight: '700', textAlign: 'right', marginTop: 5 }}>منتجات وخدمات مختارة… اطلب بسهولة وتابع مشترياتك</Text>
           <View style={{ alignSelf: 'flex-end', marginTop: 11, backgroundColor: '#FFFFFF', borderRadius: 11, paddingHorizontal: 12, paddingVertical: 7 }}>
@@ -422,7 +423,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
             <Button title={cartSubmitting ? 'جاري إرسال الطلب...' : 'تأكيد الطلب المجمع'} onPress={submitCartOrder} disabled={cartSubmitting} />
           </View>
         ) : null}
-        {loading ? <ActivityIndicator color={COLORS.navy} size="large" /> : error ? <View style={styles.dataCard}><Text style={styles.errorText}>{error}</Text><Button title="إعادة المحاولة" onPress={() => load()} /></View> :
+        {loading ? <ActivityIndicator color={COLORS.navy} size="large" /> : error ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={styles.errorText}>{error}</Text><Button title="إعادة المحاولة" onPress={() => load()} /></View> :
           displayedProducts ? (
             <View style={{ marginBottom: 12 }}>
               {normalizedQuery ? (
@@ -439,7 +440,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                   </View>
                 </View>
               )}
-              {normalizedQuery && !displayedProducts.length ? <View style={styles.dataCard}><Text style={styles.emptyText}>ملقيناش منتجات مطابقة. جرّب كلمة أقصر أو كتابة مختلفة.</Text></View> : null}
+              {normalizedQuery && !displayedProducts.length ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={styles.emptyText}>ملقيناش منتجات مطابقة. جرّب كلمة أقصر أو كتابة مختلفة.</Text></View> : null}
               {displayedProducts.map(({ item, index }) => (
                 <View key={String(item._id || index)} style={[styles.dataCard, { marginBottom: 10, flexDirection: 'column', alignItems: 'stretch', gap: 10, overflow: 'hidden' }]}>
                   <StoreImage value={item.imageUrl} style={{ width: '100%', height: 180, borderRadius: 12, alignSelf: 'stretch' }} />
@@ -501,11 +502,11 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                 );
               })}
             </View>
-          ) : <View style={styles.dataCard}><Text style={styles.emptyText}>لا توجد منتجات متاحة حاليًا.</Text></View>}
+          ) : <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={styles.emptyText}>لا توجد منتجات متاحة حاليًا.</Text></View>}
       </View>
       <Modal transparent visible={Boolean(selected)} animationType="slide" onRequestClose={() => setSelected(null)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' }}>
-          <View style={{ backgroundColor: COLORS.white, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 18, gap: 10 }}>
+          <View style={{ backgroundColor: dark ? '#202838' : COLORS.white, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 18, gap: 10 }}>
             <Text style={styles.cardTitlePremium}>{selected?.name || 'طلب المنتج'}</Text>
             <Text style={styles.detail}>السعر: {money(selected?.price)}</Text>
             <Field label="الكمية" value={quantity} onChangeText={setQuantity} keyboardType="numeric" />
