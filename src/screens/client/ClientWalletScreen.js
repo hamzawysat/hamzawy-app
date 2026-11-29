@@ -42,7 +42,9 @@ function requestKey() {
   return 'client-wallet-' + Date.now() + '-' + Math.random().toString(36).slice(2);
 }
 
-export default function ClientWalletScreen({ session, onBalanceChange }) {
+export default function ClientWalletScreen({ session, onBalanceChange, darkMode = false, language = 'ar' }) {
+  const dark = Boolean(darkMode);
+  const pageBackground = dark ? '#10131B' : '#F4F8FC';
   const [wallet, setWallet] = useState({ balance: 0, frozen: false, transactions: [], topupRequests: [] });
   const [numbers, setNumbers] = useState([]);
   const [tab, setTab] = useState('topup');
@@ -116,23 +118,23 @@ export default function ClientWalletScreen({ session, onBalanceChange }) {
   const tabs = [{ id: 'topup', label: 'شحن المحفظة' }, { id: 'requests', label: 'طلبات الشحن' }, { id: 'transactions', label: 'سجل العمليات' }];
 
   return (
-    <View style={{ padding: 14, paddingBottom: 30 }}>
-      <View style={[styles.dataCard, { backgroundColor: '#101F9B', borderColor: '#101F9B', borderRadius: 23, padding: 19, marginTop: 4, marginBottom: 12, shadowColor: '#07136E', shadowOpacity: 0.2, shadowRadius: 14, elevation: 5 }]}>
+    <View style={{ padding: 14, paddingBottom: 30, backgroundColor: pageBackground }}>
+      <View style={[styles.dataCard, { backgroundColor: dark ? '#202D48' : '#101F9B', borderColor: dark ? '#344155' : '#101F9B', borderRadius: 23, padding: 19, marginTop: 4, marginBottom: 12, shadowColor: '#07136E', shadowOpacity: 0.2, shadowRadius: 14, elevation: 5 }]}>
         <Text style={{ color: '#DCE5FF', fontSize: 12, fontWeight: '900', textAlign: 'right' }}>محفظة ساتڤيو</Text>
         <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '800', marginTop: 8 }}>رصيد محفظتك</Text>
         <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '900', marginTop: 6 }}>{wallet.balance.toLocaleString('ar-EG')} جنيه</Text>
         <Text style={{ color: '#E5F1FB', fontSize: 11, marginTop: 8, lineHeight: 19 }}>تقدر تدفع قيمة الخدمة من محفظتك بعد تعيين الفني، وتشترك في الباقات وتجددها مباشرة من رصيدك.</Text>
         <Button title={loading ? 'جاري التحديث...' : 'تحديث الرصيد والسجل'} secondary onPress={load} disabled={loading} />
       </View>
-      {wallet.frozen ? <View style={styles.dataCard}><Text style={styles.errorText}>المحفظة مجمدة مؤقتًا. لا يمكن إرسال طلب شحن جديد حاليًا.</Text></View> : null}
+      {wallet.frozen ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={styles.errorText}>المحفظة مجمدة مؤقتًا. لا يمكن إرسال طلب شحن جديد حاليًا.</Text></View> : null}
       <View style={{ flexDirection: 'row', gap: 6, marginVertical: 12 }}>
         {tabs.map(item => <TouchableOpacity key={item.id} onPress={() => setTab(item.id)} style={{ flex: 1, minHeight: 48, borderRadius: 14, padding: 9, justifyContent: 'center', backgroundColor: tab === item.id ? '#101F9B' : COLORS.white, borderWidth: 1, borderColor: tab === item.id ? '#101F9B' : '#E5E9F2' }}>
           <Text style={{ textAlign: 'center', fontSize: 10, fontWeight: '900', color: tab === item.id ? COLORS.white : COLORS.text }}>{item.label}</Text>
         </TouchableOpacity>)}
       </View>
       {loading ? <ActivityIndicator color={COLORS.navy} /> : null}
-      {error ? <View style={styles.dataCard}><Text style={styles.errorText}>{error}</Text><Button title="إعادة المحاولة" secondary onPress={load} /></View> : null}
-      {tab === 'topup' ? <View style={styles.dataCard}>
+      {error ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={styles.errorText}>{error}</Text><Button title="إعادة المحاولة" secondary onPress={load} /></View> : null}
+      {tab === 'topup' ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
         <Text style={styles.cardTitlePremium}>شحن المحفظة</Text>
         <Text style={styles.detail}>حوّل المبلغ إلى أحد الأرقام المعتمدة، ثم سجّل بيانات التحويل. الرصيد لا يُضاف إلا بعد مراجعة الإدارة.</Text>
         {numbers.length ? numbers.map((number, index) => <View key={number} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 10, borderWidth: 1, borderColor: COLORS.border, borderRadius: 10, marginTop: 8 }}>
@@ -156,7 +158,7 @@ export default function ClientWalletScreen({ session, onBalanceChange }) {
         {success ? <Text style={{ color: COLORS.greenDark, fontWeight: '800', marginVertical: 6 }}>{success}</Text> : null}
         <Button title={submitting ? 'جاري إرسال الطلب...' : 'إرسال طلب الشحن'} onPress={submitTopup} disabled={submitting || wallet.frozen || !numbers.length} />
       </View> : null}
-      {tab === 'requests' ? <View style={styles.dataCard}>
+      {tab === 'requests' ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
         <Text style={styles.cardTitlePremium}>طلبات الشحن</Text>
         {wallet.topupRequests.length ? wallet.topupRequests.map((item, index) => <View key={String(item._id || index)} style={{ paddingVertical: 10, borderTopWidth: index ? 1 : 0, borderColor: COLORS.border }}>
           <Text style={styles.detailBold}>{Number(item.amount || 0).toLocaleString('ar-EG')} جنيه • {item.status || 'قيد المراجعة'}</Text>
@@ -165,7 +167,7 @@ export default function ClientWalletScreen({ session, onBalanceChange }) {
           {item.createdAt ? <Text style={styles.detailSmall}>{new Date(item.createdAt).toLocaleString('ar-EG')}</Text> : null}
         </View>) : <Text style={styles.emptyText}>لا توجد طلبات شحن حتى الآن.</Text>}
       </View> : null}
-      {tab === 'transactions' ? <View style={styles.dataCard}>
+      {tab === 'transactions' ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
         <Text style={styles.cardTitlePremium}>سجل الحركات المالية</Text>
         {wallet.transactions.length ? wallet.transactions.map((item, index) => <View key={String(item._id || index)} style={{ paddingVertical: 10, borderTopWidth: index ? 1 : 0, borderColor: COLORS.border }}>
           <Text style={styles.detailBold}>{transactionLabel(item.type)} • <Text style={{ color: Number(item.amount) >= 0 ? COLORS.greenDark : COLORS.red }}>{Number(item.amount) > 0 ? '+' : ''}{item.amount} ج</Text></Text>
