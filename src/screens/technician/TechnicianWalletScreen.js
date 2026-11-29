@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { api } from '../../services/api';
 import { COLORS } from '../../theme/colors';
 import { styles } from '../../theme/styles';
 import { Button, Field } from '../../components/FormControls';
+import Text from '../../components/AppText';
 
 function transactionLabel(type) {
   return ({ technician_settlement: 'مستحقات تنفيذ طلب', commission: 'عمولة المنصة', topup: 'شحن محفظة', admin_adjustment: 'تسوية إدارية', refund: 'استرداد', referral_reward: 'مكافأة دعوة' })[type] || 'حركة مالية';
