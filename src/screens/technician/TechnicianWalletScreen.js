@@ -17,7 +17,8 @@ const METHODS = [
   { id: 'we_cash', label: 'WE Pay' }
 ];
 
-export default function TechnicianWalletScreen({ session, user, transferNumbers, topup, setTopup, submitTopup, onBalanceChange }) {
+export default function TechnicianWalletScreen({ session, user, transferNumbers, topup, setTopup, submitTopup, onBalanceChange, darkMode = false, language = 'ar' }) {
+  const dark = Boolean(darkMode);
   const [tab, setTab] = useState('topup');
   const [requests, setRequests] = useState([]);
   const [transactions, setTransactions] = useState([]);
@@ -56,8 +57,8 @@ export default function TechnicianWalletScreen({ session, user, transferNumbers,
     .filter(number => /^01[0-9]{9}$/.test(number));
 
   return (
-    <ScrollView contentContainerStyle={styles.technicianPage} showsVerticalScrollIndicator={false}>
-      <View style={[styles.walletCard, { backgroundColor: '#101F9B', borderColor: '#101F9B', borderRadius: 23, padding: 19, shadowColor: '#07136E', shadowOpacity: 0.2, shadowRadius: 14, elevation: 5 }]}>
+    <ScrollView style={dark ? { backgroundColor: '#10131B' } : undefined} contentContainerStyle={[styles.technicianPage, dark && { backgroundColor: '#10131B' }]} showsVerticalScrollIndicator={false}>
+      <View style={[styles.walletCard, { backgroundColor: dark ? '#202D48' : '#101F9B', borderColor: dark ? '#344155' : '#101F9B', borderRadius: 23, padding: 19, shadowColor: '#07136E', shadowOpacity: 0.2, shadowRadius: 14, elevation: 5 }]}>
         <Text style={[styles.walletTitle, { color: '#DCE5FF' }]}>محفظة ساتڤيو</Text>
         <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '800', textAlign: 'right', marginTop: 5 }}>رصيدك الحالي</Text>
         <Text style={styles.walletAmount}>{Number(user?.walletBalance || user?.balance || 0).toLocaleString('ar-EG')} جنيه</Text>
@@ -69,9 +70,9 @@ export default function TechnicianWalletScreen({ session, user, transferNumbers,
             <Text style={{ color: tab === item.id ? COLORS.white : COLORS.text, fontSize: 10, fontWeight: '900', textAlign: 'center' }}>{item.label}</Text>
           </TouchableOpacity>)}
       </View>
-      {error ? <View style={styles.dataCard}><Text style={styles.errorText}>{error}</Text></View> : null}
+      {error ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={styles.errorText}>{error}</Text></View> : null}
       {loading ? <ActivityIndicator color={COLORS.navy} /> : null}
-      {tab === 'topup' ? <View style={styles.dataCard}>
+      {tab === 'topup' ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
         <Text style={styles.cardTitlePremium}>أرقام التحويل المعتمدة</Text>
         {validTransferNumbers.length ? validTransferNumbers.map((number, index) =>
           <View key={number + '-' + index} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 10, borderRadius: 10, borderWidth: 1, borderColor: COLORS.border, marginTop: 8 }}>
@@ -96,7 +97,7 @@ export default function TechnicianWalletScreen({ session, user, transferNumbers,
         </View>
         {String(user?.status || '').trim() !== 'معتمد' ? <Text style={{ color: COLORS.amber800, fontSize: 11, fontWeight: '800', marginTop: 8 }}>شحن المحفظة متاح بعد اعتماد حسابك من الإدارة.</Text> : null}<Button title={submitting ? 'جاري إرسال طلب الشحن...' : 'إرسال طلب شحن'} onPress={handleTopup} disabled={submitting || String(user?.status || '').trim() !== 'معتمد'} />
       </View> : null}
-      {tab === 'requests' ? <View style={styles.dataCard}>
+      {tab === 'requests' ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
         <Text style={styles.cardTitlePremium}>طلبات الشحن</Text>
         {requests.length ? requests.map((item, index) => <View key={String(item._id || index)} style={{ paddingVertical: 10, borderTopWidth: index ? 1 : 0, borderColor: COLORS.border }}>
           <Text style={styles.detailBold}>{Number(item.amount || 0).toLocaleString('ar-EG')} جنيه • {item.status || 'قيد المراجعة'}</Text>
@@ -105,7 +106,7 @@ export default function TechnicianWalletScreen({ session, user, transferNumbers,
           {item.createdAt ? <Text style={styles.detailSmall}>{new Date(item.createdAt).toLocaleString('ar-EG')}</Text> : null}
         </View>) : <Text style={styles.emptyText}>لا توجد طلبات شحن سابقة.</Text>}
       </View> : null}
-      {tab === 'transactions' ? <View style={styles.dataCard}>
+      {tab === 'transactions' ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}>
         <Text style={styles.cardTitlePremium}>سجل الحركات المالية</Text>
         {transactions.length ? transactions.map((item, index) => <View key={String(item._id || index)} style={{ paddingVertical: 10, borderTopWidth: index ? 1 : 0, borderColor: COLORS.border }}>
           <Text style={styles.detailBold}>{transactionLabel(item.type)} • <Text style={{ color: Number(item.amount) >= 0 ? COLORS.greenDark : COLORS.red }}>{Number(item.amount || 0) > 0 ? '+' : ''}{item.amount ?? '—'} ج</Text></Text>
