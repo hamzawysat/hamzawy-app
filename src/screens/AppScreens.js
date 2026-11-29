@@ -217,7 +217,11 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
   const [passwordChangeRequired, setPasswordChangeRequired] = useState(false);
   const [appDarkMode, setAppDarkMode] = useState(false);
   const [appLanguage, setAppLanguage] = useState('ar');
-  useEffect(() => {\n    let active = true;\n    (async () => { try { const [dark, lang] = await Promise.all([SecureStore.getItemAsync('satview.app.darkMode.v1'), SecureStore.getItemAsync('satview.app.language.v1')]); if (!active) return; setAppDarkMode(dark === 'true'); setAppLanguage(lang === 'en' ? 'en' : 'ar'); } catch (_) {} })();\n    return () => { active = false; };\n  }, []);
+  useEffect(() => {
+    let active = true;
+    (async () => { try { const [dark, lang] = await Promise.all([SecureStore.getItemAsync('satview.app.darkMode.v1'), SecureStore.getItemAsync('satview.app.language.v1')]); if (!active) return; setAppDarkMode(dark === 'true'); setAppLanguage(lang === 'en' ? 'en' : 'ar'); } catch (_) {} })();
+    return () => { active = false; };
+  }, []);
   const changeAppDarkMode = value => { setAppDarkMode(value); void SecureStore.setItemAsync('satview.app.darkMode.v1', value ? 'true' : 'false').catch(() => {}); };
   const changeAppLanguage = value => { setAppLanguage(value === 'en' ? 'en' : 'ar'); void SecureStore.setItemAsync('satview.app.language.v1', value === 'en' ? 'en' : 'ar').catch(() => {}); };
 
