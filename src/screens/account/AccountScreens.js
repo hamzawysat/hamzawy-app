@@ -21,7 +21,7 @@ export function AccountScreen({ appLanguage = 'ar', appDarkMode = false, session
       </View>
       {!embedded ? <Button title={tr('‹ رجوع','‹ Back')} secondary onPress={() => setScreen(session?.role === 'client' ? 'client' : session?.role === 'fanni' ? 'technician' : 'admin')} /> : null}
       {['client','fanni'].includes(session?.role) ? <Button title={appLanguage === 'en' ? "⚙️ App settings" : "⚙️ إعدادات التطبيق"} secondary onPress={() => setScreen('appSettings')} /> : null}
-      <View style={[styles.dataCard,{backgroundColor:palette.card,borderColor:palette.border}]}>
+      <View style={styles.dataCard}>
         <Text style={[styles.sectionTitle,{color:palette.text,textAlign:isEnglish?'left':'right'}]}>{tr('بيانات الحساب','Account details')}</Text>
         <View style={styles.detailRow}><Text style={[styles.detailLabel,{color:palette.muted}]}>{tr('الاسم','Name')}</Text><Text style={[styles.detailValue,{color:palette.text}]}>{session?.user?.name || '—'}</Text></View>
         <View style={styles.detailRow}><Text style={[styles.detailLabel,{color:palette.muted}]}>{tr('رقم الهاتف','Phone number')}</Text><Text style={[styles.detailValue,{color:palette.text}]}>{session?.user?.phone || '—'}</Text></View>
@@ -29,8 +29,8 @@ export function AccountScreen({ appLanguage = 'ar', appDarkMode = false, session
         {session?.role === 'fanni' && session?.user?.walletBalance != null ? <View style={styles.detailRow}><Text style={styles.detailLabel}>الرصيد</Text><Text style={styles.detailValueGold}>{String(session.user.walletBalance)} جنيه</Text></View> : null}
       </View>
       {['client', 'fanni'].includes(session?.role) ? <Button title={tr('✏️ تعديل بياناتي','✏️ Edit my profile')} onPress={beginProfileEdit} /> : null}
-      <Button title={tr('تغيير كلمة المرور','Change password')} onPress={() => setScreen('changePassword')} />
-      { ['client', 'fanni'].includes(session?.role) && onLogout ? <View style={{ marginTop: 18 }}><Button title={tr('تسجيل الخروج','Log out')} secondary onPress={onLogout} /></View> : null}
+      <Button title="تغيير كلمة المرور" onPress={() => setScreen('changePassword')} />
+      { ['client', 'fanni'].includes(session?.role) && onLogout ? <View style={{ marginTop: 18 }}><Button title="تسجيل الخروج" secondary onPress={onLogout} /></View> : null}
       {['client', 'fanni'].includes(session?.role) ? <>
         <Text style={[styles.sectionTitle,{color:palette.text,textAlign:isEnglish?'left':'right'}]}>{tr('سجل الخدمات والتقييمات','Service & rating history')}</Text>
         {completedHistory.length ? completedHistory.map((item, index) => {
