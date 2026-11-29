@@ -1,9 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import { AppPreferencesContext } from '../context/AppPreferencesContext';
 import { View, Text, TouchableOpacity, Alert } from 'react-native';
 import { Audio } from 'expo-av';
 import * as FileSystem from 'expo-file-system';
 import { styles } from '../theme/styles';
 function VoiceRecorder({ value, onChange, disabled }) {
+  const { language = 'ar', darkMode = false } = useContext(AppPreferencesContext);
+  const en = language === 'en';
+  const tr = (ar, english) => en ? english : ar;
   const [recording, setRecording] = useState(null);
   const recordingRef = useRef(null);
   const [recordingNow, setRecordingNow] = useState(false);
@@ -22,7 +26,7 @@ function VoiceRecorder({ value, onChange, disabled }) {
     try {
       setBusy(true);
       const permission = await Audio.requestPermissionsAsync();
-      if (!permission.granted) { Alert.alert('السماح بالميكروفون', 'اسمح للتطبيق باستخدام الميكروفون لتسجيل وصف الطلب.'); return; }
+      if (!permission.granted) { Alert.alert(tr('السماح بالميكروفون','Microphone permission'), tr('اسمح للتطبيق باستخدام الميكروفون لتسجيل وصف الطلب.','Allow the app to use the microphone to record your service description.')); return; }
       await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
       const created = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
       recordingRef.current = created.recording; setRecording(created.recording); setRecordingNow(true); setSeconds(0);
@@ -32,7 +36,7 @@ function VoiceRecorder({ value, onChange, disabled }) {
           return current + 1;
         });
       }, 1000);
-    } catch (error) { Alert.alert('تعذر بدء التسجيل', error?.message || 'راجع إذن الميكروفون وحاول مرة أخرى.'); }
+    } catch (error) { Alert.alert(tr('تعذر بدء التسجيل','Could not start recording'), error?.message || tr('راجع إذن الميكروفون وحاول مرة أخرى.','Check microphone permission and try again.')); }
     finally { setBusy(false); }
   }
   async function finishRecording() {
@@ -44,14 +48,14 @@ function VoiceRecorder({ value, onChange, disabled }) {
       recordingRef.current = null; setRecording(null); setRecordingNow(false);
       await active.stopAndUnloadAsync();
       const uri = active.getURI();
-      if (!uri) throw new Error('لم يتم حفظ التسجيل؛ حاول مرة أخرى.');
+      if (!uri) throw new Error(tr('لم يتم حفظ التسجيل؛ حاول مرة أخرى.','Recording was not saved; please try again.'));
       const info = await FileSystem.getInfoAsync(uri);
-      if (!info.exists || !info.size || info.size > 360000) throw new Error('التسجيل كبير أو فارغ؛ سجّل وصفًا أقصر.');
+      if (!info.exists || !info.size || info.size > 360000) throw new Error(tr('التسجيل كبير أو فارغ؛ سجّل وصفًا أقصر.','Recording is too large or empty; record a shorter description.'));
       const base64 = await FileSystem.readAsStringAsync(uri, { encoding: FileSystem.EncodingType.Base64 });
-      if (!base64) throw new Error('التسجيل فارغ؛ حاول مرة أخرى.');
+      if (!base64) throw new Error(tr('التسجيل فارغ؛ حاول مرة أخرى.','Recording is empty; please try again.'));
       onChange('data:audio/mp4;base64,' + base64);
       await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true });
-    } catch (error) { onChange(''); Alert.alert('تعذر حفظ التسجيل', error?.message || 'حاول تسجيل الوصف مرة أخرى.'); }
+    } catch (error) { onChange(''); Alert.alert(tr('تعذر حفظ التسجيل','Could not save recording'), error?.message || tr('حاول تسجيل الوصف مرة أخرى.','Please record the description again.')); }
     finally { setRecordingNow(false); setBusy(false); }
   }
   async function previewRecording() {
@@ -62,21 +66,21 @@ function VoiceRecorder({ value, onChange, disabled }) {
       const created = await Audio.Sound.createAsync({ uri: value }, { shouldPlay: true });
       setSound(created.sound); setPlaying(true);
       created.sound.setOnPlaybackStatusUpdate(status => { if (status.didJustFinish) { created.sound.unloadAsync().catch(() => {}); setSound(null); setPlaying(false); } });
-    } catch (error) { Alert.alert('تعذر تشغيل التسجيل', error?.message || 'حاول مرة أخرى.'); }
+    } catch (error) { Alert.alert(tr('تعذر تشغيل التسجيل','Could not play recording'), error?.message || tr('حاول مرة أخرى.','Please try again.')); }
     finally { setBusy(false); }
   }
-  return <View style={styles.voiceRecorderBox}>
-    <Text style={styles.voiceRecorderTitle}>🎙️ وصف الطلب بالتسجيل الصوتي (اختياري)</Text>
-    <Text style={styles.voiceRecorderHint}>تقدر تسجّل وصفك بدل الكتابة أو تضيفه مع الوصف المكتوب. الحد الأقصى 30 ثانية.</Text>
-    {recordingNow ? <Text style={styles.voiceRecorderTimer}>جاري التسجيل: {seconds} ثانية</Text> : null}
+  return <View style={[styles.voiceRecorderBox,darkMode&&{backgroundColor:'#202838',borderColor:'#344155'}]}>
+    <Text style={[styles.voiceRecorderTitle,darkMode&&{color:'#F1F5F9'}]}>{tr('🎙️ وصف الطلب بالتسجيل الصوتي (اختياري)','🎙️ Voice description (optional)')}</Text>
+    <Text style={[styles.voiceRecorderHint,darkMode&&{color:'#B8C4D6'}]}>{tr('تقدر تسجّل وصفك بدل الكتابة أو تضيفه مع الوصف المكتوب. الحد الأقصى 30 ثانية.','Record your description instead of typing, or add it to written details. Maximum 30 seconds.')}</Text>
+    {recordingNow ? <Text style={[styles.voiceRecorderTimer,darkMode&&{color:'#AFC1FF'}]}>{tr('جاري التسجيل: ','Recording: ')}{seconds} {tr('ثانية','seconds')}</Text> : null}
     <View style={styles.voiceRecorderActions}>
       {recordingNow
-        ? <TouchableOpacity style={[styles.voiceActionButton, styles.voiceStopButton]} onPress={finishRecording} disabled={busy}><Text style={styles.voiceActionText}>{busy ? 'جارٍ الحفظ...' : '⏹ إيقاف وحفظ'}</Text></TouchableOpacity>
-        : <TouchableOpacity style={[styles.voiceActionButton, styles.voiceRecordButton]} onPress={startRecording} disabled={disabled || busy}><Text style={styles.voiceActionText}>{busy ? 'لحظة...' : value ? '🔁 تسجيل من جديد' : '🔴 بدء التسجيل'}</Text></TouchableOpacity>}
-      {value && !recordingNow ? <TouchableOpacity style={[styles.voiceActionButton, styles.voiceListenButton]} onPress={previewRecording} disabled={busy}><Text style={styles.voiceActionText}>{playing ? '⏸ إيقاف الاستماع' : '▶️ سماع التسجيل'}</Text></TouchableOpacity> : null}
-      {value && !recordingNow ? <TouchableOpacity style={[styles.voiceActionButton, styles.voiceDeleteButton]} onPress={() => { stopPreview(); onChange(''); setSeconds(0); }} disabled={busy}><Text style={styles.voiceActionText}>🗑 حذف</Text></TouchableOpacity> : null}
+        ? <TouchableOpacity style={[styles.voiceActionButton, styles.voiceStopButton]} onPress={finishRecording} disabled={busy}><Text style={styles.voiceActionText}>{busy ? tr('جارٍ الحفظ...','Saving...') : tr('⏹ إيقاف وحفظ','⏹ Stop & save')}</Text></TouchableOpacity>
+        : <TouchableOpacity style={[styles.voiceActionButton, styles.voiceRecordButton]} onPress={startRecording} disabled={disabled || busy}><Text style={styles.voiceActionText}>{busy ? tr('لحظة...','Please wait...') : value ? tr('🔁 تسجيل من جديد','🔁 Record again') : tr('🔴 بدء التسجيل','🔴 Start recording')}</Text></TouchableOpacity>}
+      {value && !recordingNow ? <TouchableOpacity style={[styles.voiceActionButton, styles.voiceListenButton]} onPress={previewRecording} disabled={busy}><Text style={styles.voiceActionText}>{playing ? tr('⏸ إيقاف الاستماع','⏸ Stop playback') : tr('▶️ سماع التسجيل','▶️ Play recording')}</Text></TouchableOpacity> : null}
+      {value && !recordingNow ? <TouchableOpacity style={[styles.voiceActionButton, styles.voiceDeleteButton]} onPress={() => { stopPreview(); onChange(''); setSeconds(0); }} disabled={busy}><Text style={styles.voiceActionText}>{tr('🗑 حذف','🗑 Delete')}</Text></TouchableOpacity> : null}
     </View>
-    {value && !recordingNow ? <Text style={styles.voiceRecorderSaved}>✓ التسجيل جاهز للإرسال</Text> : null}
+    {value && !recordingNow ? <Text style={[styles.voiceRecorderSaved,darkMode&&{color:'#86EFAC'}]}>{tr('✓ التسجيل جاهز للإرسال','✓ Recording ready to send')}</Text> : null}
   </View>;
 }
 export default VoiceRecorder;

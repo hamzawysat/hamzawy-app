@@ -25,12 +25,12 @@ function toList(result, keys) {
   for (const key of keys) if (Array.isArray(result?.[key])) return result[key];
   return Array.isArray(result?.data) ? result.data : [];
 }
-function dateLabel(value) {
+function dateLabel(value, language = 'ar') {
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   try {
-    return date.toLocaleDateString('ar-EG');
+    return date.toLocaleDateString(language === 'en' ? 'en-GB' : 'ar-EG');
   } catch {
     try {
       return date.toLocaleDateString();

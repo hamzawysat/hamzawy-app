@@ -1,9 +1,14 @@
-import React, { useMemo, useState } from 'react';
-import { ScrollView, Text, TextInput, TouchableOpacity, View, StyleSheet } from 'react-native';
+import React, { useContext, useMemo, useState } from 'react';
+import { AppPreferencesContext } from '../context/AppPreferencesContext';
+import { ScrollView, TextInput, TouchableOpacity, View, StyleSheet } from 'react-native';
+import Text from './AppText';
 import { COLORS } from '../theme/colors';
 import { filterAreaOptions, isReservedAreaLabel } from '../utils/area-helpers';
 
 export default function AreaPicker({ label, options = [], value, onChange, multiple = false, maxSelections = 30, inputRef, technicianCounts = {} }) {
+  const { language = 'ar', darkMode = false } = useContext(AppPreferencesContext);
+  const en = language === 'en';
+  const palette = { text: darkMode ? '#F1F5F9' : COLORS.text, muted: darkMode ? '#B8C4D6' : COLORS.placeholder, border: darkMode ? '#344155' : COLORS.border, card: darkMode ? '#151C29' : COLORS.white };
   const [query, setQuery] = useState('');
   const [showResults, setShowResults] = useState(multiple || !value);
   const selected = multiple
@@ -24,22 +29,22 @@ export default function AreaPicker({ label, options = [], value, onChange, multi
   };
 
   return (
-    <View style={styles.container}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
+    <View style={[styles.container,{direction:en?'ltr':'rtl'}]}>
+      {label ? <Text style={[styles.label,{color:palette.text,textAlign:en?'left':'right'}]}>{label}</Text> : null}
       {multiple && selected.length ? (
         <View style={styles.chips}>
           {selected.map(area => (
-            <TouchableOpacity key={area} accessibilityRole="button" accessibilityLabel={'إزالة ' + area}
-              onPress={() => toggleArea(area)} style={styles.chip}>
-              <Text style={styles.chipText}>{area}  ×</Text>
+            <TouchableOpacity key={area} accessibilityRole="button" accessibilityLabel={(en ? 'Remove ' : 'إزالة ') + area}
+              onPress={() => toggleArea(area)} style={[styles.chip,darkMode&&{backgroundColor:'#283449',borderColor:palette.border}]}>
+              <Text style={[styles.chipText,darkMode&&{color:palette.text}]}>{area}  ×</Text>
             </TouchableOpacity>
           ))}
         </View>
       ) : null}
       {!multiple && selected.length ? (
         <View style={styles.selectedSingle}>
-          <Text style={styles.selectedText}>{selected[0]}</Text>
-          <TouchableOpacity onPress={() => { onChange?.(''); setShowResults(true); }}><Text style={styles.changeText}>تغيير</Text></TouchableOpacity>
+          <Text style={[styles.selectedText,darkMode&&{color:palette.text}]}>{selected[0]}</Text>
+          <TouchableOpacity onPress={() => { onChange?.(''); setShowResults(true); }}><Text style={[styles.changeText,darkMode&&{color:'#AFC1FF'}]}>{en ? 'Change' : 'تغيير'}</Text></TouchableOpacity>
         </View>
       ) : null}
       {(multiple || !selected.length) ? <TextInput
@@ -47,16 +52,16 @@ export default function AreaPicker({ label, options = [], value, onChange, multi
         value={query}
         onChangeText={value => { setQuery(value); setShowResults(true); }}
         onFocus={() => setShowResults(true)}
-        placeholder="ابحث عن المنطقة أو الحي"
-        placeholderTextColor={COLORS.placeholder}
-        style={styles.search}
-        textAlign="right"
+        placeholder={en ? "Search area or district" : "ابحث عن المنطقة أو الحي"}
+        placeholderTextColor={palette.muted}
+        style={[styles.search,{backgroundColor:palette.card,borderColor:palette.border,color:palette.text}]}
+        textAlign={en?"left":"right"}
         autoCorrect={false}
         returnKeyType="search"
-        accessibilityLabel="البحث عن منطقة"
+        accessibilityLabel={en?"Search areas":"البحث عن منطقة"}
       /> : null}
       {showResults ? (
-        <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={styles.results} contentContainerStyle={styles.resultsContent}>
+        <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={[styles.results,{backgroundColor:palette.card,borderColor:palette.border}]} contentContainerStyle={styles.resultsContent}>
           {filtered.length ? filtered.map(area => {
             const active = selected.includes(area);
             const limitReached = multiple && !active && selected.length >= maxSelections;
@@ -64,15 +69,15 @@ export default function AreaPicker({ label, options = [], value, onChange, multi
               <TouchableOpacity key={area} disabled={limitReached} onPress={() => toggleArea(area)}
                 accessibilityRole={multiple ? 'checkbox' : 'button'}
                 accessibilityState={{ checked: active, disabled: limitReached }}
-                style={[styles.option, active && styles.optionActive, limitReached && styles.optionDisabled]}>
-                <View style={styles.optionMain}><Text style={[styles.optionText, active && styles.optionTextActive]}>{area}</Text>{!multiple ? <Text style={styles.technicianCount}>{Number(technicianCounts?.[area] || 0)} فني</Text> : null}</View>
-                <Text style={[styles.check, active && styles.checkActive]}>{active ? '✓' : multiple ? '＋' : 'اختيار'}</Text>
+                style={[styles.option, active && styles.optionActive, limitReached && styles.optionDisabled,darkMode&&{borderBottomColor:palette.border},active&&darkMode&&{backgroundColor:'#29364B'}]}>
+                <View style={styles.optionMain}><Text style={[styles.optionText, active && styles.optionTextActive,darkMode&&{color:palette.text}]}>{area}</Text>{!multiple ? <Text style={styles.technicianCount}>{Number(technicianCounts?.[area] || 0)} فني</Text> : null}</View>
+                <Text style={[styles.check, active && styles.checkActive]}>{active ? '✓' : multiple ? '＋' : (en ? 'Select' : 'اختيار')}</Text>
               </TouchableOpacity>
             );
-          }) : <Text style={styles.empty}>لا توجد مناطق مطابقة للبحث.</Text>}
+          }) : <Text style={[styles.empty,{color:palette.muted}]}>{en ? 'No matching areas found.' : 'لا توجد مناطق مطابقة للبحث.'}</Text>}
         </ScrollView>
       ) : null}
-      {multiple ? <Text style={styles.hint}>تم اختيار {selected.length} من {maxSelections} منطقة كحد أقصى.</Text> : null}
+      {multiple ? <Text style={[styles.hint,{color:palette.muted}]}>{en ? `${selected.length} of ${maxSelections} areas selected (maximum).` : `تم اختيار ${selected.length} من ${maxSelections} منطقة كحد أقصى.`}</Text> : null}
     </View>
   );
 }

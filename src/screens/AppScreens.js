@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing } from 'react-native';
 import {
-  View, Text, Image, FlatList, TouchableOpacity, ActivityIndicator, ScrollView, AppState,
-  TextInput, StyleSheet, KeyboardAvoidingView, Platform, Alert, BackHandler, Linking, Modal
+  View, Image, FlatList, TouchableOpacity, ActivityIndicator, ScrollView, AppState,
+  StyleSheet, KeyboardAvoidingView, Platform, Alert, BackHandler, Linking, Modal
 } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
@@ -23,12 +23,19 @@ import VoiceRecorder from '../components/VoiceRecorder';
 import VoicePlayback from '../components/VoicePlayback';
 import { LoginScreen, ChangePasswordScreen, PasswordRecoveryScreen } from './auth/AuthScreens';
 import { AccountScreen, ProfileEditScreen } from './account/AccountScreens';
+import AppSettingsScreen from './account/AppSettingsScreen';
+import { AppPreferencesContext } from '../context/AppPreferencesContext';
+import Text from '../components/AppText';
+import { localizeText } from '../components/AppText';
+import TextInput from '../components/AppTextInput';
 import { SupportScreen } from './support/SupportScreen';
 import { ClientDashboard } from './client/ClientDashboard';
 import { TechnicianDashboard } from './technician/TechnicianDashboard';
 import { useAppState } from '../hooks/useAppState';
 import { useScreenNavigation } from '../hooks/useScreenNavigation';
 import { usePushNotifications } from '../hooks/usePushNotifications';
+
+const NativeAlert = Alert;
 
 function normalizePhoneDigits(value) {
   const arabic = '٠١٢٣٤٥٦٧٨٩';
@@ -214,6 +221,31 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
     profile: { fileId: '', previewUri: '', uploading: false, status: '' }
   });
   const [passwordChangeRequired, setPasswordChangeRequired] = useState(false);
+  const [appDarkMode, setAppDarkMode] = useState(false);
+  const [appLanguage, setAppLanguage] = useState('ar');
+  const Alert = { alert: (title, message, buttons, options) => NativeAlert.alert(localizeText(title, appLanguage), localizeText(message, appLanguage), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, appLanguage) })) : buttons, options) };
+  const formatDateLabel = value => dateLabel(value, appLanguage);
+  
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const [dark, lang] = await Promise.all([
+          SecureStore.getItemAsync('satview.app.darkMode.v1'),
+          SecureStore.getItemAsync('satview.app.language.v1')
+        ]);
+        if (!active) return;
+        setAppDarkMode(dark === 'true');
+        setAppLanguage(lang === 'en' ? 'en' : 'ar');
+        if (lang !== 'ar' && lang !== 'en') setScreen('languageSelection');
+      } catch (_) {
+        if (active) setScreen('languageSelection');
+      }
+    })();
+    return () => { active = false; };
+  }, []);
+  const changeAppDarkMode = value => { setAppDarkMode(value); void SecureStore.setItemAsync('satview.app.darkMode.v1', value ? 'true' : 'false').catch(() => {}); };
+  const changeAppLanguage = value => { setAppLanguage(value === 'en' ? 'en' : 'ar'); void SecureStore.setItemAsync('satview.app.language.v1', value === 'en' ? 'en' : 'ar').catch(() => {}); };
 
   async function pickTechnicianIdentityImage(side, source) {
     if (!['front', 'back', 'profile'].includes(side) || identityCardUploads[side]?.uploading || loginLoading) return;
@@ -1937,23 +1969,27 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
   };
   const toggleArray = (key, value) => updateForm(key, form[key].includes(value) ? form[key].filter(item => item !== value) : [...form[key], value]);
 
-  const screenContext = { reviewUploads, pickTechnicianResubmissionImage, submitTechnicianResubmission, screen, setScreenState, screenHistoryRef, screenRef, pushTokenRef, setScreen, categories, setCategories, areas, setAreas, areaTechnicianCounts, setAreaTechnicianCounts, selected, setSelected, servicesLoading, setServicesLoading, servicesError, setServicesError, reloadKey, setReloadKey, session, setSession, authRestoring, setAuthRestoring, username, setUsername, password, setPassword, loginLoading, setLoginLoading, authMode, setAuthMode, form, setForm, registrationNameRef, registrationPhoneRef, registrationPasswordRef, registrationConfirmPasswordRef, clientAreaInputRef, clientAddressInputRef, clientDescriptionInputRef, clientBudgetInputRef, clientServiceDetailYRef, clientFormYRef, clientData, setClientData, techData, setTechData, walletTransferNumbers, setWalletTransferNumbers, assignedDetails, setAssignedDetails, technicianSearch, setTechnicianSearch, technicianServiceFilter, setTechnicianServiceFilter, guidelinesChecked, setGuidelinesChecked, guidelinesReachedEnd, setGuidelinesReachedEnd, guidelinesViewportHeight, setGuidelinesViewportHeight, topup, setTopup, clientTab, setClientTab, clientServiceSearch, setClientServiceSearch, servicePickerOpen, setServicePickerOpen, subservicePickerOpen, setSubservicePickerOpen, ratingPrompt, setRatingPrompt, dismissedRatings, setDismissedRatings, ratingDismissalsLoaded, setRatingDismissalsLoaded, ratingDismissalsLoadedFor, setRatingDismissalsLoadedFor, clientTrackSN, setClientTrackSN, clientTrackedOrder, setClientTrackedOrder, clientTrackError, setClientTrackError, clientTrackLoading, setClientTrackLoading, clientComplaint, setClientComplaint, clientComplaintTrack, setClientComplaintTrack, expandedClientOrders, setExpandedClientOrders, expandedTechnicianOrders, setExpandedTechnicianOrders, notificationsOpen, setNotificationsOpen, clientScrollRef, chatScrollRef, clientChatScrollRefs, clientChatAtBottomRef, ratingSubmittingRef, offerDraft, setOfferDraft, notifications, setNotifications, orderChats, setOrderChats, orderChatsRef, acceptedChatAutoOpenedRef, chatDrafts, setChatDrafts, priceDrafts, setPriceDrafts, ratingDrafts, setRatingDrafts, ratingSubmitting, setRatingSubmitting, dismissedRatingsRef, ratingHandledRef, ratingStatusSnapshotRef, supportCases, setSupportCases, supportCase, setSupportCase, supportDraft, setSupportDraft, supportSubject, setSupportSubject, supportLoading, setSupportLoading, supportError, setSupportError, accountPasswordForm, setAccountPasswordForm, profileEditForm, setProfileEditForm, profileEditOpenCategory, setProfileEditOpenCategory, recoveryForm, setRecoveryForm, services, updateForm, ratingAccountId, ratingStorageKey, previousRatingStorageKey, legacyRatingStorageKey, oldestRatingStorageKey, markNotificationRead, markAllNotificationsRead, handleLogin, registerClient, registerTechnician, createOrder, trackClientOrder, submitClientComplaint, trackClientComplaints, sendOffer, submitOffer, cancelClientOrder, acceptClientOffer, completeTechnicianOrder, getOrderSN, uniqueByOrderSN, orderToken, refreshVisibleData, refreshOrderChat, toggleOrderChat, sendOrderChat, requestOrderPriceChange, decideOrderPrice, setOrderRatingStars, renderRatingStars, submitOrderRating, saveRatingDismissal, renderRatingModal, acceptTechnicianGuidelines, submitTopup, loadSupportCases, startSupportCase, openSupportCase, sendSupportMessage, beginProfileEdit, toggleProfileEditSpecialty, saveProfileEdits, changeAccountPassword, startPasswordRecovery, refreshPasswordRecovery, sendRecoveryMessage, verifyRecoveryCode, resetRecoveredPassword, copyOrderCode, openWhatsAppSupport, performLogout, logout, goLogin, toggleArray };
+  const screenContext = { appDarkMode, appLanguage, reviewUploads, pickTechnicianResubmissionImage, submitTechnicianResubmission, screen, setScreenState, screenHistoryRef, screenRef, pushTokenRef, setScreen, categories, setCategories, areas, setAreas, areaTechnicianCounts, setAreaTechnicianCounts, selected, setSelected, servicesLoading, setServicesLoading, servicesError, setServicesError, reloadKey, setReloadKey, session, setSession, authRestoring, setAuthRestoring, username, setUsername, password, setPassword, loginLoading, setLoginLoading, authMode, setAuthMode, form, setForm, registrationNameRef, registrationPhoneRef, registrationPasswordRef, registrationConfirmPasswordRef, clientAreaInputRef, clientAddressInputRef, clientDescriptionInputRef, clientBudgetInputRef, clientServiceDetailYRef, clientFormYRef, clientData, setClientData, techData, setTechData, walletTransferNumbers, setWalletTransferNumbers, assignedDetails, setAssignedDetails, technicianSearch, setTechnicianSearch, technicianServiceFilter, setTechnicianServiceFilter, guidelinesChecked, setGuidelinesChecked, guidelinesReachedEnd, setGuidelinesReachedEnd, guidelinesViewportHeight, setGuidelinesViewportHeight, topup, setTopup, clientTab, setClientTab, clientServiceSearch, setClientServiceSearch, servicePickerOpen, setServicePickerOpen, subservicePickerOpen, setSubservicePickerOpen, ratingPrompt, setRatingPrompt, dismissedRatings, setDismissedRatings, ratingDismissalsLoaded, setRatingDismissalsLoaded, ratingDismissalsLoadedFor, setRatingDismissalsLoadedFor, clientTrackSN, setClientTrackSN, clientTrackedOrder, setClientTrackedOrder, clientTrackError, setClientTrackError, clientTrackLoading, setClientTrackLoading, clientComplaint, setClientComplaint, clientComplaintTrack, setClientComplaintTrack, expandedClientOrders, setExpandedClientOrders, expandedTechnicianOrders, setExpandedTechnicianOrders, notificationsOpen, setNotificationsOpen, clientScrollRef, chatScrollRef, clientChatScrollRefs, clientChatAtBottomRef, ratingSubmittingRef, offerDraft, setOfferDraft, notifications, setNotifications, orderChats, setOrderChats, orderChatsRef, acceptedChatAutoOpenedRef, chatDrafts, setChatDrafts, priceDrafts, setPriceDrafts, ratingDrafts, setRatingDrafts, ratingSubmitting, setRatingSubmitting, dismissedRatingsRef, ratingHandledRef, ratingStatusSnapshotRef, supportCases, setSupportCases, supportCase, setSupportCase, supportDraft, setSupportDraft, supportSubject, setSupportSubject, supportLoading, setSupportLoading, supportError, setSupportError, accountPasswordForm, setAccountPasswordForm, profileEditForm, setProfileEditForm, profileEditOpenCategory, setProfileEditOpenCategory, recoveryForm, setRecoveryForm, services, updateForm, ratingAccountId, ratingStorageKey, previousRatingStorageKey, legacyRatingStorageKey, oldestRatingStorageKey, markNotificationRead, markAllNotificationsRead, handleLogin, registerClient, registerTechnician, createOrder, trackClientOrder, submitClientComplaint, trackClientComplaints, sendOffer, submitOffer, cancelClientOrder, acceptClientOffer, completeTechnicianOrder, getOrderSN, uniqueByOrderSN, orderToken, refreshVisibleData, refreshOrderChat, toggleOrderChat, sendOrderChat, requestOrderPriceChange, decideOrderPrice, setOrderRatingStars, renderRatingStars, submitOrderRating, saveRatingDismissal, renderRatingModal, acceptTechnicianGuidelines, submitTopup, loadSupportCases, startSupportCase, openSupportCase, sendSupportMessage, beginProfileEdit, toggleProfileEditSpecialty, saveProfileEdits, changeAccountPassword, startPasswordRecovery, refreshPasswordRecovery, sendRecoveryMessage, verifyRecoveryCode, resetRecoveredPassword, copyOrderCode, openWhatsAppSupport, performLogout, logout, goLogin, toggleArray };
 
   if (authRestoring) return <SafeAreaView style={styles.safe}><View style={styles.center}><ActivityIndicator size="large" color={COLORS.blue} /><Text style={styles.statusText}>جاري استعادة حسابك...</Text></View></SafeAreaView>;
 
-  if (screen === 'login') return <LoginScreen authMode={authMode} username={username} setUsername={setUsername} password={password} setPassword={setPassword} handleLogin={handleLogin} loginLoading={loginLoading} openPasswordRecovery={openPasswordRecovery} setScreen={setScreen} />;
+  if (screen === 'languageSelection') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><SafeAreaView style={[styles.safe,{backgroundColor:'#F4F8FC'}]}><ScrollView contentContainerStyle={[styles.homePage,{flexGrow:1,justifyContent:'center',backgroundColor:'#F4F8FC',paddingHorizontal:22}]}><View style={{alignItems:'center',marginBottom:30}}><View style={styles.homeLogoCirclePremium}><Image source={require('../../assets/LOGO_UPLOAD_HERE/logo.png')} style={styles.homeLogoImage} resizeMode="contain" /></View><Text style={styles.homeBrandTitlePremium}>SATVIEW</Text><Text style={{fontSize:18,fontWeight:'900',color:'#18324F',marginTop:14,textAlign:'center'}}>اختر لغة التطبيق</Text><Text style={{fontSize:14,fontWeight:'700',color:'#61758A',marginTop:6,textAlign:'center'}}>Choose your app language</Text></View><View style={{gap:14}}><TouchableOpacity accessibilityRole="button" onPress={() => { changeAppLanguage('ar'); setScreen('home'); }} style={{minHeight:68,borderRadius:16,padding:18,backgroundColor:'#102A9B',alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:19,fontWeight:'900',color:'#FFFFFF'}}>العربية</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" onPress={() => { changeAppLanguage('en'); setScreen('home'); }} style={{minHeight:68,borderRadius:16,padding:18,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#D6E0EB',alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:19,fontWeight:'900',color:'#18324F'}}>English</Text></TouchableOpacity></View><Text style={{fontSize:12,color:'#718096',textAlign:'center',marginTop:22}}>يمكنك تغيير اللغة لاحقًا من إعدادات التطبيق · You can change it later in App Settings</Text></ScrollView></SafeAreaView></AppPreferencesContext.Provider>;
 
-  if (screen === 'account') return <AccountScreen session={session} clientData={clientData} techData={techData} setScreen={setScreen} beginProfileEdit={beginProfileEdit} setRatingPrompt={setRatingPrompt} getOrderSN={getOrderSN} onOpenStore={() => { setClientTab('store'); setScreen('client'); }} />;
+  if (screen === 'login') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><LoginScreen authMode={authMode} username={username} setUsername={setUsername} password={password} setPassword={setPassword} handleLogin={handleLogin} loginLoading={loginLoading} openPasswordRecovery={openPasswordRecovery} setScreen={setScreen} /></AppPreferencesContext.Provider>;
 
-  if (screen === 'profileEdit') return <ProfileEditScreen session={session} techData={techData} categories={categories} profileEditForm={profileEditForm} setProfileEditForm={setProfileEditForm} areas={areas} profileEditOpenCategory={profileEditOpenCategory} setProfileEditOpenCategory={setProfileEditOpenCategory} toggleProfileEditSpecialty={toggleProfileEditSpecialty} saveProfileEdits={saveProfileEdits} setScreen={setScreen} />;
+  if (screen === 'appSettings' && session && ['client','fanni'].includes(session.role)) return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><AppSettingsScreen setScreen={setScreen} darkMode={appDarkMode} setDarkMode={changeAppDarkMode} language={appLanguage} setLanguage={changeAppLanguage} /></AppPreferencesContext.Provider>;
 
-  if (screen === 'changePassword') return <ChangePasswordScreen accountPasswordForm={accountPasswordForm} setAccountPasswordForm={setAccountPasswordForm} changeAccountPassword={changeAccountPassword} setScreen={setScreen} required={passwordChangeRequired} />;
+  if (screen === 'account') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><AccountScreen appLanguage={appLanguage} appDarkMode={appDarkMode} session={session} clientData={clientData} techData={techData} setScreen={setScreen} beginProfileEdit={beginProfileEdit} setRatingPrompt={setRatingPrompt} getOrderSN={getOrderSN} onOpenStore={() => { setClientTab('store'); setScreen('client'); }} /></AppPreferencesContext.Provider>;
 
-  if (screen === 'passwordRecovery') return <PasswordRecoveryScreen recoveryForm={recoveryForm} setRecoveryForm={setRecoveryForm} setScreen={setScreen} startPasswordRecovery={startPasswordRecovery} dateLabel={dateLabel} sendRecoveryMessage={sendRecoveryMessage} verifyRecoveryCode={verifyRecoveryCode} resetRecoveredPassword={resetRecoveredPassword} refreshPasswordRecovery={refreshPasswordRecovery} />;
+  if (screen === 'profileEdit') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><ProfileEditScreen appLanguage={appLanguage} appDarkMode={appDarkMode} session={session} techData={techData} categories={categories} profileEditForm={profileEditForm} setProfileEditForm={setProfileEditForm} areas={areas} profileEditOpenCategory={profileEditOpenCategory} setProfileEditOpenCategory={setProfileEditOpenCategory} toggleProfileEditSpecialty={toggleProfileEditSpecialty} saveProfileEdits={saveProfileEdits} setScreen={setScreen} /></AppPreferencesContext.Provider>;
+
+  if (screen === 'changePassword') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><ChangePasswordScreen accountPasswordForm={accountPasswordForm} setAccountPasswordForm={setAccountPasswordForm} changeAccountPassword={changeAccountPassword} setScreen={setScreen} required={passwordChangeRequired} /></AppPreferencesContext.Provider>;
+
+  if (screen === 'passwordRecovery') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><PasswordRecoveryScreen recoveryForm={recoveryForm} setRecoveryForm={setRecoveryForm} setScreen={setScreen} startPasswordRecovery={startPasswordRecovery} dateLabel={formatDateLabel} sendRecoveryMessage={sendRecoveryMessage} verifyRecoveryCode={verifyRecoveryCode} resetRecoveredPassword={resetRecoveredPassword} refreshPasswordRecovery={refreshPasswordRecovery} /></AppPreferencesContext.Provider>;
 
   if (screen === 'clientRegister' || screen === 'technicianRegister') {
     const isClient = screen === 'clientRegister';
-    return <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={styles.page}>
+    return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><SafeAreaView style={[styles.safe,appDarkMode&&{backgroundColor:'#10131B'}]}><ScrollView contentContainerStyle={[styles.page,appDarkMode&&{backgroundColor:'#10131B'}]}>
       <Button title="‹ رجوع" secondary onPress={() => {
         if (!isClient) { setGuidelinesChecked(false); setGuidelinesReachedEnd(false); setGuidelinesViewportHeight(0); }
         setScreen('home');
@@ -2098,17 +2134,17 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
         onPress={isClient ? registerClient : registerTechnician}
         disabled={loginLoading || (!isClient && (!guidelinesReachedEnd || !guidelinesChecked))}
       />
-    </ScrollView></SafeAreaView>;
+    </ScrollView></SafeAreaView></AppPreferencesContext.Provider>;
   }
 
-  if (screen === 'client' && session?.role === 'client') return <ClientDashboard context={screenContext} />;
+  if (screen === 'client' && session?.role === 'client') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><ClientDashboard context={screenContext} /></AppPreferencesContext.Provider>;
 
-  if (screen === 'technician' && session?.role === 'fanni') return <TechnicianDashboard context={screenContext} />;
+  if (screen === 'technician' && session?.role === 'fanni') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><TechnicianDashboard context={screenContext} /></AppPreferencesContext.Provider>;
 
-  if (screen === 'support' && session && ['client', 'fanni'].includes(session.role)) return <SupportScreen session={session} screenHistoryRef={screenHistoryRef} screenRef={screenRef} setScreenState={setScreenState} setSupportCase={setSupportCase} supportSubject={supportSubject} setSupportSubject={setSupportSubject} supportDraft={supportDraft} setSupportDraft={setSupportDraft} startSupportCase={startSupportCase} supportCases={supportCases} openSupportCase={openSupportCase} supportCase={supportCase} dateLabel={dateLabel} sendSupportMessage={sendSupportMessage} supportLoading={supportLoading} />;
+  if (screen === 'support' && session && ['client', 'fanni'].includes(session.role)) return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><SupportScreen session={session} screenHistoryRef={screenHistoryRef} screenRef={screenRef} setScreenState={setScreenState} setSupportCase={setSupportCase} supportSubject={supportSubject} setSupportSubject={setSupportSubject} supportDraft={supportDraft} setSupportDraft={setSupportDraft} startSupportCase={startSupportCase} supportCases={supportCases} openSupportCase={openSupportCase} supportCase={supportCase} dateLabel={dateLabel} sendSupportMessage={sendSupportMessage} supportLoading={supportLoading} /></AppPreferencesContext.Provider>;
 
-  return <SafeAreaView style={styles.safe}>
-    <ScrollView contentContainerStyle={styles.homePage} showsVerticalScrollIndicator={false}>
+  return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><SafeAreaView style={[styles.safe,appDarkMode&&{backgroundColor:'#10131B'}]}>
+    <ScrollView contentContainerStyle={[styles.homePage,appDarkMode&&{backgroundColor:'#10131B'}]} showsVerticalScrollIndicator={false}>
       <View style={styles.homeBrandArea}>
         <View style={styles.homeLogoCirclePremium}>
           <Image source={require('../../assets/LOGO_UPLOAD_HERE/logo.png')} style={styles.homeLogoImage} resizeMode="contain" />
@@ -2129,6 +2165,6 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
       </View>
       <View style={styles.homeFooterPremium}><View style={styles.homeFooterDot} /><Text style={styles.homeFooterText}>اختار طريقة الدخول وابدأ مع ساتڤيو</Text></View>
     </ScrollView>
-  </SafeAreaView>;
+  </SafeAreaView></AppPreferencesContext.Provider>;
 }
 export default AppScreens;
