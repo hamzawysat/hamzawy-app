@@ -86,6 +86,8 @@ const translations = {
   'حسابك على ساتڤيو':'Your SATVIEW account','أهلاً بيك':'Welcome','حساب الإدارة':'Admin account','بيانات الحساب':'Account details','نوع الحساب':'Account type','إدارة':'Administration','سجل الخدمات والتقييمات':'Service and rating history','تم التقييم':'Rated','لم يتم التقييم':'Not rated','تقييم العملية يدويًا':'Rate this service manually','لا توجد عمليات مكتملة لعرضها حاليًا.':'There are no completed services to display right now.','حفظ التعديلات':'Save changes','إرسال طلب التعديل للإدارة':'Submit changes to the administration',
   'النظام في وضع الصيانة: ':'System maintenance: ','الخدمة متوقفة مؤقتًا. حاول لاحقًا.':'Service is temporarily unavailable. Please try again later.',
 
+  'جاري التسجيل...':'Registering...',
+
 };
 const ordered = Object.entries(translations).sort((a,b)=>b[0].length-a[0].length);
 export function localizeText(value, language) {
