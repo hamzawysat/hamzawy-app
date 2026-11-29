@@ -70,17 +70,17 @@ function VoiceRecorder({ value, onChange, disabled }) {
     finally { setBusy(false); }
   }
   return <View style={[styles.voiceRecorderBox,darkMode&&{backgroundColor:'#202838',borderColor:'#344155'}]}>
-    <Text style={styles.voiceRecorderTitle}>{tr('🎙️ وصف الطلب بالتسجيل الصوتي (اختياري)','🎙️ Voice description (optional)')}</Text>
-    <Text style={styles.voiceRecorderHint}>{tr('تقدر تسجّل وصفك بدل الكتابة أو تضيفه مع الوصف المكتوب. الحد الأقصى 30 ثانية.','Record your description instead of typing, or add it to written details. Maximum 30 seconds.')}</Text>
-    {recordingNow ? <Text style={styles.voiceRecorderTimer}>{tr('جاري التسجيل: ','Recording: ')}{seconds} {tr('ثانية','seconds')}</Text> : null}
+    <Text style={[styles.voiceRecorderTitle,darkMode&&{color:'#F1F5F9'}]}>{tr('🎙️ وصف الطلب بالتسجيل الصوتي (اختياري)','🎙️ Voice description (optional)')}</Text>
+    <Text style={[styles.voiceRecorderHint,darkMode&&{color:'#B8C4D6'}]}>{tr('تقدر تسجّل وصفك بدل الكتابة أو تضيفه مع الوصف المكتوب. الحد الأقصى 30 ثانية.','Record your description instead of typing, or add it to written details. Maximum 30 seconds.')}</Text>
+    {recordingNow ? <Text style={[styles.voiceRecorderTimer,darkMode&&{color:'#AFC1FF'}]}>{tr('جاري التسجيل: ','Recording: ')}{seconds} {tr('ثانية','seconds')}</Text> : null}
     <View style={styles.voiceRecorderActions}>
       {recordingNow
         ? <TouchableOpacity style={[styles.voiceActionButton, styles.voiceStopButton]} onPress={finishRecording} disabled={busy}><Text style={styles.voiceActionText}>{busy ? tr('جارٍ الحفظ...','Saving...') : tr('⏹ إيقاف وحفظ','⏹ Stop & save')}</Text></TouchableOpacity>
         : <TouchableOpacity style={[styles.voiceActionButton, styles.voiceRecordButton]} onPress={startRecording} disabled={disabled || busy}><Text style={styles.voiceActionText}>{busy ? tr('لحظة...','Please wait...') : value ? tr('🔁 تسجيل من جديد','🔁 Record again') : tr('🔴 بدء التسجيل','🔴 Start recording')}</Text></TouchableOpacity>}
-      {value && !recordingNow ? <TouchableOpacity style={[styles.voiceActionButton, styles.voiceListenButton]} onPress={previewRecording} disabled={busy}><Text style={styles.voiceActionText}>{playing ? playing ? tr('⏸ إيقاف الاستماع','⏸ Stop playback') : tr('▶️ سماع التسجيل','▶️ Play recording')}</Text></TouchableOpacity> : null}
-      {value && !recordingNow ? <TouchableOpacity style={[styles.voiceActionButton, styles.voiceDeleteButton]} onPress={() => { stopPreview(); onChange(''); setSeconds(0); }} disabled={busy}><Text style={styles.voiceActionText}>🗑 حذف</Text></TouchableOpacity> : null}
+      {value && !recordingNow ? <TouchableOpacity style={[styles.voiceActionButton, styles.voiceListenButton]} onPress={previewRecording} disabled={busy}><Text style={styles.voiceActionText}>{playing ? tr('⏸ إيقاف الاستماع','⏸ Stop playback') : tr('▶️ سماع التسجيل','▶️ Play recording')}</Text></TouchableOpacity> : null}
+      {value && !recordingNow ? <TouchableOpacity style={[styles.voiceActionButton, styles.voiceDeleteButton]} onPress={() => { stopPreview(); onChange(''); setSeconds(0); }} disabled={busy}><Text style={styles.voiceActionText}>{tr('🗑 حذف','🗑 Delete')}</Text></TouchableOpacity> : null}
     </View>
-    {value && !recordingNow ? <Text style={styles.voiceRecorderSaved}>✓ التسجيل جاهز للإرسال</Text> : null}
+    {value && !recordingNow ? <Text style={[styles.voiceRecorderSaved,darkMode&&{color:'#86EFAC'}]}>{tr('✓ التسجيل جاهز للإرسال','✓ Recording ready to send')}</Text> : null}
   </View>;
 }
 export default VoiceRecorder;
