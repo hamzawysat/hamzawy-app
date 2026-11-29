@@ -19,7 +19,7 @@ export function AccountScreen({ appLanguage = 'ar', appDarkMode = false, session
         <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '900', textAlign: isEnglish ? 'left' : 'right', marginTop: 7 }}>{session?.user?.name || tr('أهلاً بيك','Welcome')}</Text>
         <Text style={{ color: '#E2E8FF', fontSize: 12, fontWeight: '700', textAlign: isEnglish ? 'left' : 'right', marginTop: 4 }}>{isClientAccount ? tr('حساب عميل','Customer account') : session?.role === 'fanni' ? tr('حساب فني','Technician account') : tr('حساب الإدارة','Admin account')}</Text>
       </View>
-      {!embedded ? <Button title={tr('‹ رجوع','‹ Back')} secondary onPress={() => setScreen(session?.role === 'client' ? 'client' : session?.role === 'fanni' ? 'technician' : 'admin')} /> : null}
+      {!embedded ? <Button title="‹ رجوع" secondary onPress={() => setScreen(session?.role === 'client' ? 'client' : session?.role === 'fanni' ? 'technician' : 'admin')} /> : null}
       {['client','fanni'].includes(session?.role) ? <Button title={appLanguage === 'en' ? "⚙️ App settings" : "⚙️ إعدادات التطبيق"} secondary onPress={() => setScreen('appSettings')} /> : null}
       <View style={styles.dataCard}>
         <Text style={[styles.sectionTitle,{color:palette.text,textAlign:isEnglish?'left':'right'}]}>{tr('بيانات الحساب','Account details')}</Text>
