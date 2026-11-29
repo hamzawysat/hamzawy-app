@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing } from 'react-native';
-const NativeAlert = Alert;
 import {
   View, Image, FlatList, TouchableOpacity, ActivityIndicator, ScrollView, AppState,
   StyleSheet, KeyboardAvoidingView, Platform, Alert, BackHandler, Linking, Modal
@@ -35,6 +34,8 @@ import { TechnicianDashboard } from './technician/TechnicianDashboard';
 import { useAppState } from '../hooks/useAppState';
 import { useScreenNavigation } from '../hooks/useScreenNavigation';
 import { usePushNotifications } from '../hooks/usePushNotifications';
+
+const NativeAlert = Alert;
 
 function normalizePhoneDigits(value) {
   const arabic = '٠١٢٣٤٥٦٧٨٩';
