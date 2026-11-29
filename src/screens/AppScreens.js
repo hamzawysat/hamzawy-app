@@ -221,6 +221,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
   const [passwordChangeRequired, setPasswordChangeRequired] = useState(false);
   const [appDarkMode, setAppDarkMode] = useState(false);
   const [appLanguage, setAppLanguage] = useState('ar');
+  const formatDateLabel = value => dateLabel(value, appLanguage);
   const showAlert = (title, message, buttons, options) => Alert.alert(localizeText(title, appLanguage), localizeText(message, appLanguage), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, appLanguage) })) : buttons, options);
   useEffect(() => {
     let active = true;
@@ -1966,7 +1967,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange }) {
 
   if (screen === 'changePassword') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><ChangePasswordScreen accountPasswordForm={accountPasswordForm} setAccountPasswordForm={setAccountPasswordForm} changeAccountPassword={changeAccountPassword} setScreen={setScreen} required={passwordChangeRequired} /></AppPreferencesContext.Provider>;
 
-  if (screen === 'passwordRecovery') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><PasswordRecoveryScreen recoveryForm={recoveryForm} setRecoveryForm={setRecoveryForm} setScreen={setScreen} startPasswordRecovery={startPasswordRecovery} dateLabel={dateLabel} sendRecoveryMessage={sendRecoveryMessage} verifyRecoveryCode={verifyRecoveryCode} resetRecoveredPassword={resetRecoveredPassword} refreshPasswordRecovery={refreshPasswordRecovery} /></AppPreferencesContext.Provider>;
+  if (screen === 'passwordRecovery') return <AppPreferencesContext.Provider value={{ language: appLanguage, darkMode: appDarkMode }}><PasswordRecoveryScreen recoveryForm={recoveryForm} setRecoveryForm={setRecoveryForm} setScreen={setScreen} startPasswordRecovery={startPasswordRecovery} dateLabel={formatDateLabel} sendRecoveryMessage={sendRecoveryMessage} verifyRecoveryCode={verifyRecoveryCode} resetRecoveredPassword={resetRecoveredPassword} refreshPasswordRecovery={refreshPasswordRecovery} /></AppPreferencesContext.Provider>;
 
   if (screen === 'clientRegister' || screen === 'technicianRegister') {
     const isClient = screen === 'clientRegister';
