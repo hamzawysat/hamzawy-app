@@ -1,6 +1,7 @@
 import React, { useContext, useMemo, useState } from 'react';
 import { AppPreferencesContext } from '../context/AppPreferencesContext';
-import { ScrollView, Text, TextInput, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { ScrollView, TextInput, TouchableOpacity, View, StyleSheet } from 'react-native';
+import Text from './AppText';
 import { COLORS } from '../theme/colors';
 import { filterAreaOptions, isReservedAreaLabel } from '../utils/area-helpers';
 
@@ -69,7 +70,7 @@ export default function AreaPicker({ label, options = [], value, onChange, multi
                 accessibilityRole={multiple ? 'checkbox' : 'button'}
                 accessibilityState={{ checked: active, disabled: limitReached }}
                 style={[styles.option, active && styles.optionActive, limitReached && styles.optionDisabled,darkMode&&{borderBottomColor:palette.border},active&&darkMode&&{backgroundColor:'#29364B'}]}>
-                <View style={styles.optionMain}><Text style={[styles.optionText, active && styles.optionTextActive,darkMode&&{color:palette.text}]}>{area}</Text>{!multiple ? <Text style={styles.technicianCount}>{Number(technicianCounts?.[area] || 0)} {en ? 'technicians' : 'فني'}</Text> : null}</View>
+                <View style={styles.optionMain}><Text style={[styles.optionText, active && styles.optionTextActive,darkMode&&{color:palette.text}]}>{area}</Text>{!multiple ? <Text style={styles.technicianCount}>{Number(technicianCounts?.[area] || 0)} فني</Text> : null}</View>
                 <Text style={[styles.check, active && styles.checkActive]}>{active ? '✓' : multiple ? '＋' : (en ? 'Select' : 'اختيار')}</Text>
               </TouchableOpacity>
             );
