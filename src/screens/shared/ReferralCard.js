@@ -66,7 +66,7 @@ export default function ReferralCard({ session, kind, cardRef, expanded = false,
             : ['جرب SATVIEW 📱','كل خدمة تبدأ بخطوة.','تركيب وصيانة الدش والريسيفرات وكاميرات المراقبة والشاشات، في مكان واحد.','اطلب الخدمة، وهيوصلك عروض من فنيين مختلفين، وانت اختار براحتك اللي يناسبك.','سجل من هنا وخد مكافأة الترحيب 🎁','','📝 تسجيل عميل جديد:',registrationUrl,'','📲 تحميل التطبيق:',downloadUrl.toString()]
           ).join('\n');
         })()
-      : 'انت فني دش او كاميرات مراقبة او شاشات؟ 🛠️\nSATVIEW بتجيبلك شغل من غير ما تدور.\nسجل كفني، استقبل الطلبات، وقدم عرضك، واشتغل براحتك.\nولو جبت فني صاحبك، وسجل وكمل 3 شغلانات، تاخد 150 جنيه مكافأة 🎁\n' + data.url;
+      : (en ? 'Are you a satellite dish, CCTV or screen technician? 🛠️\nSATVIEW helps you find jobs. Register, receive requests and submit offers. Invite a technician friend who completes 3 jobs and earn an EGP 150 reward 🎁\n' : 'انت فني دش او كاميرات مراقبة او شاشات؟ 🛠️\nSATVIEW بتجيبلك شغل من غير ما تدور.\nسجل كفني، استقبل الطلبات، وقدم عرضك، واشتغل براحتك.\nولو جبت فني صاحبك، وسجل وكمل 3 شغلانات، تاخد 150 جنيه مكافأة 🎁\n') + data.url;
     if (!invitationMessage) { Alert.alert(tr('تعذر المشاركة','Could not share'), tr('كود الدعوة غير صالح. حدّث بيانات الدعوة وحاول مرة أخرى.','The referral code is invalid. Refresh your referral details and try again.')); return; }
     try { await Share.share({ message: invitationMessage }); }
     catch (e) { Alert.alert(tr('تعذر المشاركة','Could not share'), e.message || tr('حاول مرة أخرى.','Please try again.')); }
