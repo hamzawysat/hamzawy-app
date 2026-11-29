@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing } from 'react-native';
-const NativeAlert = Alert;
 import {
   View, Image, FlatList, TouchableOpacity, ActivityIndicator, ScrollView,
   StyleSheet, KeyboardAvoidingView, Platform, Alert, BackHandler, Linking, Modal
@@ -31,6 +30,8 @@ import TechnicianWalletScreen from './TechnicianWalletScreen';
 import ReferralCard, { ReferralPromo } from '../shared/ReferralCard';
 import PublicContentBanner from '../shared/PublicContentBanner';
 
+
+const NativeAlert = Alert;
 
 function confirmSubscriptionVisitAction(title, message, language = 'ar') {
   return new Promise(resolve => {
