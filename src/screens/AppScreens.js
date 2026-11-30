@@ -2009,6 +2009,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
       <Field label="تأكيد كلمة السر" value={form.confirmPassword} onChangeText={v => updateForm('confirmPassword', v)} secureTextEntry
         inputRef={registrationConfirmPasswordRef} returnKeyType="go" returnKeyLabel="تسجيل"
         onSubmitEditing={isClient ? registerClient : registerTechnician} blurOnSubmit />
+        {!isClient && <>
         <View style={{ backgroundColor: '#EFF6FF', borderColor: '#BFDBFE', borderWidth: 1, borderRadius: 16, padding: 12, marginTop: 12, gap: 10 }}>
           <View>
             <Text style={{ color: '#0F172A', fontSize: 14, fontWeight: '900', textAlign: 'right' }}>صورة بطاقة الرقم القومي *</Text>
@@ -2063,6 +2064,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
         </View>
         <Text style={{ color: '#64748B', fontSize: 10, lineHeight: 18, textAlign: 'right' }}>الصيغ المقبولة: JPG وPNG وWebP — الحد الأقصى 15 ميجابايت لكل صورة.</Text>
         </View>
+        </>}
       {!isClient && <>
         <Text style={styles.sectionTitle}>اختار الخدمات اللي بتقدمها</Text>
         {servicesLoading && categories.length === 0 ? <View style={{ paddingVertical: 14, alignItems: 'center' }}>
