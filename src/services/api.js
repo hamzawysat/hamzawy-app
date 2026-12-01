@@ -156,6 +156,24 @@ export async function getMediaUrl(path = '') {
   return base + (suffix.startsWith('/') ? suffix : '/' + suffix);
 }
 
+function usableBuild(value) {
+  const build = String(value ?? '').trim();
+  return ['0', 'unknown', 'null', 'undefined', 'n/a'].includes(build.toLowerCase()) ? '' : build;
+}
+
+function appIdentityHeaders() {
+  const nativeVersion = usableBuild(Constants.nativeAppVersion);
+  const configuredVersion = usableBuild(Constants.expoConfig?.version);
+  const nativeBuild = usableBuild(Constants.nativeBuildVersion);
+  const configuredBuild = usableBuild(Constants.expoConfig?.android?.versionCode);
+  return {
+    'X-SATVIEW-Client': 'app',
+    'X-App-Platform': String(Device.osName || 'android').toLowerCase(),
+    'X-App-Version': nativeVersion || configuredVersion,
+    'X-App-Build': nativeBuild || configuredBuild,
+  };
+}
+
 async function api(path, options = {}) {
   const { token, body, headers, signal: externalSignal, timeoutMs = 30000, ...fetchOptions } = options;
   const controller = new AbortController();
@@ -178,10 +196,7 @@ async function api(path, options = {}) {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(deviceId ? { 'X-Device-Id': deviceId } : {}),
-        'X-SATVIEW-Client': 'app',
-        'X-App-Platform': String(Device.osName || 'android').toLowerCase(),
-        'X-App-Version': String(Constants.nativeAppVersion || Constants.expoConfig?.version || ''),
-        'X-App-Build': String(Constants.nativeBuildVersion || ''),
+        ...appIdentityHeaders(),
         ...(headers || {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
