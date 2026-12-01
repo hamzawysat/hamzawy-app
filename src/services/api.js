@@ -1,9 +1,10 @@
 import * as SecureStore from 'expo-secure-store';
 import * as FileSystem from 'expo-file-system';
+import * as Crypto from 'expo-crypto';
 
 const SERVER_CONFIG_URL = 'https://hamzawysat.github.io/hamzawy-download/server-config.json';
 const CONFIG_CACHE_KEY = 'hamzawy.server-config.v1';
-const DEVICE_ID_KEY = 'satview.device-id.v1';
+const DEVICE_ID_KEY = 'satview.device-id.v2';
 let cachedDeviceId = null;
 const CONFIG_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 const CONFIG_TIMEOUT_MS = 8000;
@@ -103,8 +104,8 @@ async function getDeviceId() {
     const saved = String(await SecureStore.getItemAsync(DEVICE_ID_KEY) || '').trim();
     if (saved) { cachedDeviceId = saved; return saved; }
   } catch (_) {}
-  let id = 'dv-';
-  for (let i = 0; i < 32; i++) id += Math.floor(Math.random() * 16).toString(16);
+  const bytes = await Crypto.getRandomBytesAsync(16);
+  const id = 'dv-' + Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
   try { await SecureStore.setItemAsync(DEVICE_ID_KEY, id); } catch (_) {}
   cachedDeviceId = id;
   return id;
