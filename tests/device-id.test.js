@@ -11,4 +11,11 @@ test('device id uses a cryptographic random source and rotates the old weak key'
  assert.match(source,/Crypto\.getRandomBytesAsync\(16\)/);
  assert.doesNotMatch(source,/Math\.random\(\)/);
  assert.match(source,/X-Device-Id/);
+ assert.ok(source.includes('function appIdentityHeaders()'));
+ assert.ok(source.includes('Constants.nativeAppVersion'));
+ assert.ok(source.includes('Constants.expoConfig?.version'));
+ assert.ok(source.includes('Constants.nativeBuildVersion'));
+ assert.ok(source.includes('Constants.expoConfig?.android?.versionCode'));
+ assert.ok(source.includes("'X-SATVIEW-Client': 'app'"));
+ assert.ok(source.includes("['0', 'unknown', 'null', 'undefined', 'n/a']"));
 });
