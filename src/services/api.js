@@ -1,6 +1,8 @@
 import * as SecureStore from 'expo-secure-store';
 import * as FileSystem from 'expo-file-system';
 import * as Crypto from 'expo-crypto';
+import Constants from 'expo-constants';
+import * as Device from 'expo-device';
 
 const SERVER_CONFIG_URL = 'https://hamzawysat.github.io/hamzawy-download/server-config.json';
 const CONFIG_CACHE_KEY = 'hamzawy.server-config.v1';
@@ -176,6 +178,10 @@ async function api(path, options = {}) {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(deviceId ? { 'X-Device-Id': deviceId } : {}),
+        'X-SATVIEW-Client': 'app',
+        'X-App-Platform': String(Device.osName || 'android').toLowerCase(),
+        'X-App-Version': String(Constants.nativeAppVersion || Constants.expoConfig?.version || ''),
+        'X-App-Build': String(Constants.nativeBuildVersion || ''),
         ...(headers || {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
