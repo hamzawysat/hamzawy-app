@@ -9,7 +9,6 @@ import { styles } from './src/theme/styles';
 import { splashStyles } from './src/theme/splashStyles';
 
 const APP_UPDATE_MANIFEST_URL = 'https://hamzawysat.github.io/hamzawy-download/app-update.json';
-const APP_DOWNLOAD_PAGE_URL = 'https://www.hamzawy-sat.dynv6.net/download';
 
 function compareVersions(left, right) {
   const a = String(left || '').split('.').map(part => Number.parseInt(part, 10) || 0);
@@ -87,7 +86,8 @@ function AppContent() {
         const manifest = await response.json();
         const installedVersion = Constants.expoConfig?.version || Constants.manifest?.version;
         const latestVersion = String(manifest?.latestVersion || '').trim();
-        if (cancelled || !installedVersion || !/^\d+(?:\.\d+){1,3}$/.test(latestVersion)) return;
+        const downloadUrl = String(manifest?.downloadPageUrl || '').trim();
+        if (cancelled || !installedVersion || !/^\d+(?:\.\d+){1,3}$/.test(latestVersion) || !downloadUrl.startsWith('https://')) return;
         if (compareVersions(latestVersion, installedVersion) <= 0) return;
         releaseUpdatePromptShown.current = true;
         const message = String(manifest?.message || 'يتوفر تحديث جديد من تطبيق SATVIEW. حدّث التطبيق للحصول على أحدث المميزات والإصلاحات.');
@@ -101,7 +101,7 @@ function AppContent() {
             text: 'تحديث الآن',
             onPress: () => {
               releaseUpdatePromptShown.current = true;
-              Linking.openURL(APP_DOWNLOAD_PAGE_URL).catch(error => {
+              Linking.openURL(downloadUrl).catch(error => {
                 console.warn('تعذر فتح صفحة تحميل التحديث:', error?.message || error);
               });
             }
