@@ -87,7 +87,7 @@ function AppContent() {
         const manifest = await response.json();
         const installedVersion = Constants.expoConfig?.version || Constants.manifest?.version;
         const latestVersion = String(manifest?.latestVersion || '').trim();
-        if (cancelled || !installedVersion || !/^\\d+(?:\\.\\d+){1,3}$/.test(latestVersion)) return;
+        if (cancelled || !installedVersion || !/^\d+(?:\.\d+){1,3}$/.test(latestVersion)) return;
         if (compareVersions(latestVersion, installedVersion) <= 0) return;
         releaseUpdatePromptShown.current = true;
         const message = String(manifest?.message || 'يتوفر تحديث جديد من تطبيق SATVIEW. حدّث التطبيق للحصول على أحدث المميزات والإصلاحات.');
