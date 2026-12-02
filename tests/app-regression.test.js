@@ -1268,7 +1268,7 @@ test('technician receives a centered blocking alert when a customer approves a p
 test('published APK updates prompt once per app session and open the SATVIEW download page', () => {
   const entry = fs.readFileSync(path.join(root, 'App.js'), 'utf8');
   assert.ok(entry.includes("const APP_UPDATE_MANIFEST_URL = 'https://hamzawysat.github.io/hamzawy-download/app-update.json'"));
-  assert.ok(entry.includes("const APP_DOWNLOAD_PAGE_URL = 'https://www.hamzawy-sat.dynv6.net/download'"));
+  assert.ok(entry.includes("manifest?.downloadPageUrl"));
   assert.ok(entry.includes("Alert.alert('يتوفر تحديث جديد'"));
   assert.ok(entry.includes("text: 'تحديث الآن'"));
   assert.ok(entry.includes("Linking.openURL(APP_DOWNLOAD_PAGE_URL)"));
