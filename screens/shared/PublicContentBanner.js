@@ -55,4 +55,5 @@ export default function PublicContentBanner({ role = 'client', section = 'top' }
       {content.maintenance ? <View style={[styles.dataCard, { backgroundColor: darkMode ? '#3A3020' : '#FFFAEA', borderColor: darkMode ? '#80652D' : '#F9DF91' }]}><Text style={{ color: '#704900', fontSize: 12, fontWeight: '900' }}>{tr('النظام في وضع الصيانة: ','System maintenance: ')}{localizeText(content.maintenanceMessage, language) || tr('الخدمة متوقفة مؤقتًا. حاول لاحقًا.','Service is temporarily unavailable. Please try later.')}</Text></View> : null}
       {content.announcement.trim() ? <View style={[styles.dataCard, { backgroundColor: darkMode ? '#252F43' : '#EEF2FF', borderColor: darkMode ? '#43516B' : '#C7D2FE' }]}><Text style={{ color: palette.text, fontSize: 12, fontWeight: '800', lineHeight: 21 }}>{localizeText(content.announcement, language)}</Text></View> : null}
     </View>
+  );
 }
