@@ -48,6 +48,8 @@ export default function PublicContentBanner({ role = 'client', section = 'top' }
       </View>
     );
   }
+  const hasVisibleContent = content.maintenance || content.announcement.trim() || content.faqs.length;
+  if (!hasVisibleContent) return null;
   const hasTopContent = content.maintenance || content.announcement.trim();
   if (!hasTopContent) return null;
   return (
