@@ -1,9 +1,7 @@
 name: Build Modern ARM64 APK
 # Build a distributable APK from the exact main release source.
 on:
-  push:
-    branches:
-      - main
+  # APK builds are intentionally manual; OTA remains automatic in ota-update.yml.
   workflow_dispatch:
 
 permissions:
