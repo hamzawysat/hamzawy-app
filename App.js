@@ -1,11 +1,25 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, AppState, Easing, View, Text, Image } from 'react-native';
+import { Alert, Animated, AppState, Easing, Linking, View, Text, Image } from 'react-native';
+import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import AppScreens from './src/screens/AppScreens';
 import StartupErrorBoundary from './src/components/StartupErrorBoundary';
 import { styles } from './src/theme/styles';
 import { splashStyles } from './src/theme/splashStyles';
+
+const APP_UPDATE_MANIFEST_URL = 'https://hamzawysat.github.io/hamzawy-download/app-update.json';
+const APP_DOWNLOAD_PAGE_URL = 'https://www.hamzawy-sat.dynv6.net/download';
+
+function compareVersions(left, right) {
+  const a = String(left || '').split('.').map(part => Number.parseInt(part, 10) || 0);
+  const b = String(right || '').split('.').map(part => Number.parseInt(part, 10) || 0);
+  for (let index = 0; index < Math.max(a.length, b.length); index += 1) {
+    const difference = (a[index] || 0) - (b[index] || 0);
+    if (difference !== 0) return difference;
+  }
+  return 0;
+}
 
 function AppContent() {
   const [currentScreen, setCurrentScreen] = useState('home');
@@ -21,6 +35,7 @@ function AppContent() {
   const updateInProgress = useRef(false);
   const updateDownloaded = useRef(false);
   const applyingUpdate = useRef(false);
+  const releaseUpdatePromptShown = useRef(false);
   const appState = useRef(AppState.currentState);
   const spin = useRef(new Animated.Value(0)).current;
   const showSplash = authRestoring || !splashMinimumElapsed;
@@ -59,6 +74,46 @@ function AppContent() {
       updateInProgress.current = false;
     }
   }, [applyDownloadedUpdate]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const checkForPublishedApk = async () => {
+      if (releaseUpdatePromptShown.current) return;
+      try {
+        const response = await fetch(APP_UPDATE_MANIFEST_URL, {
+          headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' }
+        });
+        if (!response.ok) return;
+        const manifest = await response.json();
+        const installedVersion = Constants.expoConfig?.version || Constants.manifest?.version;
+        const latestVersion = String(manifest?.latestVersion || '').trim();
+        if (cancelled || !installedVersion || !/^\\d+(?:\\.\\d+){1,3}$/.test(latestVersion)) return;
+        if (compareVersions(latestVersion, installedVersion) <= 0) return;
+        releaseUpdatePromptShown.current = true;
+        const message = String(manifest?.message || 'يتوفر تحديث جديد من تطبيق SATVIEW. حدّث التطبيق للحصول على أحدث المميزات والإصلاحات.');
+        Alert.alert('يتوفر تحديث جديد', message, [
+          {
+            text: 'ذكرني لاحقًا',
+            style: 'cancel',
+            onPress: () => { releaseUpdatePromptShown.current = true; }
+          },
+          {
+            text: 'تحديث الآن',
+            onPress: () => {
+              releaseUpdatePromptShown.current = true;
+              Linking.openURL(APP_DOWNLOAD_PAGE_URL).catch(error => {
+                console.warn('تعذر فتح صفحة تحميل التحديث:', error?.message || error);
+              });
+            }
+          }
+        ], { cancelable: true, onDismiss: () => { releaseUpdatePromptShown.current = true; } });
+      } catch (error) {
+        console.warn('تعذر فحص إصدار تطبيق SATVIEW:', error?.message || error);
+      }
+    };
+    void checkForPublishedApk();
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextState => {
