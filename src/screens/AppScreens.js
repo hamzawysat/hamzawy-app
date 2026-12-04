@@ -696,7 +696,16 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
         if (!mounted) return;
         setAreas(areaResponse.status === 'fulfilled' && Array.isArray(areaResponse.value?.areas) ? areaResponse.value.areas.filter(area => !isReservedAreaLabel(area)) : []);
         setAreaTechnicianCounts(areaResponse.status === 'fulfilled' && areaResponse.value?.technicianCountByArea && typeof areaResponse.value.technicianCountByArea === 'object' ? areaResponse.value.technicianCountByArea : {});
-        setCategories(serviceResult.categories);
+        const pricingByCategory = new Map();
+        for (const item of (Array.isArray(serviceResult.servicesDetailed) ? serviceResult.servicesDetailed : [])) {
+          const key = String(item.category || '');
+          if (!pricingByCategory.has(key)) pricingByCategory.set(key, {});
+          pricingByCategory.get(key)[String(item.name || '')] = item;
+        }
+        setCategories(serviceResult.categories.map(category => ({
+          ...category,
+          servicePricingByName: pricingByCategory.get(String(category.label || '')) || {}
+        })));
         setSelected(current => current && serviceResult.categories.some(item => item.label === current.label)
           ? serviceResult.categories.find(item => item.label === current.label) : null);
       } catch (err) {
@@ -1091,7 +1100,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
         setLoginLoading(false);
         return;
       }
-      const orderBody = { clientName: String(session.user?.name || form.name || '').trim(), phone: String(session.user?.phone || form.phone || '').trim(), service: form.service, area: form.area.trim(), address: form.address.trim(), description, ...(form.voiceRecordingData ? { voiceRecordingData: form.voiceRecordingData } : {}), budget: form.budget.trim() };
+      const orderBody = { clientName: String(session.user?.name || form.name || '').trim(), phone: String(session.user?.phone || form.phone || '').trim(), service: form.service, area: form.area.trim(), address: form.address.trim(), description, ...(form.voiceRecordingData ? { voiceRecordingData: form.voiceRecordingData } : {}), budget: '' };
       const result = await api('/orders', { method: 'POST', token: session.token, body: orderBody });
       setClientData(current => ({ ...current, sn: result.sn || result.order?.sn || '', clientToken: result.clientToken || '' }));
       setClientTab('current');
@@ -1130,7 +1139,8 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
       Alert.alert('تعذر تقديم العرض', 'بيانات الطلب غير مكتملة. حدّث الفرص وحاول مرة أخرى.');
       return;
     }
-    setOfferDraft({ order, price: '', message: 'أستطيع تنفيذ الخدمة المطلوبة.' });
+    const fixedPrice = order.servicePricingType === 'fixed' && Number.isFinite(Number(order.servicePriceMin)) ? String(order.servicePriceMin) : '';
+    setOfferDraft({ order, price: fixedPrice, message: 'أستطيع تنفيذ الخدمة المطلوبة.' });
   }
 
   async function submitOffer() {
@@ -1147,8 +1157,12 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
       Alert.alert('لديك مهمة جارية', 'لا يمكنك تقديم عرض جديد قبل إنهاء المهمة الحالية.');
       return;
     }
-    if (!Number.isInteger(amount) || amount < 10 || amount > 1000000 || message.length < 5 || message.length > 500) {
-      Alert.alert('بيانات العرض غير صحيحة', 'اكتب سعرًا صحيحًا من 10 إلى مليون جنيه ورسالة من 5 إلى 500 حرف.');
+    const pricingType = offerDraft?.order?.servicePricingType || 'none';
+    const minimum = Number(offerDraft?.order?.servicePriceMin);
+    const maximum = Number(offerDraft?.order?.servicePriceMax);
+    const outsideServiceRange = ['fixed','range'].includes(pricingType) && (!Number.isFinite(minimum) || !Number.isFinite(maximum) || amount < minimum || amount > maximum);
+    if (!Number.isInteger(amount) || amount < 1 || amount > 1000000 || outsideServiceRange || message.length < 5 || message.length > 500) {
+      Alert.alert('بيانات العرض غير صحيحة', outsideServiceRange ? (minimum === maximum ? 'السعر المحدد لهذه الخدمة هو ' + minimum + ' جنيه.' : 'سعر العرض يجب أن يكون بين ' + minimum + ' و' + maximum + ' جنيه.') : 'اكتب سعرًا صحيحًا ورسالة من 5 إلى 500 حرف.');
       return;
     }
     try {
