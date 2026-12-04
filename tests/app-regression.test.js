@@ -301,10 +301,12 @@ test('client and technician notifications continue polling while their app scree
 });
 
 
-test('technician order cards label area and client budget and invite technicians to submit an offer', () => {
-  assert.ok(app.includes('المنطقة: {item.area || \'غير محددة\'} • ميزانية العميل:'));
-  assert.ok(app.includes('`حوالي ${item.budget} جنيه`'));
-  assert.ok(app.includes('يمكنك تقديم عرضك بالسعر المناسب لك.'));
+test('technician order cards show the admin-defined service fee and materials separation', () => {
+  const technician = fs.readFileSync(path.join(root, 'src/screens/technician/TechnicianDashboard.js'), 'utf8');
+  assert.ok(technician.includes('المنطقة: {item.area || \'غير محددة\'}'));
+  assert.ok(technician.includes('أجرة الخدمة ثابتة: '));
+  assert.ok(technician.includes('أجرة الخدمة المسموح بها: من '));
+  assert.ok(technician.includes('الخامات منفصلة ولا تُضاف إلا بعد توضيحها للعميل وموافقته.'));
 });
 
 test('client service description is prominent and readable on technician job cards and accepted job details', () => {
@@ -419,16 +421,14 @@ test('client order validation shows a separate message for each missing field', 
   assert.ok(createOrder.includes("if (description.length < 10 && !form.voiceRecordingData)"));
 });
 
-test('client request form Enter advances from detailed description to budget and submits from budget', () => {
+test('client request form no longer asks for a budget and submits from the description field', () => {
   const descriptionField = app.match(/<Field inputRef=\{clientDescriptionInputRef\}[^\n]+/);
-  const budgetField = app.match(/<Field inputRef=\{clientBudgetInputRef\}[^\n]+/);
   assert.ok(descriptionField, 'detailed description field should exist');
-  assert.ok(descriptionField[0].includes('returnKeyType="next"'), 'description should show the next keyboard action');
-  assert.ok(descriptionField[0].includes('onSubmitEditing={() => clientBudgetInputRef.current?.focus()}'), 'Enter should focus the budget field');
+  assert.ok(descriptionField[0].includes('returnKeyType="go"'), 'description should show the submit keyboard action');
+  assert.ok(descriptionField[0].includes('onSubmitEditing={createOrder}'), 'Enter in the description field should submit the order');
   assert.ok(descriptionField[0].includes('blurOnSubmit'), 'Enter should submit the multiline field rather than insert a newline');
-  assert.ok(budgetField, 'budget field should exist');
-  assert.ok(budgetField[0].includes('returnKeyType="go"'), 'budget should show the submit keyboard action');
-  assert.ok(budgetField[0].includes('onSubmitEditing={createOrder}'), 'Enter in the final field should submit the order');
+  assert.ok(!app.includes('label="ميزانية متوقعة (اختياري)"'), 'customer budget input should be removed');
+  assert.ok(app.includes("budget: ''"), 'legacy budget field should be sent empty for compatibility');
 });
 
 test('mobile client can record, preview, delete, and submit voice order descriptions', () => {
