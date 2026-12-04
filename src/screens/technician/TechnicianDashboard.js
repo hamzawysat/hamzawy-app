@@ -294,7 +294,7 @@ export function TechnicianDashboard({ context }) {
       </View> : null}
       {offerDraft ? <View style={styles.formCard}>
         <Text style={styles.cardTitlePremium}>تقديم عرض على {offerDraft.order.service || 'الخدمة'} — {offerDraft.order.sn}</Text>
-        <Field label="السعر بالجنيه" value={offerDraft.price} onChangeText={value => setOfferDraft(current => ({ ...current, price: value }))} keyboardType="numeric" />
+        {offerDraft.order.servicePricingType === 'fixed' ? <Text style={styles.detailBold}>السعر الثابت المحدد من الإدارة: {offerDraft.order.servicePriceMin} جنيه</Text> : <><Text style={styles.detailBold}>{offerDraft.order.servicePricingType === 'range' ? 'النطاق المسموح: من ' + offerDraft.order.servicePriceMin + ' إلى ' + offerDraft.order.servicePriceMax + ' جنيه' : 'أدخل سعر أجرة الخدمة.'}</Text><Field label="السعر بالجنيه" value={offerDraft.price} onChangeText={value => setOfferDraft(current => ({ ...current, price: value }))} keyboardType="numeric" />}</>}
         <Field label="رسالة للعميل" value={offerDraft.message} onChangeText={value => setOfferDraft(current => ({ ...current, message: value }))} multiline />
         <Button title="إرسال العرض" onPress={submitOffer} />
         <Button title="إلغاء" secondary onPress={() => setOfferDraft(null)} />
