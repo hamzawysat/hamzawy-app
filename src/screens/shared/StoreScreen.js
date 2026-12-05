@@ -110,6 +110,16 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
   const tr = (ar, en) => isEnglish ? en : ar;
   const moneyLabel = value => money(value, language);
   const showAlert = (title, message, buttons, options) => Alert.alert(localizeText(title, language), localizeText(message, language), Array.isArray(buttons) ? buttons.map(item => ({ ...item, text: localizeText(item.text, language) })) : buttons, options);
+  const walletPaymentPrompt = error => {
+    const data = error?.data || {};
+    const required = Number(data.required);
+    const balance = Number(data.balance);
+    if (Number.isFinite(required) && Number.isFinite(balance) && required > balance) {
+      return (error.message || 'رصيد المحفظة غير كافٍ لهذا الطلب.') + '\nقيمة الطلب: ' + moneyLabel(required) + '\nرصيدك الحالي: ' + moneyLabel(balance) + '\nالمبلغ المطلوب شحنه: ' + moneyLabel(required - balance) + '\nيمكنك شحن المحفظة أو اختيار الدفع عند الاستلام لإكمال الشراء.';
+    }
+    if (String(error.message || '').includes('مجمدة')) return error.message + '\nمحفظتك مجمدة حاليًا؛ اختر الدفع عند الاستلام أو تواصل مع الدعم لإعادة تفعيلها.';
+    return (error.message || 'رصيد المحفظة غير كافٍ.') + '\nيمكنك اختيار الدفع عند الاستلام أو شحن المحفظة ثم إعادة المحاولة.';
+  };
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -200,6 +210,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
       body: {
         productId: String(selected._id),
         quantity: qty,
+        ...(!isSubscription ? { expectedPrice: Number(selected.price || 0) } : {}),
         note: String(note || '').trim().slice(0, 500),
         ...(isSubscription ? {} : { paymentMethod: method }),
         idempotencyKey: key
@@ -213,7 +224,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
       } catch (e) {
         if (!isSubscription && paymentMethod === 'wallet' && e.status === 409 && e.canUseCashOnDelivery === true) {
           setSubmitting(false);
-          showAlert('الرصيد غير كافٍ', (e.message || 'رصيد المحفظة غير كافٍ.') + '\nهل تريد إكمال الطلب والدفع عند الاستلام؟', [
+          showAlert('الرصيد غير كافٍ', walletPaymentPrompt(e) + '\nهل تريد إكمال الطلب والدفع عند الاستلام؟', [
             { text: 'إلغاء', style: 'cancel' },
             { text: 'الدفع عند الاستلام', onPress: async () => {
               setSubmitting(true);
@@ -237,6 +248,18 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
       showAlert('تم إرسال الطلب', result.message || 'تم إرسال طلب الشراء بنجاح.');
       await load(true);
     } catch (e) {
+      if (e?.data?.priceChanged === true) {
+        try {
+          const catalog = await api('/store/products');
+          const freshProducts = Array.isArray(catalog.products) ? catalog.products : [];
+          setProducts(freshProducts.filter(item => role !== 'client' || item?.type !== 'subscription'));
+          setCategories(Array.isArray(catalog.categories) ? catalog.categories : []);
+          const freshSelected = freshProducts.find(item => String(item._id) === String(selected?._id));
+          if (freshSelected) setSelected(freshSelected);
+        } catch (_) {}
+        showAlert('السعر اتغير', 'تم تحديث سعر المنتج. راجع سعر القطعة وإجمالي الكمية قبل تأكيد الشراء مرة أخرى. لم يتم إرسال الطلب ولم يتم خصم أي مبلغ.');
+        return;
+      }
       showAlert('تعذر إرسال الطلب', e.message || 'حاول مرة أخرى.');
     } finally {
       setSubmitting(false);
@@ -305,12 +328,12 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
       } catch (error) {
         if (error?.priceChanged) {
           try { await refreshCartPrices(); } catch (_) {}
-          showAlert('السعر اتغير', 'حدّثنا أسعار المنتجات المتاحة. راجع إجمالي السلة قبل تأكيد الطلب مرة أخرى.');
+          showAlert('السعر اتغير', 'حدّثنا أسعار المنتجات المتاحة في السلة. راجع سعر كل منتج وإجمالي القطع وإجمالي السلة، ثم اضغط تأكيد الطلب مرة أخرى. لم يتم إرسال الطلب ولم يتم خصم أي مبلغ.');
           return;
         }
         if (cartPaymentMethod === 'wallet' && error?.status === 409 && error?.canUseCashOnDelivery === true) {
           setCartSubmitting(false);
-          showAlert('رصيد المحفظة غير كافٍ', (error.message || 'رصيد المحفظة غير كافٍ.') + '\nهل تريد إكمال الطلب والدفع عند الاستلام؟', [
+          showAlert('رصيد المحفظة غير كافٍ', walletPaymentPrompt(error) + '\nهل تريد إكمال الطلب والدفع عند الاستلام؟', [
             { text: 'إلغاء', style: 'cancel' },
             { text: 'الدفع عند الاستلام', onPress: async () => {
               setCartSubmitting(true);
@@ -324,7 +347,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
               } catch (fallbackError) {
                 if (fallbackError?.priceChanged) {
                   try { await refreshCartPrices(); } catch (_) {}
-                  showAlert('السعر اتغير', 'راجع الأسعار الجديدة في السلة ثم أعد التأكيد.');
+                  showAlert('السعر اتغير', 'تم تحديث أسعار المنتجات المتاحة. راجع سعر كل منتج وإجمالي القطع وإجمالي السلة، ثم أعد تأكيد الطلب. لم يتم إرسال الطلب ولم يتم خصم أي مبلغ.');
                 } else {
                   showAlert('تعذر إرسال الطلب', fallbackError.message || 'حاول مرة أخرى.');
                 }
@@ -368,6 +391,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
      .filter(({ item }) => matchesArabicStoreProductSearch({ ...item, name: localizedStoreText(item, 'name', language), category: localizedStoreText(item, 'category', language), description: localizedStoreText(item, 'description', language), details: localizedStoreText(item, 'details', language), offerText: localizedStoreText(item, 'offerText', language) }, normalizedQuery)), [products, normalizedQuery, language]);
   const displayedProducts = normalizedQuery ? searchMatches : (selectedGroup?.items || null);
   const cartTotal = useMemo(() => cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1), 0), [cart]);
+  const cartTotalQuantity = useMemo(() => cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0), [cart]);
 
   return (
     <View style={{ width: '100%', backgroundColor: dark ? '#10131B' : undefined }}>
@@ -406,7 +430,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
             orders.length ? orders.map((order, index) => (
               <View key={String(order._id || index)} style={{ paddingVertical: 9, borderTopWidth: index ? 1 : 0, borderTopColor: COLORS.border }}>
                 <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{localizedStoreText(order, 'productName', language, order.name || 'طلب متجر')}</Text>
-                <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الكمية: {order.quantity || 1} • {moneyLabel(order.total)} • الحالة: {order.status || 'قيد المراجعة'}</Text>
+                <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>عدد القطع: {order.quantity || 1} • إجمالي الطلب: {moneyLabel(order.total)} • الحالة: {order.status || 'قيد المراجعة'}</Text>
                 {order.createdAt ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{new Date(order.createdAt).toLocaleString('ar-EG')}</Text> : null}
               </View>
             )) : <Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr('لسه مفيش طلبات شراء.','No purchase orders yet.')}</Text>
@@ -414,12 +438,13 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
         </View>
         {cart.length ? (
           <View style={[styles.dataCard, { marginBottom: 12 }]}>
-            <Text style={[styles.cardTitleSmall, dark && { color: '#E8EEF8' }]}>سلة المشتريات ({cart.length})</Text>
+            <Text style={[styles.cardTitleSmall, dark && { color: '#E8EEF8' }]}>سلة المشتريات</Text>
+            <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>عدد المنتجات المختلفة: {cart.length} • إجمالي القطع المطلوبة: {cartTotalQuantity}</Text>
             {cart.map(item => (
               <View key={item.productId} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: COLORS.border }}>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{localizedStoreText(products.find(product => String(product._id) === item.productId) || item, 'name', language, item.name)}</Text>
-                  <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{moneyLabel(item.price)} × {item.quantity}</Text>
+                  <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>سعر القطعة: {moneyLabel(item.price)} • الكمية: {item.quantity} • إجمالي المنتج: {moneyLabel(Number(item.price || 0) * Number(item.quantity || 1))}</Text>
                 </View>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel={'تقليل كمية ' + item.name} onPress={() => updateCartQuantity(item.productId, Number(item.quantity) - 1)} style={{ padding: 8 }}>
                   <Text style={{ color: COLORS.navy, fontSize: 18, fontWeight: '900' }}>−</Text>
@@ -433,7 +458,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
                 </TouchableOpacity>
               </View>
             ))}
-            <Text style={[styles.detailBold, { textAlign: 'right', marginTop: 12 }]}>الإجمالي: {moneyLabel(cartTotal)}</Text>
+            <Text style={[styles.detailBold, { textAlign: 'right', marginTop: 12 }]}>إجمالي السلة: {moneyLabel(cartTotal)}</Text>
             <Text style={[styles.sectionTitle, { marginTop: 10 }]}>{tr('طريقة الدفع','Payment method')}</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <TouchableOpacity onPress={() => setCartPaymentMethod('wallet')} style={{ flex: 1, padding: 11, borderRadius: 10, borderWidth: 1, borderColor: cartPaymentMethod === 'wallet' ? COLORS.navy : COLORS.border, backgroundColor: cartPaymentMethod === 'wallet' ? '#EEF2FF' : COLORS.white }}>
@@ -532,8 +557,9 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' }}>
           <View style={{ backgroundColor: dark ? '#202838' : COLORS.white, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 18, gap: 10 }}>
             <Text style={[styles.cardTitlePremium, dark && { color: '#E8EEF8' }]}>{selected ? localizedStoreText(selected, 'name', language, 'طلب المنتج') : tr('طلب المنتج','Product request')}</Text>
-            <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>السعر: {moneyLabel(selected?.price)}</Text>
-            <Field label={tr('الكمية','Quantity')} value={quantity} onChangeText={setQuantity} keyboardType="numeric" />
+            <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>سعر القطعة: {moneyLabel(selected?.price)}</Text>
+            <Field label={tr('عدد القطع المطلوبة','Quantity')} value={quantity} onChangeText={setQuantity} keyboardType="numeric" />
+            <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>إجمالي المنتج: {moneyLabel(Number(selected?.price || 0) * Math.max(0, Number(quantity) || 0))}</Text>
             <Field label="ملاحظات للطلب (اختياري)" value={note} onChangeText={setNote} multiline />
             {selected?.type !== 'subscription' ? <>
               <Text style={[styles.sectionTitle, dark && { color: '#E8EEF8' }]}>{tr('طريقة الدفع','Payment method')}</Text>

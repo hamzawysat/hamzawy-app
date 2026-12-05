@@ -581,6 +581,20 @@ test('navigation and push registration are isolated in dedicated hooks', () => {
 
 
  
+test('client quick actions use clear names for previous orders and support', () => {
+  const client = fs.readFileSync(path.join(root, 'src/screens/client/ClientDashboard.js'), 'utf8');
+  const store = fs.readFileSync(path.join(root, 'src/screens/shared/StoreScreen.js'), 'utf8');
+  assert.ok(client.includes("{label:'طلباتي السابقة',icon:'📋',run:()=>setClientTab('previous')}"));
+  assert.ok(client.includes("{label:'تواصل مع الدعم',icon:'🎧',run:()=>setScreen('support')}"));
+  assert.doesNotMatch(client, /label:'التقارير'/);
+  assert.doesNotMatch(client, /label:'طلب دعم فني'/);
+  for (const label of ['عدد القطع المطلوبة', 'سعر القطعة:', 'إجمالي السلة:', 'المبلغ المطلوب شحنه:', 'لم يتم إرسال الطلب ولم يتم خصم أي مبلغ']) {
+    assert.ok(store.includes(label), 'store should explain ' + label);
+  }
+  assert.ok(store.includes('expectedPrice: Number(selected.price || 0)'), 'single purchases should detect price changes before confirmation');
+  assert.ok(store.includes('e?.data?.priceChanged === true'), 'single purchase should handle a changed price without sending the order');
+});
+
 test('area search normalizes Arabic alif variants and strips diacritics and invisible marks', () => {
   const helpers = fs.readFileSync(path.join(root, 'src/utils/area-helpers.js'), 'utf8');
   assert.match(helpers, /\[أإآٱ\]\/g/);
@@ -1127,7 +1141,8 @@ test('client and technician quick actions place technical support last', () => {
   const technician = fs.readFileSync(path.join(root, 'src/screens/technician/TechnicianDashboard.js'), 'utf8');
   for (const dashboard of [client, technician]) {
     const start = dashboard.indexOf("label:'سجل");
-    const support = dashboard.indexOf("label:'طلب دعم فني'");
+    const supportLabel = dashboard === client ? "label:'تواصل مع الدعم'" : "label:'طلب دعم فني'";
+    const support = dashboard.indexOf(supportLabel);
     const end = dashboard.indexOf("].map((item,index)=><TouchableOpacity", support);
     assert.ok(start !== -1 && support > start, 'support shortcut should follow the other quick actions');
     assert.ok(end !== -1, 'quick actions should keep their existing rendering');
