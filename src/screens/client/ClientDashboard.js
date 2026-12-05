@@ -303,7 +303,7 @@ export function ClientDashboard({ context }) {
             </View>;
           }))}
         </View>
-        <Text style={styles.detail}>الخدمات المختارة: {(form.services || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)} وحدة — كلها في طلب واحد لفني مؤهل لتنفيذها جميعًا.</Text>
+        <Text style={styles.detail}>الخدمات المختارة: {(form.services || []).filter(item => Number(item.quantity || 0) > 0).length} خدمة — سيتم تجميعها في طلب واحد.</Text>
 
       </View>}
         <View onLayout={event => { clientFormYRef.current = event.nativeEvent.layout.y; }} style={styles.formCard}><AreaPicker label="المنطقة أو الحي *" options={areas} value={form.area} onChange={value => updateForm('area', value)} multiple={false} inputRef={clientAreaInputRef} technicianCounts={areaTechnicianCounts} />
