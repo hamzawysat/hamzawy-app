@@ -213,9 +213,10 @@ export function TechnicianDashboard({ context }) {
   const refreshRotation = refreshSpin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   const availableServices = Array.from(new Set((categories || []).flatMap(category => Array.isArray(category.services) ? category.services : [])));
   const filteredAvailableOrders = technicianOrders.filter(item => {
-    const haystack = [item.service, item.specialty, item.area, item.sn, item.orderSn, item.description, item.desc].filter(Boolean).join(' ');
+    const itemServices = Array.isArray(item.serviceItems) ? item.serviceItems.map(serviceItem => serviceItem.name) : [item.service || item.specialty || ''];
+    const haystack = [...itemServices, item.area, item.sn, item.orderSn, item.description, item.desc].filter(Boolean).join(' ');
     const searchMatch = matchesAreaSearch(haystack, technicianSearch);
-    const serviceMatch = technicianServiceFilter === 'الكل' || String(item.service || item.specialty || '') === technicianServiceFilter;
+    const serviceMatch = technicianServiceFilter === 'الكل' || itemServices.includes(technicianServiceFilter);
     return searchMatch && serviceMatch;
   });
     const tabs = [{ key: 'home', label: 'الرئيسية' }, { key: 'profile', label: 'حسابي' }, { key: 'wallet', label: 'المحفظة' }, { key: 'store', label: 'المتجر' }, { key: 'support', label: 'الدعم' }, { key: 'available', label: 'طلبات متاحة' }, { key: 'offers', label: 'طلبات مقدمة' }, { key: 'currentJobs', label: 'طلبات جارية' }, { key: 'completed', label: 'طلبات مكتملة' }, { key: '__empty', empty: true }];
@@ -294,6 +295,7 @@ export function TechnicianDashboard({ context }) {
       </View> : null}
       {offerDraft ? <View style={styles.formCard}>
         <Text style={styles.cardTitlePremium}>تقديم عرض على {offerDraft.order.service || 'الخدمة'} — {offerDraft.order.sn}</Text>
+        {Array.isArray(offerDraft.order.serviceItems) && offerDraft.order.serviceItems.length ? <View style={{ gap: 4, marginVertical: 8 }}><Text style={styles.detailBold}>الخدمات المطلوبة:</Text>{offerDraft.order.serviceItems.map((item, index) => <Text key={item.name + index} style={styles.detail}>• {item.name} × {Number(item.quantity || 1)}</Text>)}</View> : null}
         {offerDraft.order.servicePricingType === 'fixed' ? <Text style={styles.detailBold}>السعر الثابت المحدد من الإدارة: {offerDraft.order.servicePriceMin} جنيه</Text> : <><Text style={styles.detailBold}>{offerDraft.order.servicePricingType === 'range' ? 'النطاق المسموح: من ' + offerDraft.order.servicePriceMin + ' إلى ' + offerDraft.order.servicePriceMax + ' جنيه' : 'أدخل سعر أجرة الخدمة.'}</Text><Field label="السعر بالجنيه" value={offerDraft.price} onChangeText={value => setOfferDraft(current => ({ ...current, price: value }))} keyboardType="numeric" />}</>}
         <Field label="رسالة للعميل" value={offerDraft.message} onChangeText={value => setOfferDraft(current => ({ ...current, message: value }))} multiline />
         <Button title="إرسال العرض" onPress={submitOffer} />
@@ -346,6 +348,7 @@ export function TechnicianDashboard({ context }) {
              const sn = getOrderSN(item);
              return <View style={styles.orderCardPremium}>
                <Text style={styles.cardTitlePremium}>{item.service || 'طلب خدمة'} — {sn}</Text>
+               {Array.isArray(item.serviceItems) && item.serviceItems.length ? <View style={{ marginVertical: 6, gap: 4 }}>{item.serviceItems.map((serviceItem, index) => <Text key={serviceItem.name + index} style={styles.detail}>• {serviceItem.name} — الكمية: {Number(serviceItem.quantity || 1)}{serviceItem.pricingType === 'fixed' ? ' — ' + Number(serviceItem.priceMin || 0) * Number(serviceItem.quantity || 1) + ' جنيه' : ''}</Text>)}</View> : null}
                <Text style={styles.detail}>المنطقة: {item.area || 'غير محددة'}</Text>
                <Text style={styles.detailBold}>{item.servicePricingType === 'fixed' ? 'أجرة الخدمة ثابتة: ' + item.servicePriceMin + ' جنيه' : item.servicePricingType === 'range' ? 'أجرة الخدمة المسموح بها: من ' + item.servicePriceMin + ' إلى ' + item.servicePriceMax + ' جنيه' : 'لا يوجد سعر إداري محدد لهذه الخدمة حاليًا.'}</Text>
                <Text style={styles.detail}>السعر لأجرة الخدمة فقط؛ الخامات منفصلة ولا تُضاف إلا بعد توضيحها للعميل وموافقته.</Text>
