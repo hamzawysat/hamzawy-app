@@ -406,7 +406,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
             orders.length ? orders.map((order, index) => (
               <View key={String(order._id || index)} style={{ paddingVertical: 9, borderTopWidth: index ? 1 : 0, borderTopColor: COLORS.border }}>
                 <Text style={[styles.detailBold, dark && { color: '#E8EEF8' }]}>{localizedStoreText(order, 'productName', language, order.name || 'طلب متجر')}</Text>
-                <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الكمية: {order.quantity || 1} • {moneyLabel(order.total)} • الحالة: {order.status || 'قيد المراجعة'}</Text>
+                <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الكمية: {order.quantity || 1} • {moneyLabel(order.total)} • حالة الطلب: {order.status || 'قيد المراجعة'}</Text>
                 {order.createdAt ? <Text style={[styles.detailSmall, dark && { color: '#E8EEF8' }]}>{new Date(order.createdAt).toLocaleString('ar-EG')}</Text> : null}
               </View>
             )) : <Text style={[styles.emptyText, dark && { color: '#E8EEF8' }]}>{tr('لسه مفيش طلبات شراء.','No purchase orders yet.')}</Text>
