@@ -213,9 +213,10 @@ export function TechnicianDashboard({ context }) {
   const refreshRotation = refreshSpin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   const availableServices = Array.from(new Set((categories || []).flatMap(category => Array.isArray(category.services) ? category.services : [])));
   const filteredAvailableOrders = technicianOrders.filter(item => {
-    const haystack = [item.service, item.specialty, item.area, item.sn, item.orderSn, item.description, item.desc].filter(Boolean).join(' ');
+    const itemServices = Array.isArray(item.serviceItems) ? item.serviceItems.map(serviceItem => serviceItem.name) : [item.service || item.specialty || ''];
+    const haystack = [...itemServices, item.area, item.sn, item.orderSn, item.description, item.desc].filter(Boolean).join(' ');
     const searchMatch = matchesAreaSearch(haystack, technicianSearch);
-    const serviceMatch = technicianServiceFilter === 'الكل' || String(item.service || item.specialty || '') === technicianServiceFilter;
+    const serviceMatch = technicianServiceFilter === 'الكل' || itemServices.includes(technicianServiceFilter);
     return searchMatch && serviceMatch;
   });
     const tabs = [{ key: 'home', label: 'الرئيسية' }, { key: 'profile', label: 'حسابي' }, { key: 'wallet', label: 'المحفظة' }, { key: 'store', label: 'المتجر' }, { key: 'support', label: 'الدعم' }, { key: 'available', label: 'طلبات متاحة' }, { key: 'offers', label: 'طلبات مقدمة' }, { key: 'currentJobs', label: 'طلبات جارية' }, { key: 'completed', label: 'طلبات مكتملة' }, { key: '__empty', empty: true }];
