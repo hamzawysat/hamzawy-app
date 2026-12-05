@@ -613,12 +613,12 @@ test('client order area is selected from approved options and all service cards 
  
 
 
-test('single customer area selection closes the results until the user changes or searches again', () => {
+test('single customer area picker is collapsed by default and opens a dropdown on demand', () => {
   const picker = fs.readFileSync(path.join(root, 'src/components/AreaPicker.js'), 'utf8');
-  assert.match(picker, /const \[showResults, setShowResults\] = useState\(multiple \|\| !value\)/);
+  assert.match(picker, /const \[showResults, setShowResults\] = useState\(multiple\)/);
   assert.match(picker, /setShowResults\(false\)/);
-  assert.match(picker, /onFocus=\{\(\) => setShowResults\(true\)\}/);
-  assert.match(picker, /onChange\?\.\(''\); setShowResults\(true\)/);
+  assert.match(picker, /onPress=\{\(\) => setShowResults\(open => !open\)\}/);
+  assert.match(picker, /اختر المنطقة/);
   assert.match(picker, /\{showResults \? \(/);
 });
 
@@ -632,7 +632,9 @@ test('client area selection hides the search field, reveals the detailed address
   const screens = fs.readFileSync(path.join(root, 'src/screens/AppScreens.js'), 'utf8');
   assert.match(picker, /technicianCounts = \{\}/);
   assert.match(picker, /Number\(technicianCounts\?\.\[area\] \|\| 0\)\} فني/);
-  assert.match(picker, /\(multiple \|\| !selected\.length\) \? <TextInput/);
+  assert.match(picker, /multiple \? <TextInput/);
+  assert.match(picker, /selected\[0\] \|\| \(en \? 'Choose area' : 'اختر المنطقة'\)/);
+  assert.match(picker, /pickerToggle/);
   assert.ok(client.includes('technicianCounts={areaTechnicianCounts}'));
   assert.ok(client.includes('{form.area ? <Field inputRef={clientAddressInputRef} label="العنوان بالتفصيل *"'));
   assert.ok(screens.includes('setAreaTechnicianCounts(areaResponse.status'));
