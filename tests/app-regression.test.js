@@ -413,7 +413,9 @@ test('client order validation shows a separate message for each missing field', 
   const start = screens.indexOf('  async function createOrder() {');
   const end = screens.indexOf('  async function trackClientOrder()', start);
   const createOrder = screens.slice(start, end);
-  assert.ok(createOrder.includes("Alert.alert('الخدمة التفصيلية مطلوبة', 'اختار الخدمة التفصيلية لإكمال الطلب.')"));
+  assert.ok(createOrder.includes("Alert.alert('الخدمات مطلوبة', 'اختار خدمة واحدة على الأقل وحدد كميتها.')"));
+  assert.ok(createOrder.includes('const requestedServices = Array.isArray(form.services)'));
+  assert.ok(createOrder.includes('services: requestedServices.map'));
   assert.ok(createOrder.includes("Alert.alert('المنطقة مطلوبة', 'اختار منطقة العمل من القائمة لإكمال الطلب.')"));
   assert.ok(createOrder.includes("if (detailedAddress.length < 10)"));
   assert.ok(createOrder.includes('اكتب العنوان بالتفصيل في 10 أحرف على الأقل'));
@@ -597,12 +599,14 @@ test('technician registration and profile edits use approved multi-select areas,
   assert.doesNotMatch(account, /مناطق العمل \(افصل بين المناطق بفاصلة\)/);
 });
 
-test('client order area is selected from approved options and service counts react to selected area', () => {
+test('client order area is selected from approved options and all service cards support quantities', () => {
   const client = fs.readFileSync(path.join(root, 'src/screens/client/ClientDashboard.js'), 'utf8');
   const screens = fs.readFileSync(path.join(root, 'src/screens/AppScreens.js'), 'utf8');
   assert.ok(client.includes('<AreaPicker label="المنطقة أو الحي *" options={areas}'));
-  assert.match(client, /technicianCountByArea\?\.\[form\.area\]/);
-  assert.match(client, /serviceTechnicianCountsByArea\?\.\[service\]\?\.\[form\.area\]/);
+  assert.ok(client.includes('اختار خدمة أو أكثر'));
+  assert.ok(client.includes('form.services'));
+  assert.ok(client.includes('quantity + delta'));
+  assert.ok(client.includes('كلها في طلب واحد لفني مؤهل'));
   assert.match(screens, /!areas\.includes\(form\.area\)/);
 });
 
@@ -644,12 +648,14 @@ test('client and technician dashboards open on their browser-equivalent home vie
 
 
 
-test('client dashboard includes browser service/store chooser, store, wallet, subscriptions, support and complaint tracking', () => {
+test('client dashboard opens direct multi-service selection while preserving store, wallet, subscriptions, support and complaint tracking', () => {
   const client = fs.readFileSync(path.join(root, 'src/screens/client/ClientDashboard.js'), 'utf8');
   const store = fs.readFileSync(path.join(root, 'src/screens/shared/StoreScreen.js'), 'utf8');
   const wallet = fs.readFileSync(path.join(root, 'src/screens/client/ClientWalletScreen.js'), 'utf8');
   const subscriptions = fs.readFileSync(path.join(root, 'src/screens/client/ClientSubscriptionsScreen.js'), 'utf8');
-  assert.ok(client.includes("clientNewRequestChoice === 'technician'"));
+  assert.ok(client.includes("clientTab === 'new' ?"));
+  assert.ok(client.includes('اختار خدمة أو أكثر'));
+  assert.ok(client.includes('form.services'));
   assert.ok(client.includes("setClientTab('store')"));
   assert.ok(client.includes("clientTab === 'store'"));
   assert.ok(client.includes("clientTab === 'wallet'"));
