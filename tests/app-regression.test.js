@@ -1135,7 +1135,8 @@ test('client and technician quick actions place technical support last', () => {
   const technician = fs.readFileSync(path.join(root, 'src/screens/technician/TechnicianDashboard.js'), 'utf8');
   for (const dashboard of [client, technician]) {
     const start = dashboard.indexOf("label:'سجل");
-    const support = dashboard.indexOf("label:'طلب دعم فني'");
+    const supportLabel = dashboard === client ? "label:'تواصل مع الدعم'" : "label:'طلب دعم فني'";
+    const support = dashboard.indexOf(supportLabel);
     const end = dashboard.indexOf("].map((item,index)=><TouchableOpacity", support);
     assert.ok(start !== -1 && support > start, 'support shortcut should follow the other quick actions');
     assert.ok(end !== -1, 'quick actions should keep their existing rendering');
