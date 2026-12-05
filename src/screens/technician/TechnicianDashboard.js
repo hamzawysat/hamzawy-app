@@ -294,6 +294,7 @@ export function TechnicianDashboard({ context }) {
       </View> : null}
       {offerDraft ? <View style={styles.formCard}>
         <Text style={styles.cardTitlePremium}>تقديم عرض على {offerDraft.order.service || 'الخدمة'} — {offerDraft.order.sn}</Text>
+        {Array.isArray(offerDraft.order.serviceItems) && offerDraft.order.serviceItems.length ? <View style={{ gap: 4, marginVertical: 8 }}><Text style={styles.detailBold}>الخدمات المطلوبة:</Text>{offerDraft.order.serviceItems.map((item, index) => <Text key={item.name + index} style={styles.detail}>• {item.name} × {Number(item.quantity || 1)}</Text>)}</View> : null}
         {offerDraft.order.servicePricingType === 'fixed' ? <Text style={styles.detailBold}>السعر الثابت المحدد من الإدارة: {offerDraft.order.servicePriceMin} جنيه</Text> : <><Text style={styles.detailBold}>{offerDraft.order.servicePricingType === 'range' ? 'النطاق المسموح: من ' + offerDraft.order.servicePriceMin + ' إلى ' + offerDraft.order.servicePriceMax + ' جنيه' : 'أدخل سعر أجرة الخدمة.'}</Text><Field label="السعر بالجنيه" value={offerDraft.price} onChangeText={value => setOfferDraft(current => ({ ...current, price: value }))} keyboardType="numeric" />}</>}
         <Field label="رسالة للعميل" value={offerDraft.message} onChangeText={value => setOfferDraft(current => ({ ...current, message: value }))} multiline />
         <Button title="إرسال العرض" onPress={submitOffer} />
