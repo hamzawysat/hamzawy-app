@@ -1079,37 +1079,42 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
   }
 
   async function createOrder() {
-    if (!String(form.service || '').trim()) {
-      Alert.alert('الخدمة التفصيلية مطلوبة', 'اختار الخدمة التفصيلية لإكمال الطلب.');
-      return;
+    const requestedServices = Array.isArray(form.services) ? form.services.filter(item => item && Number(item.quantity) > 0) : [];
+    if (!requestedServices.length) {
+      Alert.alert('الخدمات مطلوبة', 'اختار خدمة واحدة على الأقل وحدد كميتها.'); return;
     }
     if (!areas.includes(form.area) || isReservedAreaLabel(form.area)) {
-      Alert.alert('المنطقة مطلوبة', 'اختار منطقة العمل من القائمة لإكمال الطلب.');
-      return;
+      Alert.alert('المنطقة مطلوبة', 'اختار منطقة العمل من القائمة لإكمال الطلب.'); return;
     }
     const detailedAddress = String(form.address || '').trim();
     if (detailedAddress.length < 10) {
-      Alert.alert('العنوان التفصيلي غير مكتمل', 'اكتب العنوان بالتفصيل في 10 أحرف على الأقل، مع ذكر الشارع ورقم العقار أو أقرب علامة مميزة.');
-      return;
+      Alert.alert('العنوان التفصيلي غير مكتمل', 'اكتب العنوان بالتفصيل في 10 أحرف على الأقل، مع ذكر الشارع ورقم العقار أو أقرب علامة مميزة.'); return;
     }
     setLoginLoading(true);
     try {
       const description = form.description.trim();
       if (description.length < 10 && !form.voiceRecordingData) {
         Alert.alert('تفاصيل الخدمة مطلوبة', 'اكتب وصفًا من 10 أحرف على الأقل أو سجّل وصف الطلب صوتيًا.');
-        setLoginLoading(false);
-        return;
+        setLoginLoading(false); return;
       }
-      const serviceCategory = categories.find(category => (category.services || []).includes(form.service));
-      const servicePricing = serviceCategory?.servicePricingByName?.[form.service] || {};
-      const isFixedPrice = servicePricing.pricingType === 'fixed';
+      const isFixedPrice = requestedServices.every(item => {
+        const category = categories.find(category => (category.services || []).includes(item.service));
+        return category?.servicePricingByName?.[item.service]?.pricingType === 'fixed';
+      });
       const paymentMethod = String(form.paymentMethod || '');
       if (!['wallet', 'cash'].includes(paymentMethod)) {
         Alert.alert('طريقة الدفع مطلوبة', 'اختار محفظة ساتڤيو أو الدفع كاش بعد انتهاء الخدمة.');
-        setLoginLoading(false);
-        return;
+        setLoginLoading(false); return;
       }
-      const orderBody = { clientName: String(session.user?.name || form.name || '').trim(), phone: String(session.user?.phone || form.phone || '').trim(), service: form.service, area: form.area.trim(), address: form.address.trim(), description, ...(form.voiceRecordingData ? { voiceRecordingData: form.voiceRecordingData } : {}), paymentMethod, budget: '' };
+      const orderBody = {
+        clientName: String(session.user?.name || form.name || '').trim(),
+        phone: String(session.user?.phone || form.phone || '').trim(),
+        service: requestedServices[0].service,
+        services: requestedServices.map(item => ({ service: item.service, quantity: Number(item.quantity) })),
+        area: form.area.trim(), address: form.address.trim(), description,
+        ...(form.voiceRecordingData ? { voiceRecordingData: form.voiceRecordingData } : {}),
+        paymentMethod, budget: ''
+      };
       let result;
       try {
         result = await api('/orders', { method: 'POST', token: session.token, body: orderBody });
@@ -1117,7 +1122,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
         if (!isFixedPrice || paymentMethod !== 'wallet' || error.data?.code !== 'CLIENT_WALLET_INSUFFICIENT_FOR_FIXED_ORDER') throw error;
         const chooseCash = await new Promise(resolve => Alert.alert(
           'رصيد المحفظة غير كافٍ',
-          error.message || 'رصيد محفظة ساتڤيو لا يغطي السعر الثابت. يمكنك اختيار الدفع كاش.',
+          error.message || 'رصيد محفظة ساتڤيو لا يغطي إجمالي الأسعار الثابتة للخدمات. يمكنك اختيار الدفع كاش.',
           [
             { text: 'رجوع', style: 'cancel', onPress: () => resolve(false) },
             { text: 'اختيار كاش', onPress: () => resolve(true) }
@@ -1130,10 +1135,9 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
       }
       setClientData(current => ({ ...current, sn: result.sn || result.order?.sn || '', clientToken: result.clientToken || '' }));
       setClientTab('current');
-      setForm(current => ({ ...current, area: '', address: '', description: '', voiceRecordingData: '', budget: '' }));
+      setForm(current => ({ ...current, service: '', services: [], area: '', address: '', description: '', voiceRecordingData: '', budget: '' }));
       setReloadKey(value => value + 1);
-      Alert.alert('تم استلام الطلب', `كود المتابعة: ${result.sn || result.order?.sn || '—'}
-سيتم مراجعته من الإدارة.`);
+      Alert.alert('تم استلام الطلب', `كود المتابعة: ${result.sn || result.order?.sn || '—'}\nسيتم مراجعته من الإدارة.`);
     } catch (err) { Alert.alert('تعذر إنشاء الطلب', err.message || 'راجع البيانات وحاول مرة أخرى.'); }
     finally { setLoginLoading(false); }
   }
