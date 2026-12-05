@@ -1103,13 +1103,13 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
       const serviceCategory = categories.find(category => (category.services || []).includes(form.service));
       const servicePricing = serviceCategory?.servicePricingByName?.[form.service] || {};
       const isFixedPrice = servicePricing.pricingType === 'fixed';
-      const paymentMethod = isFixedPrice ? String(form.paymentMethod || '') : '';
-      if (isFixedPrice && !['wallet', 'cash'].includes(paymentMethod)) {
+      const paymentMethod = String(form.paymentMethod || '');
+      if (!['wallet', 'cash'].includes(paymentMethod)) {
         Alert.alert('طريقة الدفع مطلوبة', 'اختار محفظة ساتڤيو أو الدفع كاش بعد انتهاء الخدمة.');
         setLoginLoading(false);
         return;
       }
-      const orderBody = { clientName: String(session.user?.name || form.name || '').trim(), phone: String(session.user?.phone || form.phone || '').trim(), service: form.service, area: form.area.trim(), address: form.address.trim(), description, ...(form.voiceRecordingData ? { voiceRecordingData: form.voiceRecordingData } : {}), ...(isFixedPrice ? { paymentMethod } : {}), budget: '' };
+      const orderBody = { clientName: String(session.user?.name || form.name || '').trim(), phone: String(session.user?.phone || form.phone || '').trim(), service: form.service, area: form.area.trim(), address: form.address.trim(), description, ...(form.voiceRecordingData ? { voiceRecordingData: form.voiceRecordingData } : {}), paymentMethod, budget: '' };
       let result;
       try {
         result = await api('/orders', { method: 'POST', token: session.token, body: orderBody });
@@ -1268,7 +1268,13 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
         Alert.alert('تعذر قبول العرض', err.message || 'حاول مرة أخرى.');
       }
     };
-    Alert.alert('اختيار طريقة الدفع', `بعد قبول عرض ${offer.fanniName || offer.technicianName || 'الفني'} بسعر ${offer.price ?? '—'} جنيه، اختر طريقة الدفع للطلب بالكامل:`, [
+    const savedPaymentMethod = String(order?.paymentMethod || '').trim();
+    if (savedPaymentMethod === 'wallet' || savedPaymentMethod === 'cash') {
+      submitAcceptance(savedPaymentMethod);
+      return;
+    }
+    // Legacy orders created before payment selection was moved to order creation.
+    Alert.alert('اختيار طريقة الدفع', `الطلب القديم لا يحتوي على طريقة دفع محفوظة. بعد قبول عرض ${offer.fanniName || offer.technicianName || 'الفني'} بسعر ${offer.price ?? '—'} جنيه، اختر طريقة الدفع:`, [
       { text: 'رجوع', style: 'cancel' },
       { text: 'محفظة ساتڤيو', onPress: () => submitAcceptance('wallet') },
       { text: 'كاش بعد انتهاء الخدمة', onPress: () => submitAcceptance('cash') }
