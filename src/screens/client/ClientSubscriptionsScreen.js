@@ -29,7 +29,7 @@ function PaymentChoices({ value, onChange, language = 'ar', darkMode = false }) 
   const tr = (ar, en) => isEnglish ? en : ar;
   const dark = Boolean(darkMode);
   const typeLabel = type => ({ maintenance: tr('الصيانة السنوية','Annual maintenance'), iptv: tr('الاشتراك الترفيهي','Entertainment subscription'), air_network: tr('الاشتراك المحلي','Local network subscription') })[type] || tr('اشتراك','Subscription');
-  const statusLabel = status => ({ active: tr('نشط','Active'), pending: tr('طلبك قيد المراجعة','Pending admin review'), paused: tr('موقوف مؤقتًا','Temporarily paused'), cancelled: tr('ملغي','Cancelled'), expired: tr('منتهي','Expired') })[status] || status || tr('غير محددة','Not specified');
+  const statusLabel = status => ({ active: tr('نشط','Active'), pending: tr('طلبك قيد المراجعة','Under review'), paused: tr('موقوف مؤقتًا','Temporarily paused'), cancelled: tr('ملغي','Cancelled'), expired: tr('منتهي','Expired') })[status] || status || tr('غير محددة','Not specified');
   return (
     <View style={{ marginTop: 9 }}>
       <Text style={[styles.detail, { fontWeight: '900', marginBottom: 7 }, dark && { color: '#E8EEF8' }]}>{tr('طريقة الدفع — اختار طريقة واحدة','Payment method — choose one')}</Text>
@@ -48,7 +48,7 @@ function PaymentChoices({ value, onChange, language = 'ar', darkMode = false }) 
                 </View>
                 <Text style={{ fontSize: 13, fontWeight: '900', color: COLORS.navy }}>{option.value === 'wallet' ? tr('محفظة ساتڤيو','App wallet') : tr('تحويل إلكتروني','Bank or wallet transfer')}</Text>
               </View>
-              <Text style={[styles.detail, { marginTop: 6, fontSize: 11 }]}>{option.value === 'wallet' ? tr('سيتم الخصم بعد الموافقة على طلبك','Charged after admin approval') : tr('سنراجع التحويل قبل تفعيل اشتراكك','Admin reviews the transfer before activation')}</Text>
+              <Text style={[styles.detail, { marginTop: 6, fontSize: 11 }]}>{option.value === 'wallet' ? tr('سيتم الخصم بعد الموافقة على طلبك','Charged after admin approval') : tr('سنراجع التحويل قبل تفعيل اشتراكك','We'll review your transfer before activating your subscription')}</Text>
             </Pressable>
           );
         })}
