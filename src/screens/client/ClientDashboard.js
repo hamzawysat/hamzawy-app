@@ -303,7 +303,7 @@ export function ClientDashboard({ context }) {
         <Field inputRef={clientDescriptionInputRef} label="تفاصيل الشغل المطلوبة (اكتب وصفًا أو سجّل صوتيًا)" value={form.description} onChangeText={v => updateForm('description', v)} multiline placeholder="اكتب تفاصيل الخدمة اللي محتاجها" returnKeyType="go" returnKeyLabel="إرسال الطلب" onSubmitEditing={createOrder} blurOnSubmit />
         <Text style={styles.detail}>السعر المعروض هو أجرة الخدمة فقط، وأي خامات لازمة سيتم توضيح تكلفتها لك وموافقتك عليها قبل استخدامها.</Text>
         <Button title={loginLoading ? 'جاري إرسال الطلب...' : '🚀 إرسال طلب الخدمة'} onPress={createOrder} disabled={loginLoading} /></View>
-      </>}</> : null}
+      </> : null}
       {clientData.sn ? <View style={styles.codeRowPremium}><Text selectable style={styles.successText}>كود الطلب: {clientData.sn}</Text><Button title="نسخ" secondary onPress={() => copyOrderCode(clientData.sn)} /></View> : null}
       {clientTab === 'current' && !clientData.orders.some(order => !isPreviousClientOrder(order)) ? <View style={styles.formCard}><Text style={styles.emptyText}>لا توجد طلبات جارية لديك حاليًا.</Text></View> : null}
       {clientTab === 'previous' && !clientData.orders.some(order => isPreviousClientOrder(order)) ? <View style={styles.formCard}><Text style={styles.emptyText}>لا توجد طلبات سابقة حتى الآن.</Text></View> : null}
