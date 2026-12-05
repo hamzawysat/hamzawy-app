@@ -1162,11 +1162,33 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
 
   function sendOffer(order) {
     if (!order || typeof order !== 'object' || !getOrderSN(order)) {
-      Alert.alert('تعذر تقديم العرض', 'بيانات الطلب غير مكتملة. حدّث الفرص وحاول مرة أخرى.');
+      Alert.alert('تعذر تقديم الطلب', 'بيانات الطلب غير مكتملة. حدّث الفرص وحاول مرة أخرى.');
       return;
     }
-    const fixedPrice = order.servicePricingType === 'fixed' && Number.isFinite(Number(order.servicePriceMin)) ? String(order.servicePriceMin) : '';
-    setOfferDraft({ order, price: fixedPrice, message: 'أستطيع تنفيذ الخدمة المطلوبة.' });
+    if (order.servicePricingType === 'fixed') {
+      const sn = getOrderSN(order);
+      const price = Number(order.servicePriceMin);
+      if (!Number.isFinite(price) || price <= 0 || Number(order.servicePriceMax) !== price) {
+        Alert.alert('السعر غير صالح', 'السعر الثابت لهذا الطلب غير مضبوط. راجع الإدارة.');
+        return;
+      }
+      Alert.alert('قبول طلب بسعر ثابت', 'السعر المحدد من ساتڤيو: ' + price + ' جنيه لأجرة الخدمة. هل تريد قبول الطلب وإسناده إليك؟', [
+        { text: 'رجوع', style: 'cancel' },
+        { text: 'قبول الطلب', onPress: async () => {
+          try {
+            const result = await api('/orders/' + encodeURIComponent(sn) + '/direct-accept', { method: 'POST', token: session.token, body: {} });
+            Alert.alert('تم قبول الطلب', result.message || 'تم إسناد الطلب إليك وخصم عمولة المنصة.');
+            setTechData(current => ({ ...current, tab: 'currentJobs' }));
+            setReloadKey(value => value + 1);
+          } catch (error) {
+            Alert.alert('تعذر قبول الطلب', error.message || 'ربما قبله فني آخر أو لا يستوفي حسابك شروط القبول.');
+            setReloadKey(value => value + 1);
+          }
+        } }
+      ]);
+      return;
+    }
+    setOfferDraft({ order, price: '', message: 'أستطيع تنفيذ الخدمة المطلوبة.' });
   }
 
   async function submitOffer() {
