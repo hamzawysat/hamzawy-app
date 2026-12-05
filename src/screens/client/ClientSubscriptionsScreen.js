@@ -8,10 +8,10 @@ import Text from '../../components/AppText';
 import { localizeText } from '../../components/AppText';
 
 const TYPE_LABEL = { maintenance: 'الصيانة السنوية', iptv: 'الاشتراك الترفيهي', air_network: 'الاشتراك المحلي' };
-const STATUS = { active: 'نشط', pending: 'قيد مراجعة الإدارة', paused: 'موقوف مؤقتًا', cancelled: 'ملغي', expired: 'منتهي' };
+const STATUS = { active: 'نشط', pending: 'طلبك قيد المراجعة', paused: 'موقوف مؤقتًا', cancelled: 'ملغي', expired: 'منتهي' };
 const PAYMENT_OPTIONS = [
-  { value: 'wallet', label: 'محفظة التطبيق', hint: 'الخصم بعد موافقة الإدارة' },
-  { value: 'transfer', label: 'تحويل أموال', hint: 'تراجع الإدارة التحويل قبل التفعيل' },
+  { value: 'wallet', label: 'محفظة ساتڤيو', hint: 'سيتم الخصم بعد الموافقة على طلبك' },
+  { value: 'transfer', label: 'تحويل إلكتروني', hint: 'سنراجع التحويل قبل تفعيل اشتراكك' },
 ];
 
 function confirmAction(title, message, language = 'ar') {
@@ -29,7 +29,7 @@ function PaymentChoices({ value, onChange, language = 'ar', darkMode = false }) 
   const tr = (ar, en) => isEnglish ? en : ar;
   const dark = Boolean(darkMode);
   const typeLabel = type => ({ maintenance: tr('الصيانة السنوية','Annual maintenance'), iptv: tr('الاشتراك الترفيهي','Entertainment subscription'), air_network: tr('الاشتراك المحلي','Local network subscription') })[type] || tr('اشتراك','Subscription');
-  const statusLabel = status => ({ active: tr('نشط','Active'), pending: tr('قيد مراجعة الإدارة','Pending admin review'), paused: tr('موقوف مؤقتًا','Temporarily paused'), cancelled: tr('ملغي','Cancelled'), expired: tr('منتهي','Expired') })[status] || status || tr('غير محددة','Not specified');
+  const statusLabel = status => ({ active: tr('نشط','Active'), pending: tr('طلبك قيد المراجعة','Pending admin review'), paused: tr('موقوف مؤقتًا','Temporarily paused'), cancelled: tr('ملغي','Cancelled'), expired: tr('منتهي','Expired') })[status] || status || tr('غير محددة','Not specified');
   return (
     <View style={{ marginTop: 9 }}>
       <Text style={[styles.detail, { fontWeight: '900', marginBottom: 7 }, dark && { color: '#E8EEF8' }]}>{tr('طريقة الدفع — اختار طريقة واحدة','Payment method — choose one')}</Text>
@@ -46,9 +46,9 @@ function PaymentChoices({ value, onChange, language = 'ar', darkMode = false }) 
                   borderColor: selected ? COLORS.navy : '#9AA4B2', alignItems: 'center', justifyContent: 'center' }}>
                   {selected ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: COLORS.navy }} /> : null}
                 </View>
-                <Text style={{ fontSize: 13, fontWeight: '900', color: COLORS.navy }}>{option.value === 'wallet' ? tr('محفظة التطبيق','App wallet') : tr('تحويل أموال','Bank or wallet transfer')}</Text>
+                <Text style={{ fontSize: 13, fontWeight: '900', color: COLORS.navy }}>{option.value === 'wallet' ? tr('محفظة ساتڤيو','App wallet') : tr('تحويل إلكتروني','Bank or wallet transfer')}</Text>
               </View>
-              <Text style={[styles.detail, { marginTop: 6, fontSize: 11 }]}>{option.value === 'wallet' ? tr('الخصم بعد موافقة الإدارة','Charged after admin approval') : tr('تراجع الإدارة التحويل قبل التفعيل','Admin reviews the transfer before activation')}</Text>
+              <Text style={[styles.detail, { marginTop: 6, fontSize: 11 }]}>{option.value === 'wallet' ? tr('سيتم الخصم بعد الموافقة على طلبك','Charged after admin approval') : tr('سنراجع التحويل قبل تفعيل اشتراكك','Admin reviews the transfer before activation')}</Text>
             </Pressable>
           );
         })}
@@ -94,10 +94,10 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
 
   const submitPlanRequest = async plan => {
     const existing = subscriptions.find(item => String(item.plan) === String(plan._id) && ['pending', 'active', 'paused'].includes(item.status));
-    if (existing) { showAlert('طلب أو اشتراك قائم', existing.status === 'pending' ? 'طلبك لهذه الباقة قيد مراجعة الإدارة بالفعل.' : 'لديك اشتراك قائم في هذه الباقة بالفعل.'); return; }
+    if (existing) { showAlert('طلب أو اشتراك قائم', existing.status === 'pending' ? 'طلبك لهذه الباقة طلبك قيد المراجعة بالفعل.' : 'لديك اشتراك قائم في هذه الباقة بالفعل.'); return; }
     const paymentMethod = paymentMethods[String(plan._id)];
-    if (!paymentMethod) { showAlert('اختار طريقة الدفع', 'حدد محفظة التطبيق أو تحويل الأموال أولًا.'); return; }
-    const confirmed = await confirmAction('تأكيد طلب الاشتراك', 'تأكيد طلب ' + (TYPE_LABEL[plan.type] || 'الاشتراك') + ' بطريقة ' + (paymentMethod === 'wallet' ? 'محفظة التطبيق' : 'تحويل الأموال') + '؟ لن يتم الخصم قبل موافقة الإدارة.', language);
+    if (!paymentMethod) { showAlert('اختار طريقة الدفع', 'حدد محفظة ساتڤيو أو تحويل الأموال أولًا.'); return; }
+    const confirmed = await confirmAction('تأكيد طلب الاشتراك', 'تأكيد طلب ' + (TYPE_LABEL[plan.type] || 'الاشتراك') + ' بطريقة ' + (paymentMethod === 'wallet' ? 'محفظة ساتڤيو' : 'تحويل الأموال') + '؟ لن يتم الخصم قبل موافقة الإدارة.', language);
     if (!confirmed) return;
     setSubmitting(String(plan._id)); setError('');
     try {
@@ -112,7 +112,7 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
   const submitRenewalRequest = async item => {
     const paymentMethod = renewalMethods[String(item._id)];
     if (!paymentMethod) { showAlert('اختار طريقة الدفع', 'حدد طريقة دفع التجديد أولًا.'); return; }
-    const confirmed = await confirmAction('تأكيد طلب التجديد', 'تأكيد إرسال طلب التجديد بطريقة ' + (paymentMethod === 'wallet' ? 'محفظة التطبيق' : 'تحويل الأموال') + '؟ لن يتم الخصم الآن.', language);
+    const confirmed = await confirmAction('تأكيد طلب التجديد', 'تأكيد إرسال طلب التجديد بطريقة ' + (paymentMethod === 'wallet' ? 'محفظة ساتڤيو' : 'تحويل الأموال') + '؟ لن يتم الخصم الآن.', language);
     if (!confirmed) return;
     setSubmitting('renew-' + item._id); setError('');
     try {
@@ -135,7 +135,7 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
     const activeVisit = findActiveVisit(subscriptionId);
     if (activeVisit) {
       if (activeVisit.status === 'requested') {
-        showAlert('طلب زيارة قائم', 'لديك طلب زيارة قيد مراجعة الإدارة بالفعل.');
+        showAlert('طلب زيارة قائم', 'لديك طلب زيارة طلبك قيد المراجعة بالفعل.');
       } else {
         showAlert('زيارة قائمة', 'لديك زيارة صيانة قائمة بالفعل.');
       }
@@ -250,7 +250,7 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
             <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الحالة: {statusLabel(item.status)}</Text>
             <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>ينتهي: {item.endsAt ? new Date(item.endsAt).toLocaleDateString(language === 'en' ? 'en-GB' : 'ar-EG') : '—'} • متبقي {remaining} يوم</Text>
             <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>القيمة: {Number(item.amount || 0).toLocaleString(language === 'en' ? 'en-GB' : 'ar-EG')} جنيه</Text>
-            {item.paymentStatus === 'pending' ? <Text style={[styles.detail, { color: '#9A6500', fontWeight: '800' }]}>طريقة الدفع: {item.paymentMethod === 'wallet' ? 'محفظة التطبيق' : 'تحويل أموال'} — قيد مراجعة الإدارة</Text> : null}
+            {item.paymentStatus === 'pending' ? <Text style={[styles.detail, { color: '#9A6500', fontWeight: '800' }]}>طريقة الدفع: {item.paymentMethod === 'wallet' ? 'محفظة ساتڤيو' : 'تحويل إلكتروني'} — طلبك قيد المراجعة</Text> : null}
             {item.paymentStatus === 'paid' ? <Text style={[styles.detail, { color: '#16734B' }]}>{tr('تم تأكيد السداد','Payment confirmed')}</Text> : null}
             {item.type === 'maintenance' ? <><Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>الطبق: {item.dishSize || '—'} • الرسيفر: {item.receiverType || '—'}</Text><Text style={[styles.detail, { fontWeight: '900', color: COLORS.navy }]}>زيارات الصيانة: المشمول {Number(item.visitsIncluded ?? 0)} • المستهلك {Number(item.visitsConsumed ?? 0)} • المتبقي {Number(item.visitsRemaining ?? item.visitsIncluded ?? 0)}</Text></> : null}
             {item.type === 'air_network' ? <View><Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>اسم الباقة: {item.networkName || '—'}</Text><Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>بيانات التفعيل: {item.activationCode || '—'}</Text></View> : null}
@@ -285,7 +285,7 @@ export default function ClientSubscriptionsScreen({ session, walletBalance = 0, 
         {visits.map(visit => <View key={String(visit._id)} style={{ paddingVertical: 8, borderTopWidth: 1, borderColor: COLORS.border }}>
           <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{new Date(visit.scheduledAt).toLocaleString(language === 'en' ? 'en-GB' : 'ar-EG')}</Text>
           {visit.workDescription ? <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{visit.workDescription}</Text> : null}
-          <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{visit.status === 'requested' ? 'طلب الزيارة قيد مراجعة الإدارة' : visit.status === 'completed' ? 'تم تأكيد إنهاء الخدمة' : visit.status === 'awaiting_client_confirmation' ? 'الفني أنهى العمل — في انتظار تأكيدك' : visit.status === 'in_progress' ? 'الزيارة قيد التنفيذ' : visit.status === 'cancelled' ? 'الزيارة ملغاة' : 'زيارة مجدولة'}</Text>
+          <Text style={[styles.detail, dark && { color: '#E8EEF8' }]}>{visit.status === 'requested' ? 'طلب الزيارة طلبك قيد المراجعة' : visit.status === 'completed' ? 'تم تأكيد إنهاء الخدمة' : visit.status === 'awaiting_client_confirmation' ? 'الفني أنهى العمل — في انتظار تأكيدك' : visit.status === 'in_progress' ? 'الزيارة قيد التنفيذ' : visit.status === 'cancelled' ? 'الزيارة ملغاة' : 'زيارة مجدولة'}</Text>
         </View>)}
       </View> : null}
 
