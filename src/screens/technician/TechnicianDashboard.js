@@ -359,7 +359,7 @@ export function TechnicianDashboard({ context }) {
                  if (ownOfferAccepted) return null;
                  if (ownOffer) return <Button title="جاري انتظار الرد على عرضك" disabled onPress={() => {}} />;
                  if (!isApproved) return <Button title="تقديم العروض بعد اعتماد الحساب" disabled onPress={() => {}} />;
-                  return <Button title="تقديم عرض" onPress={() => sendOffer(item)} />;
+                  return <Button title={item.servicePricingType === 'fixed' ? 'قبول الطلب — ' + Number(item.servicePriceMin || 0) + ' جنيه' : 'تقديم عرض'} onPress={() => sendOffer(item)} />;
                })()}
              </View>;
            }} /></>}
