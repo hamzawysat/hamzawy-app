@@ -1297,4 +1297,7 @@ test('client service request shows clear prices, live quantity calculator, and s
   assert.match(client, /محفظة سات فيو/);
   assert.match(client, /الدفع للفني/);
   assert.doesNotMatch(client, /<Text style=\{styles\.detailSmall\}>لن يتم الخصم من محفظتك<\/Text>/);
+  assert.match(client, /filter\(item => Number\(item\.quantity \|\| 0\) > 0\)\.length/);
+  assert.match(client, /خدمة — سيتم تجميعها في طلب واحد/);
+  assert.doesNotMatch(client, /وحدة — كلها في طلب واحد لفني مؤهل/);
 });
