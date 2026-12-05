@@ -346,6 +346,7 @@ export function TechnicianDashboard({ context }) {
              const sn = getOrderSN(item);
              return <View style={styles.orderCardPremium}>
                <Text style={styles.cardTitlePremium}>{item.service || 'طلب خدمة'} — {sn}</Text>
+               {Array.isArray(item.serviceItems) && item.serviceItems.length ? <View style={{ marginVertical: 6, gap: 4 }}>{item.serviceItems.map((serviceItem, index) => <Text key={serviceItem.name + index} style={styles.detail}>• {serviceItem.name} — الكمية: {Number(serviceItem.quantity || 1)}{serviceItem.pricingType === 'fixed' ? ' — ' + Number(serviceItem.priceMin || 0) * Number(serviceItem.quantity || 1) + ' جنيه' : ''}</Text>)}</View> : null}
                <Text style={styles.detail}>المنطقة: {item.area || 'غير محددة'}</Text>
                <Text style={styles.detailBold}>{item.servicePricingType === 'fixed' ? 'أجرة الخدمة ثابتة: ' + item.servicePriceMin + ' جنيه' : item.servicePricingType === 'range' ? 'أجرة الخدمة المسموح بها: من ' + item.servicePriceMin + ' إلى ' + item.servicePriceMax + ' جنيه' : 'لا يوجد سعر إداري محدد لهذه الخدمة حاليًا.'}</Text>
                <Text style={styles.detail}>السعر لأجرة الخدمة فقط؛ الخامات منفصلة ولا تُضاف إلا بعد توضيحها للعميل وموافقته.</Text>
