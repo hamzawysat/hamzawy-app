@@ -279,7 +279,7 @@ export function ClientDashboard({ context }) {
         </View> : null}
         <View onLayout={event => { clientFormYRef.current = event.nativeEvent.layout.y; }} style={styles.formCard}><AreaPicker label="المنطقة أو الحي *" options={areas} value={form.area} onChange={value => updateForm('area', value)} multiple={false} inputRef={clientAreaInputRef} technicianCounts={areaTechnicianCounts} />
         {form.area ? <Field inputRef={clientAddressInputRef} label="العنوان بالتفصيل *" value={form.address} onChangeText={v => updateForm('address', v)} placeholder="الشارع ورقم العقار وأقرب علامة مميزة" returnKeyType="next" returnKeyLabel="التالي" onSubmitEditing={() => clientDescriptionInputRef.current?.focus()} blurOnSubmit={false} /> : null}
-        {isFixedPriceService ? <View style={{ marginBottom: 14, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#D5DDFE', backgroundColor: '#F7F8FF', gap: 10 }}>
+        <View style={{ marginBottom: 14, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#D5DDFE', backgroundColor: '#F7F8FF', gap: 10 }}>
           <Text style={styles.fieldLabelPremium}>طريقة الدفع *</Text>
           <TouchableOpacity onPress={() => updateForm('paymentMethod', 'wallet')} style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: form.paymentMethod === 'wallet' ? '#2455C5' : '#D8DEE9', backgroundColor: form.paymentMethod === 'wallet' ? '#E8EDFF' : '#FFFFFF' }}>
             <Text style={{ fontSize: 18 }}>{form.paymentMethod === 'wallet' ? '🔘' : '⚪'}</Text>
@@ -289,7 +289,7 @@ export function ClientDashboard({ context }) {
             <Text style={{ fontSize: 18 }}>{form.paymentMethod === 'cash' ? '🔘' : '⚪'}</Text>
             <View style={{ flex: 1 }}><Text style={{ fontWeight: '900', textAlign: 'right', color: '#17663B' }}>كاش للفني بعد انتهاء الخدمة</Text><Text style={styles.detailSmall}>لن يتم الخصم من محفظتك</Text></View>
           </TouchableOpacity>
-        </View> : null}
+        </View>
                 <VoiceRecorder value={form.voiceRecordingData} onChange={value => updateForm('voiceRecordingData', value)} disabled={loginLoading} />
         <Field inputRef={clientDescriptionInputRef} label="تفاصيل الشغل المطلوبة (اكتب وصفًا أو سجّل صوتيًا)" value={form.description} onChangeText={v => updateForm('description', v)} multiline placeholder="اكتب تفاصيل الخدمة اللي محتاجها" returnKeyType="go" returnKeyLabel="إرسال الطلب" onSubmitEditing={createOrder} blurOnSubmit />
         <Text style={styles.detail}>السعر المعروض هو أجرة الخدمة فقط، وأي خامات لازمة سيتم توضيح تكلفتها لك وموافقتك عليها قبل استخدامها.</Text>
