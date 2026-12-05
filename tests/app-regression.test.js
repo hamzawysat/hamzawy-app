@@ -1286,3 +1286,15 @@ test('published APK updates prompt once per app session and open the SATVIEW dow
   assert.ok(entry.includes('Updates.checkForUpdateAsync()'));
   assert.ok(entry.includes('Updates.fetchUpdateAsync()'));
 });
+
+test('client service request shows clear prices, live quantity calculator, and selected short payment options', () => {
+  const client = fs.readFileSync(path.join(root, 'src/screens/client/ClientDashboard.js'), 'utf8');
+  assert.match(client, /const clientPriceSummary = useMemo\(/);
+  assert.match(client, /حاسبة تكلفة الخدمات/);
+  assert.match(client, /accessibilityLiveRegion="polite"/);
+  assert.match(client, /accessibilityState=\{\{ selected: form\.paymentMethod === 'wallet' \}\}/);
+  assert.match(client, /accessibilityState=\{\{ selected: form\.paymentMethod === 'cash' \}\}/);
+  assert.match(client, /محفظة سات فيو/);
+  assert.match(client, /الدفع للفني/);
+  assert.doesNotMatch(client, /كاش للفني بعد انتهاء الخدمة/);
+});
