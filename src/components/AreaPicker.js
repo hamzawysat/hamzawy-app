@@ -10,7 +10,7 @@ export default function AreaPicker({ label, options = [], value, onChange, multi
   const en = language === 'en';
   const palette = { text: darkMode ? '#F1F5F9' : COLORS.text, muted: darkMode ? '#B8C4D6' : COLORS.placeholder, border: darkMode ? '#344155' : COLORS.border, card: darkMode ? '#151C29' : COLORS.white };
   const [query, setQuery] = useState('');
-  const [showResults, setShowResults] = useState(multiple || !value);
+  const [showResults, setShowResults] = useState(multiple);
   const selected = multiple
     ? (Array.isArray(value) ? value.filter(area => !isReservedAreaLabel(area)) : [])
     : (value && !isReservedAreaLabel(value) ? [value] : []);
@@ -41,13 +41,7 @@ export default function AreaPicker({ label, options = [], value, onChange, multi
           ))}
         </View>
       ) : null}
-      {!multiple && selected.length ? (
-        <View style={styles.selectedSingle}>
-          <Text style={[styles.selectedText,darkMode&&{color:palette.text}]}>{selected[0]}</Text>
-          <TouchableOpacity onPress={() => { onChange?.(''); setShowResults(true); }}><Text style={[styles.changeText,darkMode&&{color:'#AFC1FF'}]}>{en ? 'Change' : 'تغيير'}</Text></TouchableOpacity>
-        </View>
-      ) : null}
-      {(multiple || !selected.length) ? <TextInput
+      {multiple ? <TextInput
         ref={inputRef}
         value={query}
         onChangeText={value => { setQuery(value); setShowResults(true); }}
@@ -59,7 +53,14 @@ export default function AreaPicker({ label, options = [], value, onChange, multi
         autoCorrect={false}
         returnKeyType="search"
         accessibilityLabel={en?"Search areas":"البحث عن منطقة"}
-      /> : null}
+      /> : (
+        <TouchableOpacity onPress={() => setShowResults(open => !open)} accessibilityRole="button"
+          accessibilityState={{ expanded: showResults }}
+          style={[styles.pickerToggle,{backgroundColor:palette.card,borderColor:palette.border}]}>
+          <Text style={[styles.pickerToggleText,{color:selected.length?palette.text:palette.muted}]}>{selected[0] || (en ? 'Choose area' : 'اختر المنطقة')}</Text>
+          <Text style={[styles.pickerChevron,{color:palette.muted}]}>{showResults ? '⌃' : '⌄'}</Text>
+        </TouchableOpacity>
+      )}
       {showResults ? (
         <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={[styles.results,{backgroundColor:palette.card,borderColor:palette.border}]} contentContainerStyle={styles.resultsContent}>
           {filtered.length ? filtered.map(area => {
@@ -101,6 +102,9 @@ const styles = StyleSheet.create({
   chip: { backgroundColor: '#EEF2FF', borderWidth: 1, borderColor: '#C7D2FE', borderRadius: 18, paddingHorizontal: 10, paddingVertical: 6 },
   chipText: { color: COLORS.navy, fontSize: 11, fontWeight: '800' },
   selectedSingle: { minHeight: 42, borderRadius: 10, backgroundColor: '#EEF2FF', borderWidth: 1, borderColor: '#C7D2FE', paddingHorizontal: 12, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
+  pickerToggle: { minHeight: 46, borderWidth: 1, borderRadius: 12, paddingHorizontal: 13, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
+  pickerToggleText: { fontSize: 13, fontWeight: '800', textAlign: 'right' },
+  pickerChevron: { fontSize: 18, fontWeight: '900' },
   selectedText: { color: COLORS.navy, fontWeight: '900', fontSize: 12 },
   changeText: { color: COLORS.navy, fontSize: 11, fontWeight: '900' },
   empty: { padding: 14, color: COLORS.muted, textAlign: 'center', fontSize: 12 },
