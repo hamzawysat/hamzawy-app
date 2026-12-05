@@ -1296,5 +1296,5 @@ test('client service request shows clear prices, live quantity calculator, and s
   assert.match(client, /accessibilityState=\{\{ selected: form\.paymentMethod === 'cash' \}\}/);
   assert.match(client, /محفظة سات فيو/);
   assert.match(client, /الدفع للفني/);
-  assert.doesNotMatch(client, /كاش للفني بعد انتهاء الخدمة/);
+  assert.doesNotMatch(client, /<Text style=\{styles\.detailSmall\}>لن يتم الخصم من محفظتك<\/Text>/);
 });
