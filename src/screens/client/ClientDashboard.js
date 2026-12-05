@@ -256,27 +256,36 @@ export function ClientDashboard({ context }) {
           {[{label:'سجل الطلبات',icon:'📋',run:()=>setClientTab('current')},{label:'التقارير',icon:'📊',run:()=>setClientTab('previous')},{label:'الاشتراكات',icon:'🎟️',run:()=>setClientTab('subscriptionsAvailable')},{label:'الإعدادات',icon:'⚙️',run:()=>setClientTab('profile')},{label:'طلب دعم فني',icon:'🎧',run:()=>setScreen('support')}].map((item,index)=><TouchableOpacity key={item.label} onPress={item.run} style={{minHeight:52,flexDirection:'row-reverse',alignItems:'center',borderBottomWidth:index===4?0:1,borderBottomColor:'#EDF0F5',gap:12}}><Text style={{fontSize:21,width:28,textAlign:'center'}}>{item.icon}</Text><Text style={{flex:1,color:'#111827',fontSize:15,fontWeight:'800',textAlign:'right'}}>{item.label}</Text><Text style={{color:'#CBD0D9',fontSize:24}}>‹</Text></TouchableOpacity>)}
         </View>
       </View> : null}
-      {clientTab === 'new' && !clientNewRequestChoice ? <View style={styles.formCard}><Text style={styles.cardTitlePremium}>طلب جديد</Text><Text style={styles.detail}>تحب تطلب خدمة ولا تشتري منتج من المتجر؟</Text><Button title="🛠️ عايز صنايعي" onPress={() => setClientNewRequestChoice('technician')} /><Button title="🛍️ عايز أشتري من المتجر" secondary onPress={() => setClientTab('store')} /></View> : null}
-      {clientTab === 'new' && clientNewRequestChoice === 'technician' ? <><Button title="رجوع لاختيار نوع الطلب" secondary onPress={() => setClientNewRequestChoice('')} /><View style={styles.welcomeCard}><Text style={styles.welcomeTitle}>اطلب خدمتك الآن 🚀</Text><Text style={styles.welcomeSub}>اختار المهنة والخدمة والفني المناسب هيجيلك</Text></View>
-      {servicesLoading ? <ActivityIndicator color={COLORS.navy} /> : <>
-        <Text style={styles.fieldLabelPremium}>① اختار المهنة الرئيسية</Text>
+      {clientTab === 'new' ? <><View style={styles.welcomeCard}><Text style={styles.welcomeTitle}>اطلب خدمتك الآن 🚀</Text><Text style={styles.welcomeSub}>اختار خدمة أو أكثر وحدد الكمية المطلوبة</Text></View>
+      {servicesLoading ? <ActivityIndicator color={COLORS.navy} /> : servicesError ? <View style={styles.formCard}><Text style={styles.detail}>{servicesError}</Text><Button title="إعادة تحميل الخدمات" secondary onPress={() => setReloadKey(value => value + 1)} /></View> : <View style={styles.formCard}>
+        <Text style={styles.fieldLabelPremium}>اختار خدمة أو أكثر</Text>
         <View style={styles.serviceTilesPremium}>
-          {categories.map(category => { const technicianCount = form.area ? Number(category.technicianCountByArea?.[form.area] || 0) : Number(category.technicianCount || 0); return <TouchableOpacity key={category.label} onPress={() => { setSelected(category); updateForm('service', ''); setServicePickerOpen(false); setSubservicePickerOpen(false); requestAnimationFrame(() => clientScrollRef.current?.scrollTo({ y: Math.max(0, clientServiceDetailYRef.current - 24), animated: true })); }} style={[styles.serviceTilePremium, selected?.label === category.label && styles.serviceTilePremiumSelected]}>
-            <View style={[styles.serviceIconCircle, selected?.label === category.label && styles.serviceIconCircleSelected]}><Text style={styles.serviceTileIcon}>{category.emoji || '🛠️'}</Text></View>
-            <Text style={[styles.serviceTileLabelPremium, selected?.label === category.label && styles.serviceTileLabelPremiumSelected]}>{category.label}</Text>
-            <Text style={styles.detailSmall}>{technicianCount} فنيين {form.area ? 'في المنطقة' : 'مسجلين'}</Text>
-          </TouchableOpacity>; })}
+          {categories.flatMap(category => (category.services || []).map(service => {
+            const quantity = Number((form.services || []).find(item => item.service === service)?.quantity || 0);
+            const pricing = category.servicePricingByName?.[service] || {};
+            const priceLabel = pricing.pricingType === 'fixed' ? 'أجرة الوحدة: ' + pricing.priceMin + ' جنيه' : pricing.pricingType === 'range' ? 'أجرة الوحدة: من ' + pricing.priceMin + ' إلى ' + pricing.priceMax + ' جنيه' : 'السعر يحدد بعد المعاينة';
+            const updateQuantity = delta => {
+              const current = Array.isArray(form.services) ? form.services : [];
+              const nextQuantity = Math.max(0, Math.min(100, quantity + delta));
+              const next = current.filter(item => item.service !== service);
+              if (nextQuantity > 0) next.push({ service, quantity: nextQuantity });
+              updateForm('services', next);
+              if (!form.service && nextQuantity > 0) updateForm('service', service);
+            };
+            return <View key={service} style={[styles.serviceTilePremium, styles.detailTilePremium, quantity > 0 && styles.serviceTilePremiumSelected]}>
+              <View style={[styles.serviceIconCircleSmall, quantity > 0 && styles.serviceIconCircleSelected]}><Text style={styles.serviceTileIconSmall}>{getServiceEmoji(service)}</Text></View>
+              <Text style={[styles.serviceTileLabelPremiumSmall, quantity > 0 && styles.serviceTileLabelPremiumSelected]}>{service}</Text>
+              <Text style={styles.detailSmall}>{priceLabel}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 18, marginTop: 10 }}>
+                <TouchableOpacity onPress={() => updateQuantity(-1)} style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: '#E8EDFF', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#102A9B', fontSize: 22, fontWeight: '900' }}>−</Text></TouchableOpacity>
+                <Text style={{ minWidth: 20, textAlign: 'center', fontSize: 16, fontWeight: '900', color: '#102A9B' }}>{quantity}</Text>
+                <TouchableOpacity onPress={() => updateQuantity(1)} style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: '#102A9B', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#FFF', fontSize: 22, fontWeight: '900' }}>+</Text></TouchableOpacity>
+              </View>
+            </View>;
+          }))}
         </View>
-        {selected ? <View onLayout={event => { clientServiceDetailYRef.current = event.nativeEvent.layout.y; }}>
-          <Text style={styles.fieldLabelPremium}>② اختار الخدمة التفصيلية</Text>
-          <View style={styles.serviceTilesPremium}>
-            {(selected.services || []).map(service => { const serviceCount = form.area ? Number(selected.serviceTechnicianCountsByArea?.[service]?.[form.area] || 0) : Number(selected.serviceTechnicianCounts?.[service] || 0); const pricing = selected.servicePricingByName?.[service] || {}; const priceLabel = pricing.pricingType === 'fixed' ? 'أجرة الخدمة: ' + pricing.priceMin + ' جنيه' : pricing.pricingType === 'range' ? 'أجرة الخدمة: من ' + pricing.priceMin + ' إلى ' + pricing.priceMax + ' جنيه' : 'السعر يحدد بعد المعاينة'; return <TouchableOpacity key={service} onPress={() => { updateForm('service', service); setSubservicePickerOpen(false); requestAnimationFrame(() => { clientScrollRef.current?.scrollTo({ y: Math.max(0, clientFormYRef.current - 16), animated: true }); setTimeout(() => clientAreaInputRef.current?.focus(), 280); }); }} style={[styles.serviceTilePremium, styles.detailTilePremium, form.service === service && styles.serviceTilePremiumSelected]}>
-              <View style={[styles.serviceIconCircleSmall, form.service === service && styles.serviceIconCircleSelected]}><Text style={styles.serviceTileIconSmall}>{getServiceEmoji(service)}</Text></View>
-              <Text style={[styles.serviceTileLabelPremiumSmall, form.service === service && styles.serviceTileLabelPremiumSelected]}>{service}</Text>
-              <Text style={styles.detailSmall}>{serviceCount} فنيين {form.area ? 'في المنطقة' : 'مسجلين'}</Text><Text style={[styles.detailSmall,{color:'#102A9B',fontWeight:'900',marginTop:4}]}>{priceLabel}</Text>{pricing.pricingNote ? <Text style={styles.detailSmall}>{pricing.pricingNote}</Text> : null}
-            </TouchableOpacity>; })}
-          </View>
-        </View> : null}
+        <Text style={styles.detail}>الخدمات المختارة: {(form.services || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)} وحدة — كلها في طلب واحد لفني مؤهل لتنفيذها جميعًا.</Text>
+      </View>}
         <View onLayout={event => { clientFormYRef.current = event.nativeEvent.layout.y; }} style={styles.formCard}><AreaPicker label="المنطقة أو الحي *" options={areas} value={form.area} onChange={value => updateForm('area', value)} multiple={false} inputRef={clientAreaInputRef} technicianCounts={areaTechnicianCounts} />
         {form.area ? <Field inputRef={clientAddressInputRef} label="العنوان بالتفصيل *" value={form.address} onChangeText={v => updateForm('address', v)} placeholder="الشارع ورقم العقار وأقرب علامة مميزة" returnKeyType="next" returnKeyLabel="التالي" onSubmitEditing={() => clientDescriptionInputRef.current?.focus()} blurOnSubmit={false} /> : null}
         <View style={{ marginBottom: 14, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#D5DDFE', backgroundColor: '#F7F8FF', gap: 10 }}>
