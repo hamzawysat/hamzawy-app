@@ -18,15 +18,15 @@ const METHODS = [
 function transactionLabel(type) {
   return ({
     client_topup: 'شحن محفظة',
-    client_admin_adjustment: 'إضافة رصيد من الإدارة',
-    client_admin_deduction: 'خصم رصيد من الإدارة',
-    client_admin_settlement: 'تسوية رصيد من الإدارة',
+    client_admin_adjustment: 'إضافة رصيد إلى محفظتك',
+    client_admin_deduction: 'خصم من رصيد محفظتك',
+    client_admin_settlement: 'تعديل رصيد محفظتك',
     client_service_payment: 'دفع خدمة',
     client_subscription_payment: 'شراء أو تجديد اشتراك',
     client_refund: 'استرداد مبلغ',
-    client_escrow_hold: 'حجز مبلغ لطلب',
-    client_escrow_release: 'تحرير مبلغ',
-    technician_settlement: 'تسوية مستحقات',
+    client_escrow_hold: 'مبلغ محجوز لطلبك',
+    client_escrow_release: 'إرجاع مبلغ محجوز إلى رصيدك',
+    technician_settlement: 'تحويل المبلغ للفني',
     referral_reward: 'مكافأة دعوة'
   })[type] || 'حركة مالية';
 }
@@ -120,7 +120,7 @@ export default function ClientWalletScreen({ session, onBalanceChange, darkMode 
     finally { setSubmitting(false); }
   };
 
-  const tabs = [{ id: 'topup', label: tr('شحن المحفظة','Top up wallet') }, { id: 'requests', label: tr('طلبات الشحن','Top-up requests') }, { id: 'transactions', label: tr('سجل العمليات','Transactions') }];
+  const tabs = [{ id: 'topup', label: tr('شحن المحفظة','Top up wallet') }, { id: 'requests', label: tr('طلبات الشحن','Top-up requests') }, { id: 'transactions', label: tr('سجل حركات المحفظة','Transactions') }];
 
   return (
     <View style={{ padding: 14, paddingBottom: 30, backgroundColor: pageBackground }}>
@@ -129,7 +129,7 @@ export default function ClientWalletScreen({ session, onBalanceChange, darkMode 
         <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '800', marginTop: 8 }}>{tr('رصيد محفظتك','Your wallet balance')}</Text>
         <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '900', marginTop: 6 }}>{wallet.balance.toLocaleString(language === 'en' ? 'en-GB' : 'ar-EG')} جنيه</Text>
         <Text style={{ color: '#E5F1FB', fontSize: 11, marginTop: 8, lineHeight: 19 }}>{tr('تقدر تدفع قيمة الخدمة من محفظتك بعد تعيين الفني، وتشترك في الباقات وتجددها مباشرة من رصيدك.','Pay for services, subscribe to plans, and renew directly from your wallet balance.')}</Text>
-        <Button title={loading ? 'جاري التحديث...' : 'تحديث الرصيد والسجل'} secondary onPress={load} disabled={loading} />
+        <Button title={loading ? 'جاري التحديث...' : 'تحديث رصيد المحفظة والسجل'} secondary onPress={load} disabled={loading} />
       </View>
       {wallet.frozen ? <View style={[styles.dataCard, dark && { backgroundColor: '#202838', borderColor: '#344155' }]}><Text style={styles.errorText}>{tr('المحفظة مجمدة مؤقتًا. لا يمكن إرسال طلب شحن جديد حاليًا.','Your wallet is temporarily frozen. New top-up requests are unavailable.')}</Text></View> : null}
       <View style={{ flexDirection: 'row', gap: 6, marginVertical: 12 }}>
@@ -153,7 +153,7 @@ export default function ClientWalletScreen({ session, onBalanceChange, darkMode 
             <Text style={{ fontSize: 11, fontWeight: '800', color: COLORS.text }}>{item.label}</Text>
           </TouchableOpacity>)}
         </View>
-        <Field label={tr('رقم العملية المرجعي (اختياري)','Transaction reference (optional)')} value={reference} onChangeText={setReference} />
+        <Field label={tr('رقم التحويل (اختياري)','Transaction reference (optional)')} value={reference} onChangeText={setReference} />
         <View style={styles.walletNotice}>
           <Text style={styles.walletNoticeTitle}>{tr('⚠️ تنويه بخصوص التحويلات','⚠️ Transfer notice')}</Text>
           <Text style={styles.walletNoticeText}>{tr('نقبل التحويل من محفظة إلكترونية إلى محفظة إلكترونية، أو من إنستا باي إلى محفظة إلكترونية فقط.','We accept wallet-to-wallet transfers or InstaPay-to-wallet transfers only.')}</Text>
