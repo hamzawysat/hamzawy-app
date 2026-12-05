@@ -1302,3 +1302,5 @@ test('client service request shows clear prices, live quantity calculator, and s
   assert.match(client, /خدمة — سيتم تجميعها في طلب واحد/);
   assert.doesNotMatch(client, /وحدة — كلها في طلب واحد لفني مؤهل/);
 });
+
+assert.ok(clientDashboard.includes('عدد الخدمات المختارة:'), 'client request should label the count as selected services');
