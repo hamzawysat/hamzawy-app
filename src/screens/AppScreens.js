@@ -1100,8 +1100,34 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
         setLoginLoading(false);
         return;
       }
-      const orderBody = { clientName: String(session.user?.name || form.name || '').trim(), phone: String(session.user?.phone || form.phone || '').trim(), service: form.service, area: form.area.trim(), address: form.address.trim(), description, ...(form.voiceRecordingData ? { voiceRecordingData: form.voiceRecordingData } : {}), budget: '' };
-      const result = await api('/orders', { method: 'POST', token: session.token, body: orderBody });
+      const serviceCategory = categories.find(category => (category.services || []).includes(form.service));
+      const servicePricing = serviceCategory?.servicePricingByName?.[form.service] || {};
+      const isFixedPrice = servicePricing.pricingType === 'fixed';
+      const paymentMethod = isFixedPrice ? String(form.paymentMethod || '') : '';
+      if (isFixedPrice && !['wallet', 'cash'].includes(paymentMethod)) {
+        Alert.alert('طريقة الدفع مطلوبة', 'اختار محفظة ساتڤيو أو الدفع كاش بعد انتهاء الخدمة.');
+        setLoginLoading(false);
+        return;
+      }
+      const orderBody = { clientName: String(session.user?.name || form.name || '').trim(), phone: String(session.user?.phone || form.phone || '').trim(), service: form.service, area: form.area.trim(), address: form.address.trim(), description, ...(form.voiceRecordingData ? { voiceRecordingData: form.voiceRecordingData } : {}), ...(isFixedPrice ? { paymentMethod } : {}), budget: '' };
+      let result;
+      try {
+        result = await api('/orders', { method: 'POST', token: session.token, body: orderBody });
+      } catch (error) {
+        if (!isFixedPrice || paymentMethod !== 'wallet' || error.data?.code !== 'CLIENT_WALLET_INSUFFICIENT_FOR_FIXED_ORDER') throw error;
+        const chooseCash = await new Promise(resolve => Alert.alert(
+          'رصيد المحفظة غير كافٍ',
+          error.message || 'رصيد محفظة ساتڤيو لا يغطي السعر الثابت. يمكنك اختيار الدفع كاش.',
+          [
+            { text: 'رجوع', style: 'cancel', onPress: () => resolve(false) },
+            { text: 'اختيار كاش', onPress: () => resolve(true) }
+          ],
+          { cancelable: false }
+        ));
+        if (!chooseCash) throw error;
+        setForm(current => ({ ...current, paymentMethod: 'cash' }));
+        result = await api('/orders', { method: 'POST', token: session.token, body: { ...orderBody, paymentMethod: 'cash' } });
+      }
       setClientData(current => ({ ...current, sn: result.sn || result.order?.sn || '', clientToken: result.clientToken || '' }));
       setClientTab('current');
       setForm(current => ({ ...current, area: '', address: '', description: '', voiceRecordingData: '', budget: '' }));
