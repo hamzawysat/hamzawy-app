@@ -263,7 +263,7 @@ export function ClientDashboard({ context }) {
           {categories.flatMap(category => (category.services || []).map(service => {
             const quantity = Number((form.services || []).find(item => item.service === service)?.quantity || 0);
             const pricing = category.servicePricingByName?.[service] || {};
-            const priceLabel = pricing.pricingType === 'fixed' ? 'تكلفة الخدمة: ' + pricing.priceMin + ' جنيه' : pricing.pricingType === 'range' ? 'تكلفة الخدمة: من ' + pricing.priceMin + ' إلى ' + pricing.priceMax + ' جنيه' : 'السعر يحدد بعد المعاينة';
+            const priceLabel = pricing.pricingType === 'fixed' ? 'تكلفة الخدمة: ' + pricing.priceMin + ' جنيه' : pricing.pricingType === 'range' ? 'تكلفة الخدمة: من ' + pricing.priceMin + ' إلى ' + pricing.priceMax + ' جنيه' : 'تتحدد تكلفة الخدمة بعد المعاينة';
             const updateQuantity = delta => {
               const current = Array.isArray(form.services) ? form.services : [];
               const nextQuantity = Math.max(0, Math.min(100, quantity + delta));
