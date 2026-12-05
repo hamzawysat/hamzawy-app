@@ -581,6 +581,14 @@ test('navigation and push registration are isolated in dedicated hooks', () => {
 
 
  
+test('client quick actions use clear names for previous orders and support', () => {
+  const client = fs.readFileSync(path.join(root, 'src/screens/client/ClientDashboard.js'), 'utf8');
+  assert.ok(client.includes("{label:'طلباتي السابقة',icon:'📋',run:()=>setClientTab('previous')}"));
+  assert.ok(client.includes("{label:'تواصل مع الدعم',icon:'🎧',run:()=>setScreen('support')}"));
+  assert.doesNotMatch(client, /label:'التقارير'/);
+  assert.doesNotMatch(client, /label:'طلب دعم فني'/);
+});
+
 test('area search normalizes Arabic alif variants and strips diacritics and invisible marks', () => {
   const helpers = fs.readFileSync(path.join(root, 'src/utils/area-helpers.js'), 'utf8');
   assert.match(helpers, /\[أإآٱ\]\/g/);
