@@ -1270,7 +1270,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
     };
     Alert.alert('اختيار طريقة الدفع', `بعد قبول عرض ${offer.fanniName || offer.technicianName || 'الفني'} بسعر ${offer.price ?? '—'} جنيه، اختر طريقة الدفع للطلب بالكامل:`, [
       { text: 'رجوع', style: 'cancel' },
-      { text: 'محفظة حمزاوي سات', onPress: () => submitAcceptance('wallet') },
+      { text: 'محفظة ساتڤيو', onPress: () => submitAcceptance('wallet') },
       { text: 'كاش بعد انتهاء الخدمة', onPress: () => submitAcceptance('cash') }
     ]);
   }
