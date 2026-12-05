@@ -153,7 +153,7 @@ export default function ClientWalletScreen({ session, onBalanceChange, darkMode 
             <Text style={{ fontSize: 11, fontWeight: '800', color: COLORS.text }}>{item.label}</Text>
           </TouchableOpacity>)}
         </View>
-        <Field label={tr('رقم التحويل (اختياري)','Transaction reference (optional)')} value={reference} onChangeText={setReference} />
+        <Field label={tr('رقم التحويل (اختياري)','Transfer reference (optional)')} value={reference} onChangeText={setReference} />
         <View style={styles.walletNotice}>
           <Text style={styles.walletNoticeTitle}>{tr('⚠️ تنويه بخصوص التحويلات','⚠️ Transfer notice')}</Text>
           <Text style={styles.walletNoticeText}>{tr('نقبل التحويل من محفظة إلكترونية إلى محفظة إلكترونية، أو من إنستا باي إلى محفظة إلكترونية فقط.','We accept wallet-to-wallet transfers or InstaPay-to-wallet transfers only.')}</Text>
