@@ -117,7 +117,8 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
     if (Number.isFinite(required) && Number.isFinite(balance) && required > balance) {
       return (error.message || 'رصيد المحفظة غير كافٍ لهذا الطلب.') + '\nقيمة الطلب: ' + moneyLabel(required) + '\nرصيدك الحالي: ' + moneyLabel(balance) + '\nالمبلغ المطلوب شحنه: ' + moneyLabel(required - balance) + '\nيمكنك شحن المحفظة أو اختيار الدفع عند الاستلام لإكمال الشراء.';
     }
-    return walletPaymentPrompt(error) + '\nيمكنك اختيار الدفع عند الاستلام أو شحن المحفظة ثم إعادة المحاولة.';
+    if (String(error.message || '').includes('مجمدة')) return error.message + '\nمحفظتك مجمدة حاليًا؛ اختر الدفع عند الاستلام أو تواصل مع الدعم لإعادة تفعيلها.';
+    return (error.message || 'رصيد المحفظة غير كافٍ.') + '\nيمكنك اختيار الدفع عند الاستلام أو شحن المحفظة ثم إعادة المحاولة.';
   };
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -209,7 +210,7 @@ export default function StoreScreen({ role, session, walletBalance, onWalletBala
       body: {
         productId: String(selected._id),
         quantity: qty,
-        expectedPrice: Number(selected.price || 0),
+        ...(!isSubscription ? { expectedPrice: Number(selected.price || 0) } : {}),
         note: String(note || '').trim().slice(0, 500),
         ...(isSubscription ? {} : { paymentMethod: method }),
         idempotencyKey: key
