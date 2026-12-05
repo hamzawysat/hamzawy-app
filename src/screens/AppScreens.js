@@ -1099,7 +1099,8 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
       }
       const isFixedPrice = requestedServices.every(item => {
         const category = categories.find(category => (category.services || []).includes(item.service));
-        return category?.servicePricingByName?.[item.service]?.pricingType === 'fixed';
+        const servicePricing = category?.servicePricingByName?.[item.service] || {};
+        return servicePricing.pricingType === 'fixed';
       });
       const paymentMethod = String(form.paymentMethod || '');
       if (!['wallet', 'cash'].includes(paymentMethod)) {
