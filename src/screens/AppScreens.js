@@ -1100,8 +1100,34 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
         setLoginLoading(false);
         return;
       }
-      const orderBody = { clientName: String(session.user?.name || form.name || '').trim(), phone: String(session.user?.phone || form.phone || '').trim(), service: form.service, area: form.area.trim(), address: form.address.trim(), description, ...(form.voiceRecordingData ? { voiceRecordingData: form.voiceRecordingData } : {}), budget: '' };
-      const result = await api('/orders', { method: 'POST', token: session.token, body: orderBody });
+      const serviceCategory = categories.find(category => (category.services || []).includes(form.service));
+      const servicePricing = serviceCategory?.servicePricingByName?.[form.service] || {};
+      const isFixedPrice = servicePricing.pricingType === 'fixed';
+      const paymentMethod = String(form.paymentMethod || '');
+      if (!['wallet', 'cash'].includes(paymentMethod)) {
+        Alert.alert('طريقة الدفع مطلوبة', 'اختار محفظة ساتڤيو أو الدفع كاش بعد انتهاء الخدمة.');
+        setLoginLoading(false);
+        return;
+      }
+      const orderBody = { clientName: String(session.user?.name || form.name || '').trim(), phone: String(session.user?.phone || form.phone || '').trim(), service: form.service, area: form.area.trim(), address: form.address.trim(), description, ...(form.voiceRecordingData ? { voiceRecordingData: form.voiceRecordingData } : {}), paymentMethod, budget: '' };
+      let result;
+      try {
+        result = await api('/orders', { method: 'POST', token: session.token, body: orderBody });
+      } catch (error) {
+        if (!isFixedPrice || paymentMethod !== 'wallet' || error.data?.code !== 'CLIENT_WALLET_INSUFFICIENT_FOR_FIXED_ORDER') throw error;
+        const chooseCash = await new Promise(resolve => Alert.alert(
+          'رصيد المحفظة غير كافٍ',
+          error.message || 'رصيد محفظة ساتڤيو لا يغطي السعر الثابت. يمكنك اختيار الدفع كاش.',
+          [
+            { text: 'رجوع', style: 'cancel', onPress: () => resolve(false) },
+            { text: 'اختيار كاش', onPress: () => resolve(true) }
+          ],
+          { cancelable: false }
+        ));
+        if (!chooseCash) throw error;
+        setForm(current => ({ ...current, paymentMethod: 'cash' }));
+        result = await api('/orders', { method: 'POST', token: session.token, body: { ...orderBody, paymentMethod: 'cash' } });
+      }
       setClientData(current => ({ ...current, sn: result.sn || result.order?.sn || '', clientToken: result.clientToken || '' }));
       setClientTab('current');
       setForm(current => ({ ...current, area: '', address: '', description: '', voiceRecordingData: '', budget: '' }));
@@ -1136,11 +1162,33 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
 
   function sendOffer(order) {
     if (!order || typeof order !== 'object' || !getOrderSN(order)) {
-      Alert.alert('تعذر تقديم العرض', 'بيانات الطلب غير مكتملة. حدّث الفرص وحاول مرة أخرى.');
+      Alert.alert('تعذر تقديم الطلب', 'بيانات الطلب غير مكتملة. حدّث الفرص وحاول مرة أخرى.');
       return;
     }
-    const fixedPrice = order.servicePricingType === 'fixed' && Number.isFinite(Number(order.servicePriceMin)) ? String(order.servicePriceMin) : '';
-    setOfferDraft({ order, price: fixedPrice, message: 'أستطيع تنفيذ الخدمة المطلوبة.' });
+    if (order.servicePricingType === 'fixed') {
+      const sn = getOrderSN(order);
+      const price = Number(order.servicePriceMin);
+      if (!Number.isFinite(price) || price <= 0 || Number(order.servicePriceMax) !== price) {
+        Alert.alert('السعر غير صالح', 'السعر الثابت لهذا الطلب غير مضبوط. راجع الإدارة.');
+        return;
+      }
+      Alert.alert('قبول طلب بسعر ثابت', 'السعر المحدد من ساتڤيو: ' + price + ' جنيه لأجرة الخدمة. هل تريد قبول الطلب وإسناده إليك؟', [
+        { text: 'رجوع', style: 'cancel' },
+        { text: 'قبول الطلب', onPress: async () => {
+          try {
+            const result = await api('/orders/' + encodeURIComponent(sn) + '/direct-accept', { method: 'POST', token: session.token, body: {} });
+            Alert.alert('تم قبول الطلب', result.message || 'تم إسناد الطلب إليك وخصم عمولة المنصة.');
+            setTechData(current => ({ ...current, tab: 'currentJobs' }));
+            setReloadKey(value => value + 1);
+          } catch (error) {
+            Alert.alert('تعذر قبول الطلب', error.message || 'ربما قبله فني آخر أو لا يستوفي حسابك شروط القبول.');
+            setReloadKey(value => value + 1);
+          }
+        } }
+      ]);
+      return;
+    }
+    setOfferDraft({ order, price: '', message: 'أستطيع تنفيذ الخدمة المطلوبة.' });
   }
 
   async function submitOffer() {
@@ -1220,9 +1268,15 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
         Alert.alert('تعذر قبول العرض', err.message || 'حاول مرة أخرى.');
       }
     };
-    Alert.alert('اختيار طريقة الدفع', `بعد قبول عرض ${offer.fanniName || offer.technicianName || 'الفني'} بسعر ${offer.price ?? '—'} جنيه، اختر طريقة الدفع للطلب بالكامل:`, [
+    const savedPaymentMethod = String(order?.paymentMethod || '').trim();
+    if (savedPaymentMethod === 'wallet' || savedPaymentMethod === 'cash') {
+      submitAcceptance(savedPaymentMethod);
+      return;
+    }
+    // Legacy orders created before payment selection was moved to order creation.
+    Alert.alert('اختيار طريقة الدفع', `الطلب القديم لا يحتوي على طريقة دفع محفوظة. بعد قبول عرض ${offer.fanniName || offer.technicianName || 'الفني'} بسعر ${offer.price ?? '—'} جنيه، اختر طريقة الدفع:`, [
       { text: 'رجوع', style: 'cancel' },
-      { text: 'محفظة حمزاوي سات', onPress: () => submitAcceptance('wallet') },
+      { text: 'محفظة ساتڤيو', onPress: () => submitAcceptance('wallet') },
       { text: 'كاش بعد انتهاء الخدمة', onPress: () => submitAcceptance('cash') }
     ]);
   }
