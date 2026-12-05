@@ -12,6 +12,9 @@ const technicianDashboard = read('src/screens/technician/TechnicianDashboard.js'
 test('fixed-price client orders submit a payment choice and offer a cash fallback', () => {
   assert.match(appState, /paymentMethod: 'cash'/);
   assert.match(appScreens, /servicePricing\.pricingType === 'fixed'/);
+  assert.match(appScreens, /const paymentMethod = String\(form\.paymentMethod/);
+  assert.match(appScreens, /savedPaymentMethod = String\(order\?\.paymentMethod/);
+  assert.match(clientDashboard, /<View style=\{\{ marginBottom: 14, padding: 14/);
   assert.match(appScreens, /CLIENT_WALLET_INSUFFICIENT_FOR_FIXED_ORDER/);
   assert.match(appScreens, /paymentMethod: 'cash'/);
   assert.match(clientDashboard, /طريقة الدفع \*/);
