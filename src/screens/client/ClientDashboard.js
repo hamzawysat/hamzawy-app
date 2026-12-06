@@ -280,7 +280,7 @@ export function ClientDashboard({ context }) {
           {categories.flatMap(category => (category.services || []).map(service => {
             const quantity = Number((form.services || []).find(item => item.service === service)?.quantity || 0);
             const pricing = category.servicePricingByName?.[service] || {};
-            const priceLabel = pricing.pricingType === 'fixed' ? 'أجرة الوحدة: ' + pricing.priceMin + ' جنيه' : pricing.pricingType === 'range' ? 'أجرة الوحدة: من ' + pricing.priceMin + ' إلى ' + pricing.priceMax + ' جنيه' : 'السعر يحدد بعد المعاينة';
+            const priceLabel = pricing.pricingType === 'fixed' ? 'تكلفة الخدمة: ' + pricing.priceMin + ' جنيه' : pricing.pricingType === 'range' ? 'تكلفة الخدمة: من ' + pricing.priceMin + ' إلى ' + pricing.priceMax + ' جنيه' : 'تتحدد تكلفة الخدمة بعد المعاينة';
             const updateQuantity = delta => {
               const current = Array.isArray(form.services) ? form.services : [];
               const nextQuantity = Math.max(0, Math.min(100, quantity + delta));
@@ -321,7 +321,7 @@ export function ClientDashboard({ context }) {
         </View>
                 <VoiceRecorder value={form.voiceRecordingData} onChange={value => updateForm('voiceRecordingData', value)} disabled={loginLoading} />
         <Field inputRef={clientDescriptionInputRef} label="تفاصيل الشغل المطلوبة (اكتب وصفًا أو سجّل صوتيًا)" value={form.description} onChangeText={v => updateForm('description', v)} multiline placeholder="اكتب تفاصيل الخدمة اللي محتاجها" returnKeyType="go" returnKeyLabel="إرسال الطلب" onSubmitEditing={createOrder} blurOnSubmit />
-        <Text style={styles.detail}>السعر المعروض هو أجرة الخدمة فقط، وأي خامات لازمة سيتم توضيح تكلفتها لك وموافقتك عليها قبل استخدامها.</Text>
+        <Text style={styles.detail}>التكلفة المعروضة هي تكلفة الخدمة فقط، وأي خامات لازمة سيتم توضيح تكلفتها لك وموافقتك عليها قبل استخدامها.</Text>
         <Button title={loginLoading ? 'جاري إرسال الطلب...' : '🚀 إرسال طلب الخدمة'} onPress={createOrder} disabled={loginLoading} /></View>
       </> : null}
       {clientData.sn ? <View style={styles.codeRowPremium}><Text selectable style={styles.successText}>كود الطلب: {clientData.sn}</Text><Button title="نسخ" secondary onPress={() => copyOrderCode(clientData.sn)} /></View> : null}
@@ -370,7 +370,7 @@ export function ClientDashboard({ context }) {
       {clientTab === 'new' && !referralPageOpen ? <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', bottom: 72, left: 12, right: 12, zIndex: 40, elevation: 14, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 15, borderWidth: 2, borderColor: '#2E7CF6', backgroundColor: context.appDarkMode ? '#17243A' : '#EEF3FF', gap: 2 }}>
         <Text style={{ color: context.appDarkMode ? '#DCE7FF' : '#234DB5', fontSize: 11, fontWeight: '900', textAlign: 'right' }}>حاسبة تكلفة الخدمات</Text>
         <Text style={{ color: context.appDarkMode ? '#FFFFFF' : '#102A9B', fontSize: 19, fontWeight: '900', textAlign: 'right' }}>
-          {clientPriceSummary.unknown > 0 ? (clientPriceSummary.min === clientPriceSummary.max ? 'الإجمالي المعروف: ' + clientPriceSummary.min.toLocaleString('ar-EG') : 'المعروف من ' + clientPriceSummary.min.toLocaleString('ar-EG') + ' إلى ' + clientPriceSummary.max.toLocaleString('ar-EG')) + ' جنيه' : clientPriceSummary.units > 0 ? clientPriceSummary.min.toLocaleString('ar-EG') + ' جنيه' : '0 جنيه'}
+          {clientPriceSummary.unknown > 0 ? (clientPriceSummary.min === clientPriceSummary.max ? 'الإجمالي المعروف: ' + clientPriceSummary.min.toLocaleString('ar-EG') : 'الإجمالي المعروف من ' + clientPriceSummary.min.toLocaleString('ar-EG') + ' إلى ' + clientPriceSummary.max.toLocaleString('ar-EG')) + ' جنيه' : clientPriceSummary.units > 0 ? (clientPriceSummary.min === clientPriceSummary.max ? clientPriceSummary.min.toLocaleString('ar-EG') + ' جنيه' : 'من ' + clientPriceSummary.min.toLocaleString('ar-EG') + ' إلى ' + clientPriceSummary.max.toLocaleString('ar-EG') + ' جنيه') : '0 جنيه'}
         </Text>
         {clientPriceSummary.unknown > 0 ? <Text style={{ color: context.appDarkMode ? '#FDE68A' : '#8A5A00', fontSize: 10, fontWeight: '800', textAlign: 'right' }}>{clientPriceSummary.unknown} وحدة سعرها يتحدد بعد المعاينة وغير داخلة في الإجمالي.</Text> : null}
       </View> : null}
