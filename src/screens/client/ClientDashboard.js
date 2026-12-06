@@ -280,7 +280,7 @@ export function ClientDashboard({ context }) {
           {categories.flatMap(category => (category.services || []).map(service => {
             const quantity = Number((form.services || []).find(item => item.service === service)?.quantity || 0);
             const pricing = category.servicePricingByName?.[service] || {};
-            const priceLabel = pricing.pricingType === 'fixed' ? 'أجرة الوحدة: ' + pricing.priceMin + ' جنيه' : pricing.pricingType === 'range' ? 'أجرة الوحدة: من ' + pricing.priceMin + ' إلى ' + pricing.priceMax + ' جنيه' : 'السعر يحدد بعد المعاينة';
+            const priceLabel = pricing.pricingType === 'fixed' ? 'تكلفة الخدمة: ' + pricing.priceMin + ' جنيه' : pricing.pricingType === 'range' ? 'تكلفة الخدمة: من ' + pricing.priceMin + ' إلى ' + pricing.priceMax + ' جنيه' : 'تتحدد تكلفة الخدمة بعد المعاينة';
             const updateQuantity = delta => {
               const current = Array.isArray(form.services) ? form.services : [];
               const nextQuantity = Math.max(0, Math.min(100, quantity + delta));
@@ -321,7 +321,7 @@ export function ClientDashboard({ context }) {
         </View>
                 <VoiceRecorder value={form.voiceRecordingData} onChange={value => updateForm('voiceRecordingData', value)} disabled={loginLoading} />
         <Field inputRef={clientDescriptionInputRef} label="تفاصيل الشغل المطلوبة (اكتب وصفًا أو سجّل صوتيًا)" value={form.description} onChangeText={v => updateForm('description', v)} multiline placeholder="اكتب تفاصيل الخدمة اللي محتاجها" returnKeyType="go" returnKeyLabel="إرسال الطلب" onSubmitEditing={createOrder} blurOnSubmit />
-        <Text style={styles.detail}>السعر المعروض هو أجرة الخدمة فقط، وأي خامات لازمة سيتم توضيح تكلفتها لك وموافقتك عليها قبل استخدامها.</Text>
+        <Text style={styles.detail}>التكلفة المعروضة هي تكلفة الخدمة فقط، وأي خامات لازمة سيتم توضيح تكلفتها لك وموافقتك عليها قبل استخدامها.</Text>
         <Button title={loginLoading ? 'جاري إرسال الطلب...' : '🚀 إرسال طلب الخدمة'} onPress={createOrder} disabled={loginLoading} /></View>
       </> : null}
       {clientData.sn ? <View style={styles.codeRowPremium}><Text selectable style={styles.successText}>كود الطلب: {clientData.sn}</Text><Button title="نسخ" secondary onPress={() => copyOrderCode(clientData.sn)} /></View> : null}
