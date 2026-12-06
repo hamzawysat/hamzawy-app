@@ -17,3 +17,18 @@ test('new client service request uses the unified service cost wording', () => {
   assert.doesNotMatch(labelExpression, /أجرة الوحدة|تكلفة الوحدة/, 'old per-unit wording must not return');
   assert.match(source, /التكلفة المعروضة هي تكلفة الخدمة فقط/, 'the explanatory note must use the same wording');
 });
+
+test('multi-service total displays both bounds for ranged service prices', () => {
+  const summaryStart = source.indexOf('const clientPriceSummary = useMemo');
+  assert.notEqual(summaryStart, -1, 'the multi-service price summary must exist');
+  const summaryEnd = source.indexOf('const changeFixedOrderToCash', summaryStart);
+  const summaryLogic = source.slice(summaryStart, summaryEnd);
+  assert.match(summaryLogic, /summary\.min \+= min \* quantity; summary\.max \+= max \* quantity/, 'range totals must accumulate minimum and maximum separately');
+  const displayStart = source.indexOf('{clientPriceSummary.unknown > 0 ?');
+  assert.notEqual(displayStart, -1, 'the total display expression must exist');
+  const displayEnd = source.indexOf('</Text>', displayStart);
+  const display = source.slice(displayStart, displayEnd);
+  assert.match(display, /clientPriceSummary\.max\.toLocaleString/, 'the displayed total must include the maximum');
+  assert.match(display, /clientPriceSummary\.min === clientPriceSummary\.max/, 'fixed prices must remain a single amount');
+  assert.match(display, /من .* إلى /, 'a ranged total must be presented as a range');
+});
