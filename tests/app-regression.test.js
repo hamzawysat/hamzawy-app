@@ -1219,12 +1219,13 @@ test('technician referral claims are captured from app deep links or the downloa
 
 
 
-test('technician referral claim is persisted on app startup and awaited before the first registration request', () => {
+test('technician referral claim is persisted and captured only in the registration flow before the first registration request', () => {
   const screens = fs.readFileSync(path.join(root, 'src/screens/AppScreens.js'), 'utf8');
   assert.match(screens, /TECHNICIAN_REFERRAL_CLAIM_STORAGE_KEY/);
   assert.match(screens, /SecureStore\.getItemAsync\(TECHNICIAN_REFERRAL_CLAIM_STORAGE_KEY\)/);
   assert.match(screens, /SecureStore\.setItemAsync\(TECHNICIAN_REFERRAL_CLAIM_STORAGE_KEY, token\)/);
-  assert.match(screens, /useEffect\(\(\) => \{\s*void captureReferralClaim\(\);/);
+  assert.match(screens, /if \(screen === 'technicianRegister'\)[\s\S]*?captureReferralClaim\(\)/);
+  assert.doesNotMatch(screens, /useEffect\(\(\) => \{\s*void captureReferralClaim\(\);/);
   const registerStart = screens.indexOf('async function registerTechnician()');
   const registerEnd = screens.indexOf('async function createOrder()', registerStart);
   const registration = screens.slice(registerStart, registerEnd);
@@ -1235,7 +1236,7 @@ test('technician referral claim is persisted on app startup and awaited before t
 });
 
 
-test('client referral codes are captured from the first-launch clipboard and persisted independently from technician claims', () => {
+test('client referral codes are captured only in the registration flow and persisted independently from technician claims', () => {
   const screens = fs.readFileSync(path.join(root, 'src/screens/AppScreens.js'), 'utf8');
   assert.match(screens, /CLIENT_REFERRAL_CODE_STORAGE_KEY/);
   assert.match(screens, /HAMZAWY_CLIENT_REFERRAL:/);
@@ -1248,11 +1249,13 @@ test('client referral codes are captured from the first-launch clipboard and per
   assert.ok(screens.indexOf('await captureClientReferralCode()') < screens.indexOf("api('/client/register'"));
 });
 
-test('referral clipboard capture retries during registration handoff and isolates client and technician invite types', () => {
+test('referral clipboard capture is one-shot per registration handoff and isolates client and technician invite types', () => {
   const screens = fs.readFileSync(path.join(root, 'src/screens/AppScreens.js'), 'utf8');
   assert.match(screens, /import[^;]*AppState/);
-  assert.match(screens, /attempt < 8 && !token/);
-  assert.match(screens, /attempt < 8 && !code/);
+  assert.match(screens, /referralClaimClipboardCheckedRef/);
+  assert.match(screens, /clientReferralClipboardCheckedRef/);
+  assert.doesNotMatch(screens, /attempt < 8 && !token/);
+  assert.doesNotMatch(screens, /attempt < 8 && !code/);
   assert.match(screens, /AppState\.addEventListener\('change'/);
   assert.match(screens, /screenRef\.current === 'clientRegister'/);
   assert.match(screens, /screenRef\.current === 'technicianRegister'/);
