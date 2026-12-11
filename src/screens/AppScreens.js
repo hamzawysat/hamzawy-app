@@ -57,6 +57,8 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
   const referralClaimCapturePromiseRef = useRef(null);
   const clientReferralCodeRef = useRef('');
   const clientReferralCapturePromiseRef = useRef(null);
+  const referralClaimClipboardCheckedRef = useRef(false);
+  const clientReferralClipboardCheckedRef = useRef(false);
 
   const captureReferralClaim = useCallback(async () => {
     if (referralClaimTokenRef.current) return referralClaimTokenRef.current;
@@ -67,17 +69,14 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
         const saved = String(await SecureStore.getItemAsync(TECHNICIAN_REFERRAL_CLAIM_STORAGE_KEY) || '').trim();
         if (/^[A-Za-z0-9_-]{40,64}$/.test(saved)) token = saved;
       } catch (_) {}
-      if (!token) {
-        // Android may launch the app before the browser finishes writing the clipboard.
-        // Retry briefly so the registration screen is ready without requiring Back.
-        for (let attempt = 0; attempt < 8 && !token; attempt += 1) {
-          try {
-            const clipboard = String(await Clipboard.getStringAsync() || '').trim();
-            const match = clipboard.match(/^HAMZAWY_FANNI_CLAIM:([A-Za-z0-9_-]{40,64})$/);
-            if (match) token = match[1];
-          } catch (_) {}
-          if (!token && attempt < 7) await new Promise(resolve => setTimeout(resolve, 250));
-        }
+      if (!token && !referralClaimClipboardCheckedRef.current) {
+        // Read only in the technician registration flow, never during normal app startup.
+        referralClaimClipboardCheckedRef.current = true;
+        try {
+          const clipboard = String(await Clipboard.getStringAsync() || '').trim();
+          const match = clipboard.match(/^HAMZAWY_FANNI_CLAIM:([A-Za-z0-9_-]{40,64})$/);
+          if (match) token = match[1];
+        } catch (_) {}
       }
       if (token) {
         referralClaimTokenRef.current = token;
@@ -103,21 +102,19 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
         const saved = String(await SecureStore.getItemAsync(CLIENT_REFERRAL_CODE_STORAGE_KEY) || '').trim().toUpperCase();
         if (isClientCode(saved)) code = saved;
       } catch (_) {}
-      if (!code) {
-        // Wait for the browser/download handoff to finish writing the client invite.
-        for (let attempt = 0; attempt < 8 && !code; attempt += 1) {
-          try {
-            const clipboard = String(await Clipboard.getStringAsync() || '').trim();
-            const marker = clipboard.match(/^HAMZAWY_CLIENT_REFERRAL:(C-[A-F0-9]{24}-[A-F0-9]{12})$/i);
-            if (marker) code = marker[1].toUpperCase();
-            else if (isClientCode(clipboard)) code = clipboard.toUpperCase();
-            else {
-              const referral = clipboard.match(/[?&]ref=(C-[A-F0-9]{24}-[A-F0-9]{12})(?:&|$)/i);
-              if (referral) code = referral[1].toUpperCase();
-            }
-          } catch (_) {}
-          if (!code && attempt < 7) await new Promise(resolve => setTimeout(resolve, 250));
-        }
+      if (!code && !clientReferralClipboardCheckedRef.current) {
+        // Read only while the client is registering or returning from the invite handoff.
+        clientReferralClipboardCheckedRef.current = true;
+        try {
+          const clipboard = String(await Clipboard.getStringAsync() || '').trim();
+          const marker = clipboard.match(/^HAMZAWY_CLIENT_REFERRAL:(C-[A-F0-9]{24}-[A-F0-9]{12})$/i);
+          if (marker) code = marker[1].toUpperCase();
+          else if (isClientCode(clipboard)) code = clipboard.toUpperCase();
+          else {
+            const referral = clipboard.match(/[?&]ref=(C-[A-F0-9]{24}-[A-F0-9]{12})(?:&|$)/i);
+            if (referral) code = referral[1].toUpperCase();
+          }
+        } catch (_) {}
       }
       if (code) {
         clientReferralCodeRef.current = code;
@@ -171,14 +168,6 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
   }, [handleTechnicianAppLink]);
 
   useEffect(() => {
-    void captureReferralClaim();
-  }, [captureReferralClaim]);
-
-  useEffect(() => {
-    void captureClientReferralCode();
-  }, [captureClientReferralCode]);
-
-  useEffect(() => {
     if (screen === 'clientRegister' && !appState.form?.referralCode) void captureClientReferralCode();
   }, [screen, appState.form?.referralCode, captureClientReferralCode]);
 
@@ -203,8 +192,14 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextState => {
       if (nextState !== 'active') return;
-      if (screenRef.current === 'clientRegister') void captureClientReferralCode();
-      else if (screenRef.current === 'technicianRegister') void captureReferralClaim();
+      // Allow one fresh clipboard read after returning from the browser/download handoff.
+      if (screenRef.current === 'clientRegister') {
+        clientReferralClipboardCheckedRef.current = false;
+        void captureClientReferralCode();
+      } else if (screenRef.current === 'technicianRegister') {
+        referralClaimClipboardCheckedRef.current = false;
+        void captureReferralClaim();
+      }
     });
     return () => subscription.remove();
   }, [captureClientReferralCode, captureReferralClaim]);
