@@ -1224,7 +1224,8 @@ test('technician referral claim is persisted and captured only in the registrati
   assert.match(screens, /TECHNICIAN_REFERRAL_CLAIM_STORAGE_KEY/);
   assert.match(screens, /SecureStore\.getItemAsync\(TECHNICIAN_REFERRAL_CLAIM_STORAGE_KEY\)/);
   assert.match(screens, /SecureStore\.setItemAsync\(TECHNICIAN_REFERRAL_CLAIM_STORAGE_KEY, token\)/);
-  assert.match(screens, /if \(screen === 'technicianRegister'\)[\s\S]*?captureReferralClaim\(\)/);\n  assert.doesNotMatch(screens, /useEffect\(\(\) => \{\s*void captureReferralClaim\(\);/);
+  assert.match(screens, /if \(screen === 'technicianRegister'\)[\s\S]*?captureReferralClaim\(\)/);
+  assert.doesNotMatch(screens, /useEffect\(\(\) => \{\s*void captureReferralClaim\(\);/);
   const registerStart = screens.indexOf('async function registerTechnician()');
   const registerEnd = screens.indexOf('async function createOrder()', registerStart);
   const registration = screens.slice(registerStart, registerEnd);
@@ -1251,8 +1252,10 @@ test('client referral codes are captured only in the registration flow and persi
 test('referral clipboard capture is one-shot per registration handoff and isolates client and technician invite types', () => {
   const screens = fs.readFileSync(path.join(root, 'src/screens/AppScreens.js'), 'utf8');
   assert.match(screens, /import[^;]*AppState/);
-  assert.match(screens, /attempt < 8 && !token/);
-  assert.match(screens, /attempt < 8 && !code/);
+  assert.match(screens, /referralClaimClipboardCheckedRef/);
+  assert.match(screens, /clientReferralClipboardCheckedRef/);
+  assert.doesNotMatch(screens, /attempt < 8 && !token/);
+  assert.doesNotMatch(screens, /attempt < 8 && !code/);
   assert.match(screens, /AppState\.addEventListener\('change'/);
   assert.match(screens, /screenRef\.current === 'clientRegister'/);
   assert.match(screens, /screenRef\.current === 'technicianRegister'/);
