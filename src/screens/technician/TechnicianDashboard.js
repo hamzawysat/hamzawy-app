@@ -239,7 +239,13 @@ export function TechnicianDashboard({ context }) {
         <TouchableOpacity onPress={()=>{setNotificationsOpen(v=>!v);setReloadKey(v=>v+1);}} style={{width:42,height:42,alignItems:'center',justifyContent:'center'}}><Svg width={22} height={22} viewBox="0 0 24 24"><Path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="#8A94A6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>{notifications.unread>0?<View style={{position:'absolute',top:1,left:1,minWidth:17,height:17,borderRadius:9,backgroundColor:'#E5484D',alignItems:'center',justifyContent:'center'}}><Text style={{color:'#FFF',fontSize:10,fontWeight:'900'}}>{notifications.unread}</Text></View>:null}</TouchableOpacity>
         <View style={{flexDirection:'row',alignItems:'center',gap:8}}><Text style={{color:context.appDarkMode?'#AFC1FF':'#102A9B',fontSize:24,fontWeight:'900'}}>ساتڤيو</Text><Svg width={30} height={32} viewBox="0 0 30 32"><Path d="M5 6c8.2.7 14.3 6.8 15 15-8.2-.7-14.3-6.8-15-15Z" fill="#102A9B"/><Path d="M5 6a17 17 0 0 1 15 15m-4-2 7 7m-7-7 2-5m5 12 3 2M10 29h15m-8-4v4" fill="none" stroke="#102A9B" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"/></Svg></View>
       </View>
-      {String(user.identityReviewStatus || '') === 'needs_resubmission' ? <View style={{ margin: 12, marginTop: 10, padding: 16, borderRadius: 18, borderWidth: 2, borderColor: '#D97706', backgroundColor: '#FFFBEB', gap: 12 }}>
+      {String(user.identityReviewStatus || '') === 'needs_resubmission' ? <ScrollView
+        style={{ maxHeight: '68%', flexGrow: 0 }}
+        contentContainerStyle={{ margin: 12, marginTop: 10, padding: 16, borderRadius: 18, borderWidth: 2, borderColor: '#D97706', backgroundColor: '#FFFBEB', gap: 12 }}
+        nestedScrollEnabled
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator
+      >
         <Text style={{ color: '#92400E', fontSize: 19, fontWeight: '900', textAlign: 'right' }}>مطلوب استكمال بيانات حسابك</Text>
         <View style={{ backgroundColor: '#FEF3C7', borderRadius: 14, borderWidth: 1, borderColor: '#F59E0B', padding: 14 }}>
           <Text style={{ color: '#9A3412', fontSize: 18, lineHeight: 29, fontWeight: '900', textAlign: 'right' }}>{user.identityReviewReason || 'يرجى تنفيذ المطلوب لاستكمال مراجعة حسابك.'}</Text>
@@ -292,7 +298,7 @@ export function TechnicianDashboard({ context }) {
         </View> : null}
         <Button title="إرسال التعديلات والصور للإدارة" onPress={() => submitTechnicianResubmission(reviewDataDraft)} disabled={Boolean(reviewUploads?.front?.uploading || reviewUploads?.back?.uploading || reviewUploads?.profile?.uploading)} />
         <Text style={{ color: '#92400E', fontSize: 11, lineHeight: 19, textAlign: 'right' }}>سيظل حسابك قيد المراجعة حتى تراجع الإدارة ما أرسلته.</Text>
-      </View> : null}
+      </ScrollView> : null}
       {offerDraft ? <View style={styles.formCard}>
         <Text style={styles.cardTitlePremium}>تقديم عرض على {offerDraft.order.service || 'الخدمة'} — {offerDraft.order.sn}</Text>
         {Array.isArray(offerDraft.order.serviceItems) && offerDraft.order.serviceItems.length ? <View style={{ gap: 4, marginVertical: 8 }}><Text style={styles.detailBold}>الخدمات المطلوبة:</Text>{offerDraft.order.serviceItems.map((item, index) => <Text key={item.name + index} style={styles.detail}>• {item.name} × {Number(item.quantity || 1)}</Text>)}</View> : null}
