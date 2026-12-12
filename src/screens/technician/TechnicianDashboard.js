@@ -315,11 +315,6 @@ export function TechnicianDashboard({ context }) {
         <Button title="إرسال العرض" onPress={submitOffer} />
         <Button title="إلغاء" secondary onPress={() => setOfferDraft(null)} />
       </View> : null}
-        {offerDraft.order.servicePricingType === 'fixed' ? <Text style={styles.detailBold}>السعر الثابت المحدد من الإدارة: {offerDraft.order.servicePriceMin} جنيه</Text> : <><Text style={styles.detailBold}>{offerDraft.order.servicePricingType === 'range' ? 'النطاق المسموح: من ' + offerDraft.order.servicePriceMin + ' إلى ' + offerDraft.order.servicePriceMax + ' جنيه' : 'أدخل سعر أجرة الخدمة.'}</Text><Field label="السعر بالجنيه" value={offerDraft.price} onChangeText={value => setOfferDraft(current => ({ ...current, price: value }))} keyboardType="numeric" />}</>}
-        <Field label="رسالة للعميل" value={offerDraft.message} onChangeText={value => setOfferDraft(current => ({ ...current, message: value }))} multiline />
-        <Button title="إرسال العرض" onPress={submitOffer} />
-        <Button title="إلغاء" secondary onPress={() => setOfferDraft(null)} />
-      </View> : null}
       {!referralPageOpen ? <StoreAdBanner role="fanni" session={session} visible={tab !== 'store'} onOpenStore={() => setTechData(v => ({ ...v, tab: 'store' }))} /> : null}
       <View style={{ flex: 1 }}>
         {referralPageOpen ? <ScrollView contentContainerStyle={styles.technicianPage}><View style={{ marginHorizontal: 12 }}><Button title="← رجوع للرئيسية" secondary onPress={() => setReferralPageOpen(false)} /><ReferralCard session={session} kind="fanni" expanded showToggle={false} /></View></ScrollView> : techData.loading ? <View style={styles.center}><ActivityIndicator size="large" color={COLORS.navy} /><Text style={styles.statusText}>جاري تحميل بيانات الفني...</Text></View> : <>
