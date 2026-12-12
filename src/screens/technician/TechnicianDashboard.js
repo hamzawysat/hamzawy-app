@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing } from 'react-native';
 import {
   View, Image, FlatList, TouchableOpacity, ActivityIndicator, ScrollView,
-  StyleSheet, KeyboardAvoidingView, Platform, Alert, BackHandler, Linking, Modal
+  StyleSheet, KeyboardAvoidingView, Platform, Alert, BackHandler, Linking, Modal, Text as NativeText
 } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
