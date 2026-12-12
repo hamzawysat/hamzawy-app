@@ -300,8 +300,21 @@ export function TechnicianDashboard({ context }) {
         <Text style={{ color: '#92400E', fontSize: 11, lineHeight: 19, textAlign: 'right' }}>سيظل حسابك قيد المراجعة حتى تراجع الإدارة ما أرسلته.</Text>
       </ScrollView> : null}
       {offerDraft ? <View style={styles.formCard}>
-        <Text style={styles.cardTitlePremium}>تقديم عرض على {offerDraft.order.service || 'الخدمة'} — {offerDraft.order.sn}</Text>
-        {Array.isArray(offerDraft.order.serviceItems) && offerDraft.order.serviceItems.length ? <View style={{ gap: 4, marginVertical: 8 }}><Text style={styles.detailBold}>الخدمات المطلوبة:</Text>{offerDraft.order.serviceItems.map((item, index) => <Text key={item.name + index} style={styles.detail}>• {item.name} × {Number(item.quantity || 1)}</Text>)}</View> : null}
+        <NativeText style={styles.cardTitlePremium}>{'تقديم عرض على ' + String(offerDraft?.order?.service || 'الخدمة') + ' — ' + String(offerDraft?.order?.sn || '')}</NativeText>
+        {Array.isArray(offerDraft?.order?.serviceItems) && offerDraft.order.serviceItems.length ? <View style={{ gap: 4, marginVertical: 8 }}>
+          <NativeText style={styles.detailBold}>الخدمات المطلوبة:</NativeText>
+          {offerDraft.order.serviceItems.map((item, index) => <NativeText key={String(item?.name || index) + index} style={styles.detail}>{'• ' + String(item?.name || 'خدمة') + ' × ' + String(Number(item?.quantity || 1))}</NativeText>)}
+        </View> : null}
+        {offerDraft?.order?.servicePricingType === 'fixed'
+          ? <NativeText style={styles.detailBold}>{'السعر الثابت المحدد من الإدارة: ' + String(offerDraft.order.servicePriceMin) + ' جنيه'}</NativeText>
+          : <>
+            <NativeText style={styles.detailBold}>{offerDraft?.order?.servicePricingType === 'range' ? 'النطاق المسموح: من ' + String(offerDraft.order.servicePriceMin) + ' إلى ' + String(offerDraft.order.servicePriceMax) + ' جنيه' : 'أدخل سعر أجرة الخدمة.'}</NativeText>
+            <Field label="السعر بالجنيه" value={String(offerDraft?.price ?? '')} onChangeText={value => setOfferDraft(current => ({ ...current, price: value }))} keyboardType="numeric" />
+          </>}
+        <Field label="رسالة للعميل" value={String(offerDraft?.message ?? '')} onChangeText={value => setOfferDraft(current => ({ ...current, message: value }))} multiline />
+        <Button title="إرسال العرض" onPress={submitOffer} />
+        <Button title="إلغاء" secondary onPress={() => setOfferDraft(null)} />
+      </View> : null}
         {offerDraft.order.servicePricingType === 'fixed' ? <Text style={styles.detailBold}>السعر الثابت المحدد من الإدارة: {offerDraft.order.servicePriceMin} جنيه</Text> : <><Text style={styles.detailBold}>{offerDraft.order.servicePricingType === 'range' ? 'النطاق المسموح: من ' + offerDraft.order.servicePriceMin + ' إلى ' + offerDraft.order.servicePriceMax + ' جنيه' : 'أدخل سعر أجرة الخدمة.'}</Text><Field label="السعر بالجنيه" value={offerDraft.price} onChangeText={value => setOfferDraft(current => ({ ...current, price: value }))} keyboardType="numeric" />}</>}
         <Field label="رسالة للعميل" value={offerDraft.message} onChangeText={value => setOfferDraft(current => ({ ...current, message: value }))} multiline />
         <Button title="إرسال العرض" onPress={submitOffer} />
