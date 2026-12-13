@@ -1203,7 +1203,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
     const normalizeArea = value => String(value || '').normalize('NFKC').trim().toLocaleLowerCase('ar-EG').replace(/\s+/g, ' ');
     const requestedArea = normalizeArea(offerDraft?.order?.area);
     const activeAcceptedJobs = techData.offers.filter(item => item.accepted === true && ['تم اختيار فني', 'بانتظار تأكيد العميل'].includes(item.orderStatus || item.status));
-    if (activeAcceptedJobs.some(item => normalizeArea(item.area || item.order?.area) !== requestedArea)) {
+    if (activeAcceptedJobs.some(item => normalizeArea(item.area || item.order?.area || item.client?.area || item.clientArea) !== requestedArea)) {
       Alert.alert('طلب في منطقة أخرى', 'لديك طلب قائم في منطقة أخرى. يمكنك تقديم عروض لطلبات من نفس منطقتك الحالية فقط حتى تأكيد إتمام الطلبات القائمة.');
       return;
     }
