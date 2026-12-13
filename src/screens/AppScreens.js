@@ -1088,10 +1088,18 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
     }
     if (loginLoading) return;
     setLoginLoading(true);
-    if (!clientOrderRequestKeyRef.current) {
-      clientOrderRequestKeyRef.current = 'app-order-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 14);
+    const requestFingerprint = JSON.stringify({
+      services: requestedServices.map(item => ({ service: item.service, quantity: Number(item.quantity) })),
+      area: form.area.trim(), address: form.address.trim(),
+      description: form.description.trim(), voiceRecordingData: String(form.voiceRecordingData || '')
+    });
+    if (!clientOrderRequestKeyRef.current || clientOrderRequestKeyRef.current.fingerprint !== requestFingerprint) {
+      clientOrderRequestKeyRef.current = {
+        key: 'app-order-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 14),
+        fingerprint: requestFingerprint
+      };
     }
-    const requestKey = clientOrderRequestKeyRef.current;
+    const requestKey = clientOrderRequestKeyRef.current.key;
     try {
       const description = form.description.trim();
       if (description.length < 10 && !form.voiceRecordingData) {
