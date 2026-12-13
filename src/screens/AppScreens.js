@@ -1200,9 +1200,11 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
     }
     const amount = Number(offerDraft?.price);
     const message = String(offerDraft?.message || '').trim();
-    const hasActiveAcceptedJob = techData.offers.some(item => item.accepted === true && item.orderStatus === 'تم اختيار فني');
-    if (hasActiveAcceptedJob) {
-      Alert.alert('لديك مهمة جارية', 'لا يمكنك تقديم عرض جديد قبل إنهاء المهمة الحالية.');
+    const normalizeArea = value => String(value || '').normalize('NFKC').trim().toLocaleLowerCase('ar-EG').replace(/\s+/g, ' ');
+    const requestedArea = normalizeArea(offerDraft?.order?.area);
+    const activeAcceptedJobs = techData.offers.filter(item => item.accepted === true && ['تم اختيار فني', 'بانتظار تأكيد العميل'].includes(item.orderStatus || item.status));
+    if (activeAcceptedJobs.some(item => normalizeArea(item.area || item.order?.area) !== requestedArea)) {
+      Alert.alert('طلب في منطقة أخرى', 'لديك طلب قائم في منطقة أخرى. يمكنك تقديم عروض لطلبات من نفس منطقتك الحالية فقط حتى تأكيد إتمام الطلبات القائمة.');
       return;
     }
     const pricingType = offerDraft?.order?.servicePricingType || 'none';
