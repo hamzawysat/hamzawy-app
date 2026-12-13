@@ -54,6 +54,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
   const appState = useAppState();
   const pendingAppActionRef = useRef(null);
   const referralClaimTokenRef = useRef('');
+  const clientOrderRequestKeyRef = useRef('');
   const referralClaimCapturePromiseRef = useRef(null);
   const clientReferralCodeRef = useRef('');
   const clientReferralCapturePromiseRef = useRef(null);
@@ -1085,7 +1086,12 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
     if (detailedAddress.length < 10) {
       Alert.alert('العنوان التفصيلي غير مكتمل', 'اكتب العنوان بالتفصيل في 10 أحرف على الأقل، مع ذكر الشارع ورقم العقار أو أقرب علامة مميزة.'); return;
     }
+    if (loginLoading) return;
     setLoginLoading(true);
+    if (!clientOrderRequestKeyRef.current) {
+      clientOrderRequestKeyRef.current = 'app-order-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 14);
+    }
+    const requestKey = clientOrderRequestKeyRef.current;
     try {
       const description = form.description.trim();
       if (description.length < 10 && !form.voiceRecordingData) {
@@ -1109,7 +1115,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
         services: requestedServices.map(item => ({ service: item.service, quantity: Number(item.quantity) })),
         area: form.area.trim(), address: form.address.trim(), description,
         ...(form.voiceRecordingData ? { voiceRecordingData: form.voiceRecordingData } : {}),
-        paymentMethod, budget: ''
+        paymentMethod, budget: '', idempotencyKey: requestKey
       };
       let result;
       try {
@@ -1129,6 +1135,7 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
         setForm(current => ({ ...current, paymentMethod: 'cash' }));
         result = await api('/orders', { method: 'POST', token: session.token, body: { ...orderBody, paymentMethod: 'cash' } });
       }
+      clientOrderRequestKeyRef.current = '';
       setClientData(current => ({ ...current, sn: result.sn || result.order?.sn || '', clientToken: result.clientToken || '' }));
       setClientTab('current');
       setForm(current => ({ ...current, service: '', services: [], area: '', address: '', description: '', voiceRecordingData: '', budget: '' }));
@@ -1200,9 +1207,11 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
     }
     const amount = Number(offerDraft?.price);
     const message = String(offerDraft?.message || '').trim();
-    const hasActiveAcceptedJob = techData.offers.some(item => item.accepted === true && item.orderStatus === 'تم اختيار فني');
-    if (hasActiveAcceptedJob) {
-      Alert.alert('لديك مهمة جارية', 'لا يمكنك تقديم عرض جديد قبل إنهاء المهمة الحالية.');
+    const normalizeArea = value => String(value || '').normalize('NFKC').trim().toLocaleLowerCase('ar-EG').replace(/\s+/g, ' ');
+    const requestedArea = normalizeArea(offerDraft?.order?.area);
+    const activeAcceptedJobs = techData.offers.filter(item => item.accepted === true && ['تم اختيار فني', 'بانتظار تأكيد العميل'].includes(item.orderStatus || item.status));
+    if (activeAcceptedJobs.some(item => normalizeArea(item.area || item.order?.area || item.client?.area || item.clientArea) !== requestedArea)) {
+      Alert.alert('طلب في منطقة أخرى', 'لديك طلب قائم في منطقة أخرى. يمكنك تقديم عروض لطلبات من نفس منطقتك الحالية فقط حتى تأكيد إتمام الطلبات القائمة.');
       return;
     }
     const pricingType = offerDraft?.order?.servicePricingType || 'none';
