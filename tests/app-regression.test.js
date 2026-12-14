@@ -1120,8 +1120,8 @@ test('public banner omits the redundant site name and referral promos pulse on b
   assert.doesNotMatch(banner, /siteName|ساتڤيو/);
   assert.match(referral, /Animated\.loop\(Animated\.sequence/);
   assert.match(referral, /toValue: 1\.035/);
-  assert.match(client, /<ReferralPromo onPress=/);
-  assert.match(technician, /<ReferralPromo onPress=/);
+  assert.match(client, /<ReferralPromo session=\{session\} kind="client" onPress=/);
+  assert.match(technician, /<ReferralPromo session=\{session\} kind="fanni" onPress=/);
 });
 
 
