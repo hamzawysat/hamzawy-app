@@ -1087,19 +1087,26 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
       Alert.alert('العنوان التفصيلي غير مكتمل', 'اكتب العنوان بالتفصيل في 10 أحرف على الأقل، مع ذكر الشارع ورقم العقار أو أقرب علامة مميزة.'); return;
     }
     if (loginLoading) return;
+    const paymentMethod = String(form.paymentMethod || '');
+    if (!['wallet', 'cash'].includes(paymentMethod)) {
+      Alert.alert('طريقة الدفع مطلوبة', 'اختار محفظة ساتڤيو أو الدفع كاش بعد انتهاء الخدمة.');
+      return;
+    }
     setLoginLoading(true);
-    const requestFingerprint = JSON.stringify({
+    const requestFingerprintFor = method => JSON.stringify({
       services: requestedServices.map(item => ({ service: item.service, quantity: Number(item.quantity) })),
       area: form.area.trim(), address: form.address.trim(),
-      description: form.description.trim(), voiceRecordingData: String(form.voiceRecordingData || '')
+      description: form.description.trim(), voiceRecordingData: String(form.voiceRecordingData || ''),
+      paymentMethod: method
     });
+    const requestFingerprint = requestFingerprintFor(paymentMethod);
     if (!clientOrderRequestKeyRef.current || clientOrderRequestKeyRef.current.fingerprint !== requestFingerprint) {
       clientOrderRequestKeyRef.current = {
         key: 'app-order-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 14),
         fingerprint: requestFingerprint
       };
     }
-    const requestKey = clientOrderRequestKeyRef.current.key;
+    let requestKey = clientOrderRequestKeyRef.current.key;
     try {
       const description = form.description.trim();
       if (description.length < 10 && !form.voiceRecordingData) {
@@ -1111,11 +1118,6 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
         const servicePricing = category?.servicePricingByName?.[item.service] || {};
         return servicePricing.pricingType === 'fixed';
       });
-      const paymentMethod = String(form.paymentMethod || '');
-      if (!['wallet', 'cash'].includes(paymentMethod)) {
-        Alert.alert('طريقة الدفع مطلوبة', 'اختار محفظة ساتڤيو أو الدفع كاش بعد انتهاء الخدمة.');
-        setLoginLoading(false); return;
-      }
       const orderBody = {
         clientName: String(session.user?.name || form.name || '').trim(),
         phone: String(session.user?.phone || form.phone || '').trim(),
@@ -1140,8 +1142,14 @@ function AppScreens({ onScreenChange, onAuthRestoringChange, onAppLanguageChange
           { cancelable: false }
         ));
         if (!chooseCash) throw error;
+        const cashFingerprint = requestFingerprintFor('cash');
+        clientOrderRequestKeyRef.current = {
+          key: 'app-order-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 14),
+          fingerprint: cashFingerprint
+        };
+        requestKey = clientOrderRequestKeyRef.current.key;
         setForm(current => ({ ...current, paymentMethod: 'cash' }));
-        result = await api('/orders', { method: 'POST', token: session.token, body: { ...orderBody, paymentMethod: 'cash' } });
+        result = await api('/orders', { method: 'POST', token: session.token, body: { ...orderBody, paymentMethod: 'cash', idempotencyKey: requestKey } });
       }
       clientOrderRequestKeyRef.current = '';
       setClientData(current => ({ ...current, sn: result.sn || result.order?.sn || '', clientToken: result.clientToken || '' }));
