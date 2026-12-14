@@ -13,7 +13,7 @@ test('technician can offer in the same normalized area while active jobs block o
 
 test('client order creation sends a stable idempotency key for retry-safe requests', () => {
   assert.match(source, /clientOrderRequestKeyRef = useRef\(''\)/);
-  assert.match(source, /requestFingerprint = JSON\.stringify/);
+  assert.match(source, /requestFingerprintFor = method => JSON\.stringify/);
   assert.match(source, /idempotencyKey: requestKey/);
   assert.match(source, /clientOrderRequestKeyRef\.current = ''/);
   assert.match(source, /if \(loginLoading\) return;/);
