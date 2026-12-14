@@ -7,7 +7,20 @@ import { api } from '../../services/api';
 import { COLORS } from '../../theme/colors';
 import { styles } from '../../theme/styles';
 
-export function ReferralPromo({ children, onPress, style }) {
+export function ReferralPromo({ children, onPress, style, session, kind }) {
+  const [enabled, setEnabled] = useState(null);
+  useEffect(() => {
+    let active = true;
+    if (!session?.token || !['client', 'fanni'].includes(kind)) {
+      setEnabled(true);
+      return () => { active = false; };
+    }
+    setEnabled(null);
+    api('/referrals/me/' + kind, { token: session.token })
+      .then(result => { if (active) setEnabled(result?.enabled !== false); })
+      .catch(() => { if (active) setEnabled(true); });
+    return () => { active = false; };
+  }, [session?.token, kind]);
   const pulse = React.useRef(new Animated.Value(1)).current;
   useEffect(() => {
     const animation = Animated.loop(Animated.sequence([
@@ -17,6 +30,7 @@ export function ReferralPromo({ children, onPress, style }) {
     animation.start();
     return () => animation.stop();
   }, [pulse]);
+  if (enabled !== true) return null;
   return <Animated.View style={{ transform: [{ scale: pulse }] }}>
     <TouchableOpacity onPress={onPress} activeOpacity={0.88} style={style}>{children}</TouchableOpacity>
   </Animated.View>;
